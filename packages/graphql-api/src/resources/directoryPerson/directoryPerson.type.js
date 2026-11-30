@@ -3,7 +3,7 @@ import { gql } from 'graphql-tag';
 // Each list has its own types with only the fields the website shows.
 const typeDef = gql`
   extend type Query {
-    directoryVolunteers(role: String!, limit: Int, offset: Int): DirectoryVolunteerSearchResults
+    directoryVolunteers(role: DirectoryVolunteerRoleType!, limit: Int, offset: Int): DirectoryVolunteerSearchResults
     directoryAwardWinners(award: [String]): [DirectoryAwardWinner]!
     directoryContact(id: ID!): DirectoryContact
   }
@@ -11,6 +11,15 @@ const typeDef = gql`
   type DirectoryTerm {
     start: String
     end: String
+  }
+
+  # The only roles that can be listed as volunteers. Keep in sync with VOLUNTEER_ROLES (a test checks it).
+  enum DirectoryVolunteerRoleType {
+    AMBASSADOR
+    MENTOR
+    TRAINER
+    TRANSLATOR
+    REVIEWER
   }
 
   type DirectoryVolunteerSearchResults {

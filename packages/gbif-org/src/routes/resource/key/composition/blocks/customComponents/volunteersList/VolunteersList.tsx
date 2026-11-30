@@ -1,7 +1,11 @@
 import { Tag } from '@/components/resultCards';
 import { Card, CardTitle } from '@/components/ui/largeCard';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DirectoryVolunteersQuery, DirectoryVolunteersQueryVariables } from '@/gql/graphql';
+import {
+  DirectoryVolunteerRoleType,
+  DirectoryVolunteersQuery,
+  DirectoryVolunteersQueryVariables,
+} from '@/gql/graphql';
 import useQuery from '@/hooks/useQuery';
 import { cn } from '@/utils/shadcn';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,10 +13,17 @@ import { FaCaretDown, FaCaretUp } from 'react-icons/fa';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { DirectoryContactDialog } from '@/routes/custom/contact-us/directoryContactDialog';
 import { parseTableStyle } from '../tableUtils';
-import { getBadgeYears, isActiveTerm, parseBoolean, parsePositiveInt } from './volunteerUtils';
+import {
+  getBadgeYears,
+  isActiveTerm,
+  isVolunteerRole,
+  parseBoolean,
+  parsePositiveInt,
+  VOLUNTEER_ROLES,
+} from './volunteerUtils';
 
 const DIRECTORY_VOLUNTEERS_QUERY = /* GraphQL */ `
-  query DirectoryVolunteers($role: String!) {
+  query DirectoryVolunteers($role: DirectoryVolunteerRoleType!) {
     directoryVolunteers(role: $role, limit: 1000) {
       results {
         personId
@@ -73,7 +84,7 @@ export function VolunteersList({
   const [personId, setPersonId] = useState<string | undefined>();
 
   useEffect(() => {
-    if (role) load({ variables: { role } });
+    if (isVolunteerRole(role)) load({ variables: { role: role as DirectoryVolunteerRoleType } });
   }, [load, role]);
 
   return (
@@ -178,6 +189,16 @@ export function VolunteersTable({
     return (
       <Prose>
         <p>The volunteers list needs a role in its settings, e.g. {'{"role": "TRANSLATOR"}'}.</p>
+      </Prose>
+    );
+  }
+
+  if (!isVolunteerRole(role)) {
+    return (
+      <Prose>
+        <p>
+          The role &quot;{role}&quot; can not be listed. Use one of: {VOLUNTEER_ROLES.join(', ')}.
+        </p>
       </Prose>
     );
   }

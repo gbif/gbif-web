@@ -66,3 +66,10 @@ export function resolveVolunteerSettings<T extends Record<string, unknown>>(
     badgeType?: string;
   };
 }
+
+// The roles the API lists as volunteers (the DirectoryVolunteerRoleType enum). Anything else is rejected by the API.
+export const VOLUNTEER_ROLES = ['AMBASSADOR', 'MENTOR', 'TRAINER', 'TRANSLATOR', 'REVIEWER'];
+
+export function isVolunteerRole(role?: string | null): role is string {
+  return !!role && VOLUNTEER_ROLES.includes(role);
+}

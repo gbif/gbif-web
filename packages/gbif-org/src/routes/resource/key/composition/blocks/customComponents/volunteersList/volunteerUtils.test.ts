@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getBadgeYears,
   isActiveTerm,
+  isVolunteerRole,
   parseBoolean,
   parsePositiveInt,
   resolveVolunteerSettings,
@@ -94,5 +95,16 @@ describe('resolveVolunteerSettings', () => {
     expect(
       resolveVolunteerSettings('volunteersList', { role: 'TRAINER', badgeType: 'Trainer' })
     ).toMatchObject({ badgeType: 'Trainer' });
+  });
+});
+
+describe('isVolunteerRole', () => {
+  it('only accepts the roles the API can list', () => {
+    expect(
+      ['AMBASSADOR', 'MENTOR', 'TRAINER', 'TRANSLATOR', 'REVIEWER'].every(isVolunteerRole)
+    ).toBe(true);
+    for (const role of ['INVOICE_CONTACT', 'translator', '', null, undefined]) {
+      expect(isVolunteerRole(role)).toBe(false);
+    }
   });
 });
