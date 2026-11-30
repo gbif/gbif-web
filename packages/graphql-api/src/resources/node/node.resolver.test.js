@@ -51,6 +51,23 @@ describe('node contact directory data', () => {
     assert.strictEqual(await profilePicture({ key: 2 }, {}, ctx), null);
   });
 
+  it('does not echo upstream errors raised while checking access', async () => {
+    const ctx = createContext();
+    ctx.dataSources.participantAPI.directoryAPI.getNsgReport = async () => {
+      throw Object.assign(new Error('boom'), {
+        extensions: { response: { url: 'http://internal/v1', status: 500, body: 'SECRET' } },
+      });
+    };
+    for (const field of [institutionName, profilePicture]) {
+      await assert.rejects(field({ key: 1 }, {}, ctx), (err) => {
+        const json = JSON.stringify(err.toJSON());
+        assert.strictEqual(json.includes('internal'), false);
+        assert.strictEqual(json.includes('SECRET'), false);
+        return true;
+      });
+    }
+  });
+
   it('gives untyped contacts the institution but no picture', async () => {
     const ctx = createContext();
     assert.strictEqual(await institutionName({ key: 3 }, {}, ctx), 'Inst3');

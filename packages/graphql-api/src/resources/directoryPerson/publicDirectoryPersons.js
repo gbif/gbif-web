@@ -50,7 +50,10 @@ async function loadPublicPersonIds({ participantAPI, nodeAPI, directoryPersonAPI
 
   const ids = [
     ...participantGroups.flatMap((response) =>
-      response.results.flatMap((p) => (p.people ?? []).map((x) => x.person?.id)),
+      // a volunteer role on a participant does not make someone fully public, volunteers only get the reduced contact
+      response.results.flatMap((p) =>
+        (p.people ?? []).filter((x) => !VOLUNTEER_ROLES.includes(x.role)).map((x) => x.person?.id),
+      ),
     ),
     ...committees.flat().map((member) => member.personId),
     ...nsg.map((member) => member.id),

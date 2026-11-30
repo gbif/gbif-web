@@ -6,7 +6,7 @@ function createDataSources({ failNodes = false } = {}) {
   const calls = { participants: [], nodes: 0, volunteerRoles: [] };
   const participantsByGroup = {
     'COUNTRY:VOTING': [{ people: [{ person: { id: 1 } }] }],
-    'COUNTRY:ASSOCIATE': [{ people: [{ person: { id: 2 } }] }],
+    'COUNTRY:ASSOCIATE': [{ people: [{ person: { id: 2 } }, { person: { id: 20 }, role: 'AMBASSADOR' }] }],
     'OTHER:ASSOCIATE': [{ people: [] }, {}],
   };
   const directoryAPI = {
@@ -86,6 +86,8 @@ describe('isPublicDirectoryPerson', () => {
     assert.strictEqual(await level('11'), 'volunteer'); // volunteer only
     assert.strictEqual(await level('9'), 'volunteer'); // node contact without a role
     assert.strictEqual(await level('14'), null); // node contact with a non-public role
+    // a volunteer role on a participant does not give the full contact
+    assert.notStrictEqual(await level('20'), 'full');
     assert.strictEqual(await level('12'), null); // ended volunteer
   });
 
