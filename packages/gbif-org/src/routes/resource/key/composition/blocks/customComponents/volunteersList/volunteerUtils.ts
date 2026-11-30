@@ -52,19 +52,22 @@ export const LEGACY_VOLUNTEER_ROLES: Record<string, string | undefined> = {
   mentorsList: 'MENTOR',
 };
 
-// Block settings win over the legacy defaults, but an empty or null value in the settings does not.
-// Badge titles are role codes, so a legacy block also counts the badges of its own role.
+// Block settings win over the legacy default role, but an empty or null role in the settings does not.
 export function resolveVolunteerSettings<T extends Record<string, unknown>>(
   componentType: string,
   settings?: T | null
-): Omit<T, 'role' | 'badgeType'> & { role?: string; badgeType?: string } {
-  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
-  const role = text(settings?.role) || LEGACY_VOLUNTEER_ROLES[componentType];
-  const badgeType = text(settings?.badgeType) || LEGACY_VOLUNTEER_ROLES[componentType];
-  return { ...settings, role, badgeType } as Omit<T, 'role' | 'badgeType'> & {
+): Omit<T, 'role'> & { role?: string } {
+  const role = typeof settings?.role === 'string' ? settings.role.trim() : '';
+  return { ...settings, role: role || LEGACY_VOLUNTEER_ROLES[componentType] } as Omit<T, 'role'> & {
     role?: string;
-    badgeType?: string;
   };
+}
+
+// Badge titles are role codes (TRANSLATOR, MENTOR, ...), so unless the block says otherwise
+// the badges that count are the ones of the listed role.
+export function getEffectiveBadgeType(settings?: { role?: unknown; badgeType?: unknown } | null) {
+  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+  return text(settings?.badgeType) || text(settings?.role) || undefined;
 }
 
 // The roles the API lists as volunteers (the DirectoryVolunteerRoleType enum). Anything else is rejected by the API.

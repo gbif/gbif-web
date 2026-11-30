@@ -15,6 +15,7 @@ import { DirectoryContactDialog } from '@/routes/custom/contact-us/directoryCont
 import { parseTableStyle } from '../tableUtils';
 import {
   getBadgeYears,
+  getEffectiveBadgeType,
   isActiveTerm,
   isVolunteerRole,
   parseBoolean,
@@ -49,7 +50,7 @@ const DIRECTORY_VOLUNTEERS_QUERY = /* GraphQL */ `
 export type VolunteersListSettings = {
   // The directory role to list, e.g. TRANSLATOR, AMBASSADOR, MENTOR, TRAINER or REVIEWER
   role?: string;
-  // Only badges with this title count in the badge column. The badge title doesn't always match the role.
+  // Only badges with this title count in the badge column. Defaults to the role, set it when the badge title differs.
   badgeType?: string;
   // Only show badges from the last X years
   badgeMaxAgeYears?: number | string;
@@ -123,7 +124,7 @@ export function VolunteersTable({
 }) {
   const intl = useIntl();
   const role = typeof settings?.role === 'string' ? settings.role.trim().toUpperCase() : undefined;
-  const badgeType = settings?.badgeType;
+  const badgeType = getEffectiveBadgeType(settings);
   const badgeMaxAgeYears = parsePositiveInt(settings?.badgeMaxAgeYears);
   const onlyWithBadges = parseBoolean(settings?.onlyWithBadges);
   // default sort as requested in the issue: country, then name

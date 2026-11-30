@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   getBadgeYears,
+  getEffectiveBadgeType,
   isActiveTerm,
   isVolunteerRole,
   parseBoolean,
@@ -76,16 +77,6 @@ describe('resolveVolunteerSettings', () => {
     expect(resolveVolunteerSettings('translatorsList', { role: 5 }).role).toBe('TRANSLATOR');
   });
 
-  it('counts the badges of the role for legacy blocks unless a badge type is set', () => {
-    expect(resolveVolunteerSettings('translatorsList', {}).badgeType).toBe('TRANSLATOR');
-    expect(resolveVolunteerSettings('translatorsList', { badgeType: 'Other' }).badgeType).toBe(
-      'Other'
-    );
-    expect(
-      resolveVolunteerSettings('volunteersList', { role: 'TRAINER' }).badgeType
-    ).toBeUndefined();
-  });
-
   it('has no role for the generic block type unless configured', () => {
     expect(resolveVolunteerSettings('volunteersList', {}).role).toBeUndefined();
     expect(resolveVolunteerSettings('volunteersList', { role: 'TRAINER' }).role).toBe('TRAINER');
@@ -106,5 +97,19 @@ describe('isVolunteerRole', () => {
     for (const role of ['INVOICE_CONTACT', 'translator', '', null, undefined]) {
       expect(isVolunteerRole(role)).toBe(false);
     }
+  });
+});
+
+describe('getEffectiveBadgeType', () => {
+  it('defaults to the role and lets badgeType override it', () => {
+    expect(getEffectiveBadgeType({ role: 'TRANSLATOR' })).toBe('TRANSLATOR');
+    expect(getEffectiveBadgeType({ role: 'TRANSLATOR', badgeType: ' Mentor ' })).toBe('Mentor');
+    expect(getEffectiveBadgeType({ role: 'TRANSLATOR', badgeType: '' })).toBe('TRANSLATOR');
+    expect(getEffectiveBadgeType({ role: 'TRANSLATOR', badgeType: null })).toBe('TRANSLATOR');
+  });
+
+  it('has no badge type without a role or badgeType', () => {
+    expect(getEffectiveBadgeType({})).toBeUndefined();
+    expect(getEffectiveBadgeType(null)).toBeUndefined();
   });
 });
