@@ -96,5 +96,21 @@
   "GEOSPATIAL_SCOPE_AREA_VALUE_INVALID": "Geospatial områdeværdi ugyldig",
   "TOTAL_AREA_SAMPLED_VALUE_INVALID": "Total areal indsamlet værdi ugyldig",
   "EVENT_DURATION_VALUE_INVALID": "Hændelsesvarighedsværdi ugyldig",
-  "SAMPLING_EFFORT_VALUE_INVALID": "Samlingsindsatsværdi ugyldig"
+  "SAMPLING_EFFORT_VALUE_INVALID": "Samlingsindsatsværdi ugyldig",
+  "ABUNDANCE_CAP_INVALID": "Udbredelsesmax ugyldig",
+  "IS_TAXONOMIC_SCOPE_FULLY_REPORTED_INVALID": "Er taksonomisk omfang fuldt rapporteret ugyldigt",
+  "IS_ABSENCE_REPORTED_INVALID": "Er fravær rapporteret ugyldigt",
+  "HAS_NON_TARGET_TAXA_INVALID": "Har ikke-måltaxa, der er ugyldige",
+  "ARE_NON_TARGET_TAXA_FULLY_REPORTED_INVALID": "Er ikke-måltaxa fuldt ud angivet ugyldig",
+  "IS_LIFE_STAGE_SCOPE_FULLY_REPORTED_INVALID": "Er omfanget af livsfasen angivet som fuldstændig ugyldigt",
+  "IS_DEGREE_OF_ESTABLISHMENT_SCOPE_FULLY_REPORTED_INVALID": "Er graden af etableringsomfang fuldt rapporteret ugyldig",
+  "IS_GROWTH_FORM_SCOPE_FULLY_REPORTED_INVALID": "Er vækstformens omfang fuldt rapporteret ugyldigt",
+  "HAS_NON_TARGET_ORGANISMS_INVALID": "Har ikke-målorganismer ugyldig",
+  "IS_ABUNDANCE_REPORTED_INVALID": "Er udbredelse rapporteret ugyldig",
+  "IS_ABUNDANCE_CAP_REPORTED_INVALID": "Er udbredelsesmaximum rapporteret ugyldig",
+  "IS_VEGETATION_COVER_REPORTED_INVALID": "Er vegetationsdækket rapporteret ugyldigt",
+  "IS_LEAST_SPECIFIC_TARGET_CATEGORY_QUANTITY_INCLUSIVE_INVALID": "Er den mindste specifikke målkategori kvantitet inkluderende ugyldig",
+  "HAS_VOUCHERS_INVALID": "Har belæg ugyldige",
+  "HAS_MATERIAL_SAMPLES_INVALID": "Har materialeprøve ugyldige",
+  "IS_SAMPLING_EFFORT_REPORTED_INVALID": "Er indsamlingsindsats rapporteret ugyldig"
 }
