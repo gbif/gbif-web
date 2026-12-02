@@ -94,7 +94,14 @@ describe('isPublicDirectoryPerson', () => {
   it('includes volunteers for every volunteer role', async () => {
     const { calls, dataSources } = createDataSources();
     await isPublicDirectoryPerson('11', dataSources);
-    assert.deepStrictEqual(calls.volunteerRoles.sort(), ['AMBASSADOR', 'MENTOR', 'REVIEWER', 'TRAINER', 'TRANSLATOR']);
+    assert.deepStrictEqual(calls.volunteerRoles.sort(), [
+      'AMBASSADOR',
+      'GRSCICOLL_EDITOR',
+      'MENTOR',
+      'REVIEWER',
+      'TRAINER',
+      'TRANSLATOR',
+    ]);
   });
 
   it('caches the allowlist and shares concurrent loads', async () => {

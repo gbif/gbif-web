@@ -2,9 +2,13 @@ export type Badge = { title?: string | null; year?: number | null };
 
 /**
  * Years of the badges that count for a list: the badge title must match the configured badge type
- * (case insensitive) and the year must be within the last `maxAgeYears` calendar years,
- * counting the current year (5 in 2026 gives 2022-2026). Newest year first, without duplicates.
+ * (case insensitive) and the year must be within the last `maxAgeYears` completed years, not counting
+ * the current year (3 in 2027 gives 2024, 2025 and 2026). Newest year first, without duplicates.
+ * Without `maxAgeYears` every year counts.
  */
+// How many years of badges a list shows unless the block sets badgeMaxAgeYears (the issue asks for the last 3).
+export const DEFAULT_BADGE_YEARS = 3;
+
 export function getBadgeYears({
   badges,
   badgeType,
@@ -22,7 +26,9 @@ export function getBadgeYears({
     .filter((b): b is Badge => !!b && typeof b.year === 'number')
     .filter((b) => b.title?.trim().toLowerCase() === type)
     .map((b) => b.year as number)
-    .filter((year) => maxAgeYears == null || year > currentYear - maxAgeYears);
+    .filter(
+      (year) => maxAgeYears == null || (year >= currentYear - maxAgeYears && year < currentYear)
+    );
   return [...new Set(years)].sort((a, b) => b - a);
 }
 
@@ -71,7 +77,14 @@ export function getEffectiveBadgeType(settings?: { role?: unknown; badgeType?: u
 }
 
 // The roles the API lists as volunteers (the DirectoryVolunteerRoleType enum). Anything else is rejected by the API.
-export const VOLUNTEER_ROLES = ['AMBASSADOR', 'MENTOR', 'TRAINER', 'TRANSLATOR', 'REVIEWER'];
+export const VOLUNTEER_ROLES = [
+  'AMBASSADOR',
+  'MENTOR',
+  'TRAINER',
+  'TRANSLATOR',
+  'REVIEWER',
+  'GRSCICOLL_EDITOR',
+];
 
 export function isVolunteerRole(role?: string | null): role is string {
   return !!role && VOLUNTEER_ROLES.includes(role);

@@ -146,7 +146,11 @@ class DirectoryPersonAPI extends QueuedRESTDataSource {
   }
 
   async searchPeopleByRole({ query, shared = false }) {
-    const response = await this.get('/directory/person_role', stringify(query, { indices: false }), this.queued({ shared }));
+    const response = await this.get(
+      '/directory/person_role',
+      stringify(query, { indices: false }),
+      this.queued({ shared }),
+    );
     // Sanitize the data before returning it, this data is from an authorized endpoint.
     response.results = response.results.map(reducePersonRole);
     return response;

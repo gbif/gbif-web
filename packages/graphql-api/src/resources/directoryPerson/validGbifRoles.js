@@ -55,7 +55,8 @@ export const VALID_GBIF_ROLES = new Set([
   'HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT',
   'NODE_MANAGER',
   'NODE_STAFF',
+  'GRSCICOLL_EDITOR',
 ]);
 
 // Roles that are shown as public volunteer lists on the website (see the volunteersList custom component).
-export const VOLUNTEER_ROLES = ['AMBASSADOR', 'MENTOR', 'TRAINER', 'TRANSLATOR', 'REVIEWER'];
+export const VOLUNTEER_ROLES = ['AMBASSADOR', 'MENTOR', 'TRAINER', 'TRANSLATOR', 'REVIEWER', 'GRSCICOLL_EDITOR'];

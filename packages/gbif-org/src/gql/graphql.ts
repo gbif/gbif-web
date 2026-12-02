@@ -2213,6 +2213,7 @@ export type DirectoryVolunteerRole = {
 
 export enum DirectoryVolunteerRoleType {
   Ambassador = 'AMBASSADOR',
+  GrscicollEditor = 'GRSCICOLL_EDITOR',
   Mentor = 'MENTOR',
   Reviewer = 'REVIEWER',
   Trainer = 'TRAINER',

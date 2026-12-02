@@ -23,7 +23,25 @@ describe('getBadgeYears', () => {
   it('keeps only badges of the configured type within the last years, newest first', () => {
     expect(
       getBadgeYears({ badges, badgeType: 'Translator', maxAgeYears: 5, currentYear: 2026 })
-    ).toEqual([2026, 2023]);
+    ).toEqual([2023, 2021]);
+  });
+
+  it('shows the last completed years, as in the issue: during 2027 the last 3 are 2026, 2025, 2024', () => {
+    const yearBadges = [2027, 2026, 2025, 2024, 2023].map((year) => ({ title: 'Mentor', year }));
+    expect(
+      getBadgeYears({ badges: yearBadges, badgeType: 'Mentor', maxAgeYears: 3, currentYear: 2027 })
+    ).toEqual([2026, 2025, 2024]);
+  });
+
+  it('never shows the current year when an age limit is set', () => {
+    expect(
+      getBadgeYears({
+        badges: [{ title: 'Mentor', year: 2026 }],
+        badgeType: 'Mentor',
+        maxAgeYears: 3,
+        currentYear: 2026,
+      })
+    ).toEqual([]);
   });
 
   it('shows all years without an age limit', () => {
@@ -92,7 +110,9 @@ describe('resolveVolunteerSettings', () => {
 describe('isVolunteerRole', () => {
   it('only accepts the roles the API can list', () => {
     expect(
-      ['AMBASSADOR', 'MENTOR', 'TRAINER', 'TRANSLATOR', 'REVIEWER'].every(isVolunteerRole)
+      ['AMBASSADOR', 'GRSCICOLL_EDITOR', 'MENTOR', 'TRAINER', 'TRANSLATOR', 'REVIEWER'].every(
+        isVolunteerRole
+      )
     ).toBe(true);
     for (const role of ['INVOICE_CONTACT', 'translator', '', null, undefined]) {
       expect(isVolunteerRole(role)).toBe(false);
