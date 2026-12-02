@@ -1,3 +1,4 @@
+import { ErrorBlock } from '@/components/ErrorBoundary';
 import { Tag } from '@/components/resultCards';
 import { Card, CardTitle } from '@/components/ui/largeCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -8,7 +9,7 @@ import {
 } from '@/gql/graphql';
 import useQuery from '@/hooks/useQuery';
 import { cn } from '@/utils/shadcn';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FaCaretDown, FaCaretUp } from 'react-icons/fa';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { DirectoryContactDialog } from '@/routes/custom/contact-us/directoryContactDialog';
@@ -56,6 +57,8 @@ export type VolunteersListSettings = {
   badgeMaxAgeYears?: number | string;
   // Only list volunteers with at least one counted badge
   onlyWithBadges?: boolean | string;
+  // Contentful needs a title to label the block, this hides it on the page
+  hideTitle?: boolean | string;
   tablestyle?: string | null;
 };
 
@@ -84,9 +87,13 @@ export function VolunteersList({
   >(DIRECTORY_VOLUNTEERS_QUERY, { lazyLoad: true });
   const [personId, setPersonId] = useState<string | undefined>();
 
-  useEffect(() => {
+  const loadList = useCallback(() => {
     if (isVolunteerRole(role)) load({ variables: { role: role as DirectoryVolunteerRoleType } });
   }, [load, role]);
+
+  useEffect(() => {
+    loadList();
+  }, [loadList]);
 
   return (
     <>
@@ -98,6 +105,7 @@ export function VolunteersList({
         error={error}
         loading={loading}
         onSelectPerson={setPersonId}
+        onRetry={loadList}
       />
       <DirectoryContactDialog personId={personId} onClose={() => setPersonId(undefined)} />
     </>
@@ -113,20 +121,23 @@ export function VolunteersTable({
   error,
   loading,
   onSelectPerson,
+  onRetry,
 }: {
   title?: string;
   settings?: VolunteersListSettings | null;
   className?: string;
   data?: DirectoryVolunteersQuery;
-  error?: { message: string } | null;
+  error?: Error | null;
   loading?: boolean;
   onSelectPerson: (personId?: string) => void;
+  onRetry?: () => void;
 }) {
   const intl = useIntl();
   const role = typeof settings?.role === 'string' ? settings.role.trim().toUpperCase() : undefined;
   const badgeType = getEffectiveBadgeType(settings);
   const badgeMaxAgeYears = parsePositiveInt(settings?.badgeMaxAgeYears);
   const onlyWithBadges = parseBoolean(settings?.onlyWithBadges);
+  const hideTitle = parseBoolean(settings?.hideTitle);
   // default sort as requested in the issue: country, then name
   const [sortKey, setSortKey] = useState<ColumnKey>('countryCode');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
@@ -134,7 +145,8 @@ export function VolunteersTable({
   const rows = useMemo(
     () =>
       (data?.directoryVolunteers?.results ?? [])
-        .filter((r) => isActiveTerm(r?.term))
+        // a person whose lookup failed has no data, the failure itself is reported separately
+        .filter((r) => !!r?.Person && isActiveTerm(r?.term))
         .map((r) => {
           const p = r?.Person;
           const countryName = p?.countryCode
@@ -206,11 +218,17 @@ export function VolunteersTable({
 
   const isLoading = loading || (!data && !error);
 
-  if (error) {
+  // Errors come per person (each failed lookup is its own error), so never show their messages. Show the
+  // rows that did load, with one notice, or one message when nothing could be loaded.
+  // rows are the people that could be loaded: if the list came back but every person failed there are none
+  const hasResults = rows.length > 0;
+  if (error && !hasResults) {
     return (
-      <Prose>
-        <p>Error loading volunteers: {error.message}</p>
-      </Prose>
+      <div className={cn('g-max-w-full g-m-auto g-p-8', className)}>
+        <Card className="g-p-8">
+          <ErrorBlock error={error} reload={onRetry} showReportButton={false} />
+        </Card>
+      </div>
     );
   }
 
@@ -225,7 +243,17 @@ export function VolunteersTable({
   return (
     <div className={cn('g-max-w-full g-m-auto g-p-8', className)}>
       <Card>
-        {title && <CardTitle className="g-p-4">{title}</CardTitle>}
+        {title && !hideTitle && <CardTitle className="g-p-4">{title}</CardTitle>}
+        {!!error && (
+          <p role="status" className="g-px-4 g-pb-2 g-text-sm g-text-slate-600">
+            Some volunteers could not be loaded right now, so this list may be incomplete.{' '}
+            {onRetry && (
+              <button type="button" className="g-underline" onClick={onRetry}>
+                Try again
+              </button>
+            )}
+          </p>
+        )}
         <div className="g-overflow-auto g-max-h-[80vh]">
           <table className="g-text-sm g-p g-w-full" style={parseTableStyle(settings?.tablestyle)}>
             <thead className="g-sticky g-top-0 g-bg-white g-shadow-sm g-z-10">

@@ -3,7 +3,7 @@
  * Much of the data can be public though, but be cautious when adding new fields.
  */
 
-import { RESTDataSource } from '@/RESTDataSource';
+import QueuedRESTDataSource from '@/QueuedRESTDataSource';
 import pick from 'lodash/pick';
 import { stringify } from 'qs';
 import { getDefaultAgent } from '@/requestAgents';
@@ -103,9 +103,10 @@ export function reduceVolunteerContact(person) {
   };
 }
 
-class DirectoryPersonAPI extends RESTDataSource {
+class DirectoryPersonAPI extends QueuedRESTDataSource {
   constructor(config) {
-    super();
+    // own bulkhead pool, so a slow directory can't take the rest of the API down with it (see requestPools.ts)
+    super({ pool: 'directory' });
     this.baseURL = config.apiv1;
     this.config = config;
   }
@@ -133,8 +134,19 @@ class DirectoryPersonAPI extends RESTDataSource {
     request.agent = getDefaultAgent(this.baseURL, path);
   }
 
-  async searchPeopleByRole({ query }) {
-    const response = await this.get('/directory/person_role', stringify(query, { indices: false }));
+  // A list resolves every person with its own upstream call (a list is up to a few hundred), so the calls
+  // go through the request queue: only a few at a time per GraphQL request, one retry for transient errors.
+  // `shared` calls serve more than one request (the cached allowlist), so they must not be cancelled by one client.
+  queued({ shared = false } = {}) {
+    return {
+      enQueue: true,
+      retry: true,
+      signal: shared ? undefined : this.context?.abortController?.signal,
+    };
+  }
+
+  async searchPeopleByRole({ query, shared = false }) {
+    const response = await this.get('/directory/person_role', stringify(query, { indices: false }), this.queued({ shared }));
     // Sanitize the data before returning it, this data is from an authorized endpoint.
     response.results = response.results.map(reducePersonRole);
     return response;
@@ -142,7 +154,7 @@ class DirectoryPersonAPI extends RESTDataSource {
 
   async getPersonByKey(key) {
     assertValidPersonKey(key);
-    return this.get(urlPath`/directory/person/${key}`);
+    return this.get(urlPath`/directory/person/${key}`, undefined, this.queued());
   }
 
   async getVolunteerByKey({ key }) {
