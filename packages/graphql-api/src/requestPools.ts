@@ -94,7 +94,7 @@ const POOL_DEFAULTS: Partial<
     { concurrency?: number; maxQueueDepth?: number; perRequestConcurrency?: number }
   >
 > = {
-  directory: { concurrency: 20, maxQueueDepth: 500, perRequestConcurrency: 5 },
+  directory: { concurrency: 20, maxQueueDepth: 500, perRequestConcurrency: 10 },
 };
 
 const DEFAULT_TIMEOUT_MS = 30000; // conservative: only abort genuinely stuck requests

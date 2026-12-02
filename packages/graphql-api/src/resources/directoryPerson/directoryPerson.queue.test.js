@@ -22,7 +22,7 @@ async function withServer(handler, run) {
 describe('DirectoryPersonAPI upstream load', function () {
   this.timeout(20000);
 
-  it('limits how many person requests of one GraphQL request run at once (directory pool: 5)', async () => {
+  it('limits how many person requests of one GraphQL request run at once (directory pool: 10)', async () => {
     let inFlight = 0;
     let maxInFlight = 0;
     await withServer(
@@ -41,7 +41,7 @@ describe('DirectoryPersonAPI upstream load', function () {
         assert.strictEqual(people.length, 60);
       },
     );
-    assert.ok(maxInFlight <= 5, `max in flight was ${maxInFlight}`);
+    assert.ok(maxInFlight <= 10, `max in flight was ${maxInFlight}`);
   });
 
   it('retries a transient 503 from the directory once', async () => {
