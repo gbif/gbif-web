@@ -1,4 +1,5 @@
 import { GraphQLError } from 'graphql';
+import logger from '@/logger';
 import { NotFoundError } from '../../helpers/GraphQL404Error';
 
 /**
@@ -8,6 +9,13 @@ import { NotFoundError } from '../../helpers/GraphQL404Error';
  */
 export function sanitizeUpstreamError(err) {
   if (err instanceof GraphQLError && !err.extensions?.response) return err;
+  // The client only gets a generic message, so keep the real cause (timeout, 5xx, ...) in the server log.
+  logger.warn('Directory request failed', {
+    code: err?.extensions?.code,
+    status: err?.extensions?.response?.status ?? err?.extensions?.http?.status,
+    target: err?.extensions?.target ?? err?.extensions?.response?.url,
+    message: err?.message,
+  });
   if (err?.extensions?.response?.status === 404) return new NotFoundError();
   return new GraphQLError('The directory request failed', {
     originalError: err instanceof Error ? err : undefined,

@@ -3,7 +3,7 @@ import { AgentOptions, Agent as HttpsAgent } from 'node:https';
 import { get } from 'lodash';
 import config from './config';
 
-export type PoolName = 'occurrence' | 'taxon' | 'default';
+export type PoolName = 'occurrence' | 'taxon' | 'directory' | 'default';
 
 function createGetAgentFn(httpsAgent: HttpsAgent, httpAgent: HttpAgent) {
   return (baseUrl: string, path: string) => {
