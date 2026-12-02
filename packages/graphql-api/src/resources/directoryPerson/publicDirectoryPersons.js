@@ -33,7 +33,11 @@ async function loadPublicPersonIds({ participantAPI, nodeAPI, directoryPersonAPI
     directory.getNsgReport(),
     directory.getSecretariatReport(),
     nodeAPI.searchNodes({ query: { limit: 1000 } }),
-    Promise.all(VOLUNTEER_ROLES.map((role) => directoryPersonAPI.searchPeopleByRole({ query: { limit: 1000, role }, shared: true }))),
+    Promise.all(
+      VOLUNTEER_ROLES.map((role) =>
+        directoryPersonAPI.searchPeopleByRole({ query: { limit: 1000, role }, shared: true }),
+      ),
+    ),
   ]);
 
   // People that are only listed as volunteers get a reduced contact (see reduceVolunteerContact).

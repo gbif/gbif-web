@@ -15,6 +15,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { DirectoryContactDialog } from '@/routes/custom/contact-us/directoryContactDialog';
 import { parseTableStyle } from '../tableUtils';
 import {
+  DEFAULT_BADGE_YEARS,
   getBadgeYears,
   getEffectiveBadgeType,
   isActiveTerm,
@@ -53,7 +54,7 @@ export type VolunteersListSettings = {
   role?: string;
   // Only badges with this title count in the badge column. Defaults to the role, set it when the badge title differs.
   badgeType?: string;
-  // Only show badges from the last X years
+  // Only show badges from the last X completed years, not counting the current one. Defaults to 3.
   badgeMaxAgeYears?: number | string;
   // Only list volunteers with at least one counted badge
   onlyWithBadges?: boolean | string;
@@ -135,7 +136,7 @@ export function VolunteersTable({
   const intl = useIntl();
   const role = typeof settings?.role === 'string' ? settings.role.trim().toUpperCase() : undefined;
   const badgeType = getEffectiveBadgeType(settings);
-  const badgeMaxAgeYears = parsePositiveInt(settings?.badgeMaxAgeYears);
+  const badgeMaxAgeYears = parsePositiveInt(settings?.badgeMaxAgeYears) ?? DEFAULT_BADGE_YEARS;
   const onlyWithBadges = parseBoolean(settings?.onlyWithBadges);
   const hideTitle = parseBoolean(settings?.hideTitle);
   // default sort as requested in the issue: country, then name

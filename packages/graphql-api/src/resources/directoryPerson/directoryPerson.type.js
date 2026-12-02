@@ -20,6 +20,7 @@ const typeDef = gql`
     TRAINER
     TRANSLATOR
     REVIEWER
+    GRSCICOLL_EDITOR
   }
 
   type DirectoryVolunteerSearchResults {
