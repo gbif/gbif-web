@@ -17,7 +17,7 @@ import { FormattedMessage, FormattedNumber, useIntl } from 'react-intl';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '@/reactRouterPlugins';
 import { Message } from '@/components/message';
-import { ALLOWED_URI_REGEXP } from '@/components/hyperText';
+import { ALLOWED_URI_REGEXP, DEFAULT_SANITIZE_OPTIONS } from '@/utils/sanitizeHtml';
 import { useChecklistKey } from '@/hooks/useChecklistKey';
 
 interface TermsStepProps {
@@ -42,6 +42,17 @@ interface DownloadTimeEstimate {
   hours: number;
   minutes: number;
   formattedTime: string;
+}
+
+// Map the download API's response status to a distinct translated error message.
+// The API returns 400 for invalid requests, 403 for missing/wrong authentication,
+// 420 for too many concurrent downloads, and 500/503 for server errors.
+function messageIdForDownloadError(status: number): string {
+  if (status === 400) return 'occurrenceDownloadFlow.invalidDownloadRequest';
+  if (status === 401 || status === 403) return 'occurrenceDownloadFlow.notAuthorizedForDownload';
+  if (status === 420) return 'occurrenceDownloadFlow.slowDown';
+  if (status >= 500) return 'occurrenceDownloadFlow.downloadServiceUnavailable';
+  return 'occurrenceDownloadFlow.unableToCreateDownload';
 }
 
 function calculateDownloadTime(sizeInBytes: number, speedMbps: number): DownloadTimeEstimate {
@@ -154,7 +165,7 @@ export default function TermsStep({
     })
       .then((response) => {
         if (!response.ok) {
-          setError(intl.formatMessage({ id: 'occurrenceDownloadFlow.slowDown' }));
+          setError(intl.formatMessage({ id: messageIdForDownloadError(response.status) }));
           return;
         }
         return response.json();
@@ -228,6 +239,7 @@ export default function TermsStep({
                     <Message
                       id="occurrenceDownloadFlow.dataUseAgreementText"
                       sanitizeOptions={{
+                        ...DEFAULT_SANITIZE_OPTIONS,
                         ALLOWED_URI_REGEXP,
                         ALLOWED_TAGS: [
                           'a',
@@ -273,6 +285,7 @@ export default function TermsStep({
                       <Message
                         id="occurrenceDownloadFlow.dataCitationText"
                         sanitizeOptions={{
+                          ...DEFAULT_SANITIZE_OPTIONS,
                           ALLOWED_URI_REGEXP,
                           ALLOWED_TAGS: [
                             'a',
@@ -417,6 +430,7 @@ export default function TermsStep({
             {error && <div className="g-text-red-600 g-text-sm g-font-medium g-mb-4">{error}</div>}
 
             <Button
+              data-testid="download-create"
               disabled={!allTermsAccepted || preparingDownload || blockedByMissingSequences}
               className={`g-w-full g-flex g-items-center g-justify-center g-gap-2`}
               onClick={handleDownload}

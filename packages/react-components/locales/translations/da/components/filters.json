@@ -8,7 +8,7 @@
     "description": ""
   },
   "locationId": {
-    "name": "",
+    "name": "Lokalitets-ID",
     "description": ""
   },
   "hasCoordinate": {
@@ -20,7 +20,7 @@
     "description": ""
   },
   "collectionKey": {
-    "name": "Samling",
+    "name": "",
     "description": ""
   },
   "predicate": {
@@ -32,7 +32,7 @@
     "description": ""
   },
   "taxonRank": {
-    "name": "",
+    "name": "Rang",
     "description": ""
   },
   "numberSpecimens": {
@@ -50,15 +50,15 @@
   "geoDistance": {
     "name": "",
     "description": "",
-    "placeholderLat": "",
-    "placeholderLon": "",
+    "placeholderLat": "Breddegrad",
+    "placeholderLon": "Længdegrad",
     "placeholderDist": "Afstand"
   },
   "geometry": {
-    "name": "",
+    "name": "Lokalitet",
     "description": "",
-    "placeholderLat": "",
-    "placeholderLon": "",
+    "placeholderLat": "Breddegrad",
+    "placeholderLon": "Længdegrad",
     "placeholderDist": "Afstand"
   },
   "relevance": {
@@ -90,7 +90,7 @@
     "description": ""
   },
   "eventDate": {
-    "name": "",
+    "name": "Begivenhedsdato",
     "description": ""
   },
   "gbifId": {
@@ -98,6 +98,10 @@
     "description": ""
   },
   "organismQuantityType": {
+    "name": "",
+    "description": ""
+  },
+  "datasetCategory": {
     "name": "",
     "description": ""
   },
@@ -114,19 +118,19 @@
     "description": ""
   },
   "endDayOfYear": {
-    "name": "",
+    "name": "Slut dag i året",
     "description": ""
   },
   "startDayOfYear": {
-    "name": "",
+    "name": "Start dag i året",
     "description": ""
   },
   "previousIdentifications": {
-    "name": "",
+    "name": "Tidligere identifkationer",
     "description": ""
   },
   "lastInterpreted": {
-    "name": "",
+    "name": "Sidst fortolket",
     "description": ""
   },
   "alternativeCode": {
@@ -138,7 +142,7 @@
     "description": ""
   },
   "institutionType": {
-    "name": "",
+    "name": "Type",
     "description": ""
   },
   "discipline": {
@@ -176,11 +180,11 @@
     "description": ""
   },
   "institutionCode": {
-    "name": "",
+    "name": "Institutionskode",
     "description": ""
   },
   "catalogNumber": {
-    "name": "",
+    "name": "Katalognummer",
     "description": ""
   },
   "mediaType": {
@@ -207,7 +211,7 @@
     "description": ""
   },
   "preparations": {
-    "name": "",
+    "name": "Forberedelser",
     "description": ""
   },
   "repatriated": {
@@ -215,7 +219,7 @@
     "description": ""
   },
   "publishingCountryCode": {
-    "name": "",
+    "name": "Udgivende land eller område",
     "description": ""
   },
   "q": {
@@ -226,7 +230,7 @@
     "name": "Koordinater"
   },
   "elevation": {
-    "name": "",
+    "name": "Højde",
     "description": ""
   },
   "license": {
@@ -268,7 +272,7 @@
     "name": "Forskers land eller område"
   },
   "typeStatus": {
-    "name": "",
+    "name": "Typestatus",
     "isNotNull": "",
     "isNull": "",
     "description": ""
@@ -278,7 +282,7 @@
     "description": ""
   },
   "sampleSizeUnit": {
-    "name": "",
+    "name": "Enhed for prøvestørrelse",
     "description": ""
   },
   "coordinateUncertainty": {
@@ -290,15 +294,15 @@
     "description": ""
   },
   "depth": {
-    "name": "",
+    "name": "Dybde",
     "description": ""
   },
   "organismQuantity": {
-    "name": "",
+    "name": "Organismemængde",
     "description": ""
   },
   "sampleSizeValue": {
-    "name": "",
+    "name": "Værdi for prøvestørrelse",
     "description": ""
   },
   "relativeOrganismQuantity": {
@@ -306,11 +310,11 @@
     "description": ""
   },
   "month": {
-    "name": "",
+    "name": "Måned",
     "description": ""
   },
   "continent": {
-    "name": "",
+    "name": "Kontinent",
     "description": ""
   },
   "protocol": {
@@ -318,15 +322,15 @@
     "description": ""
   },
   "establishmentMeans": {
-    "name": "",
+    "name": "Etableringsmåde",
     "description": ""
   },
   "sex": {
-    "name": "",
+    "name": "Køn",
     "description": ""
   },
   "lifeStage": {
-    "name": "",
+    "name": "Livsstadie",
     "description": ""
   },
   "nucleotideSequenceTargetGene": {
@@ -364,11 +368,11 @@
     "description": ""
   },
   "recordedBy": {
-    "name": "",
+    "name": "Optegnet af",
     "description": ""
   },
   "fieldNumber": {
-    "name": "",
+    "name": "Feltnummer",
     "description": ""
   },
   "verbatimTaxonId": {
@@ -376,15 +380,15 @@
     "description": ""
   },
   "islandGroup": {
-    "name": "",
+    "name": "Øgruppe",
     "description": ""
   },
   "island": {
-    "name": "",
+    "name": "Ø",
     "description": ""
   },
   "georeferencedBy": {
-    "name": "",
+    "name": "Georefereret af",
     "description": ""
   },
   "datasetName": {
@@ -396,11 +400,11 @@
     "description": ""
   },
   "recordNumber": {
-    "name": "",
+    "name": "Optegnelsesnummer",
     "description": ""
   },
   "collectionCode": {
-    "name": "",
+    "name": "Samlingskode",
     "description": ""
   },
   "projectId": {
@@ -424,19 +428,19 @@
     "description": ""
   },
   "locality": {
-    "name": "",
+    "name": "Lokalitet",
     "description": ""
   },
   "waterBody": {
-    "name": "",
+    "name": "Vandmasse",
     "description": ""
   },
   "higherGeography": {
-    "name": "",
+    "name": "Højere geografi",
     "description": ""
   },
   "stateProvince": {
-    "name": "",
+    "name": "Delstats provins",
     "description": ""
   },
   "gbifRegion": {
@@ -448,11 +452,11 @@
     "description": ""
   },
   "eventId": {
-    "name": "",
+    "name": "Begivenheds-ID",
     "description": ""
   },
   "eventID": {
-    "name": "",
+    "name": "Begivenheds-ID",
     "description": ""
   },
   "parentEventId": {
@@ -460,7 +464,7 @@
     "description": ""
   },
   "locationID": {
-    "name": "",
+    "name": "Lokalitets-ID",
     "description": ""
   },
   "measurementOrFactTypes": {
@@ -484,11 +488,11 @@
     "description": ""
   },
   "samplingProtocol": {
-    "name": "",
+    "name": "Prøvetagningsprotokol",
     "description": ""
   },
   "occurrenceStatus": {
-    "name": "",
+    "name": "Forekomststatus",
     "description": ""
   },
   "gadmGid": {
@@ -716,7 +720,7 @@
   },
   "identifiedBy": {
     "description": "",
-    "name": ""
+    "name": "Identificeret af"
   },
   "identificationReferences": {
     "description": "",

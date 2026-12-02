@@ -20,7 +20,7 @@
     "description": "Whether the record has geospatial issues."
   },
   "collectionKey": {
-    "name": "Collection",
+    "name": "GRSciColl collection",
     "description": "The collection in GrSciColl this record was matched to"
   },
   "predicate": {
@@ -101,6 +101,10 @@
     "name": "Organism quantity type",
     "description": "The type of measurement for the \"organism quantity\"."
   },
+  "datasetCategory": {
+    "name": "Dataset category",
+    "description": "The category of the dataset to which the occurrence record belongs, based on the DatasetCategory vocabulary. Examples are citizen science, eDNA and DNA reference library."
+  },
   "pathway": {
     "name": "Pathway",
     "description": "The pathway through which the organism was introduced."
@@ -163,7 +167,7 @@
   },
   "taxonKey": {
     "name": "Scientific name",
-    "description": "The scientific name as it appears in the GBIF backbone taxonomy. These names are normalized to ease search across datasets. It is possible that an originally-provided name might be misinterpreted or unknown. To search the names as provided use the \"Verbatim scientific name\" filter."
+    "description": "The scientific name as it appears in the Catalogue of Life eXtended Release (COL XR). These names are normalized to ease search across datasets. It is possible that an originally-provided name might be misinterpreted or unknown. To search the names as provided use the \"Verbatim scientific name\" filter."
   },
   "taxonKeyGrSciColl": {
     "name": "Scientific name",
@@ -489,7 +493,7 @@
   },
   "occurrenceStatus": {
     "name": "Occurrence status",
-    "description": "The presence or absence of any organisms of the given taxon."
+    "description": "Whether any organisms of the given taxon were detected or not."
   },
   "gadmGid": {
     "name": "Administrative area",
@@ -532,7 +536,7 @@
     "description": "A short description of the component should be placed here"
   },
   "institutionKey": {
-    "name": "Institution",
+    "name": "GRSciColl institution",
     "description": "The name of the institution having custody of the object(s) or information referred to in the record."
   },
   "name": {

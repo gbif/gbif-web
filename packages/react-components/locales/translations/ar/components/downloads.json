@@ -99,7 +99,7 @@
         "DATASET_NAME": "اسم مجموعة البيانات",
         "GEOLOGICAL_TIME": "",
         "ISLAND": "الجزيرة",
-        "INSTITUTION_KEY": "مؤسسة",
+        "INSTITUTION_KEY": "",
         "GADM_LEVEL_0_GID": "",
         "GADM_LEVEL_2_GID": "",
         "LATEST_AGE_OR_HIGHEST_STAGE": "العمر الجيولوجي الحديث أو المرحلة الأعلى",
@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "العمر الجيولوجي المبكر أو المرحلة الأدنى",
         "DEGREE_OF_ESTABLISHMENT": "",
+        "DATASET_CATEGORY": "",
         "DEPTH": "العمق",
         "RELATIVE_ORGANISM_QUANTITY": "كمية الكائن النسبية",
         "ORGANISM_ID": "معرف المتعضي",
@@ -190,7 +191,7 @@
         "RECORD_NUMBER": "رقم السجل",
         "PUBLISHING_ORG": "",
         "PROGRAMME": "البرنامج",
-        "COLLECTION_KEY": "مجموعة",
+        "COLLECTION_KEY": "",
         "LICENSE": "الرخصة",
         "LAST_INTERPRETED": "آخر تأويل",
         "KINGDOM_KEY": "مملكة",
@@ -266,6 +267,9 @@
     "back": "رجوع",
     "slowDown": "",
     "unableToCreateDownload": "",
+    "invalidDownloadRequest": "",
+    "notAuthorizedForDownload": "",
+    "downloadServiceUnavailable": "",
     "backToFormatSelection": "",
     "backToConfiguration": "",
     "estimatedSize": "التساويات { is }",
@@ -335,6 +339,10 @@
         "title": "ارشيف داروين الاساسي",
         "description": ""
       },
+      "FASTA_ARCHIVE": {
+        "title": "",
+        "description": ""
+      },
       "SPECIES_LIST": {
         "title": "قائمة الأنواع",
         "description": ""
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "",
         "individualOccurrences": "",
         "multimediaLinks": "",
-        "occurrenceCounts": ""
+        "occurrenceCounts": "",
+        "dnaSequences": "",
+        "sequencedRecordsOnly": ""
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "",
       "defaultRecommended": "",
       "version": "إصدار"
+    },
+    "sequences": {
+      "noSequencesTitle": "",
+      "noSequencesDescription": "",
+      "someSequencesTitle": "",
+      "someSequencesDescription": "",
+      "recordsIncluded": ""
     }
   },
   "customSqlDownload": {

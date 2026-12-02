@@ -9,7 +9,7 @@
     "events": "Arrangementer",
     "download": "Download",
     "clusters": "",
-    "dashboard": "",
+    "dashboard": "Instrumentbræt",
     "sites": "",
     "list": ""
   },
@@ -39,7 +39,7 @@
   "noResults": "",
   "startTyping": "",
   "addFilters": "",
-  "apply": "",
+  "apply": "Anvend",
   "cancel": "Annuller",
   "rankInGroup": "",
   "options": "Valg",
@@ -53,6 +53,8 @@
     "default": "Standard",
     "random": "",
     "showMore": "",
+    "moreImagesHint": "For at se flere billeder af en gruppe, se {link}.",
+    "moreImagesLink": "Deaktiver gruppering og vis et tilfældigt udvalg",
     "cappedHint": "",
     "useAsFilter": "",
     "unspecified": "Uspecificeret"

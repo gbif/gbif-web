@@ -58,7 +58,7 @@
     "predatesDoi": "이 다운로드는 저희가 DOI 사용 전에 발생하였습니다. 이 다운로드를 인용하고자 하는 경우 저희에게 연락해주세요.",
     "file": "파일",
     "constituentDatasets": "포함된 데이터셋",
-    "constituentOrganizations": "포함된 발행자",
+    "constituentOrganizations": "포함된 발행기관",
     "constituentPublishingCountries": "포함된 발행국가",
     "noFiltersApplied": "필터 사용되지 않음",
     "apiUsageDescription": "현재 데이터에 대한 다운로드를 반복하고자 할 경우, 아래 쿼리를 API와 함께 이용하시면 됩니다.",
@@ -80,7 +80,7 @@
       "checklist": "체크리스트",
       "tooManyLabelResolutions": "이 쿼리를 읽기 쉬운 형식으로 표시하려면 {count} 라벨 조회가 필요하며, 이는 {max}의 제한을 초과합니다. 서비스 부하를 줄이기 위해 원시 JSON 형식으로 대신 표시됩니다.",
       "joinDescriptions": {
-        "and": "모두 적용되어야 함",
+        "and": "전체 적용되어야 함",
         "or": "적어도 한개는 적용되어야 함",
         "not": "아무것도 포함되지 않아야 함"
       },
@@ -99,7 +99,7 @@
         "DATASET_NAME": "데이터셋 이름",
         "GEOLOGICAL_TIME": "지질학적 시간",
         "ISLAND": "섬",
-        "INSTITUTION_KEY": "기관",
+        "INSTITUTION_KEY": "",
         "GADM_LEVEL_0_GID": "GADM 레벨 0 ID",
         "GADM_LEVEL_2_GID": "GADM 레벨 2 ID",
         "LATEST_AGE_OR_HIGHEST_STAGE": "최근 절 혹은 최상 층서 계",
@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "GADM 레벨 3 ID",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "최고 절 혹은 최하부 계",
         "DEGREE_OF_ESTABLISHMENT": "정착 정도",
+        "DATASET_CATEGORY": "",
         "DEPTH": "깊이",
         "RELATIVE_ORGANISM_QUANTITY": "상대적 유기체 양",
         "ORGANISM_ID": "유기체 ID",
@@ -190,7 +191,7 @@
         "RECORD_NUMBER": "기록 번호",
         "PUBLISHING_ORG": "발행 조직",
         "PROGRAMME": "프로그램",
-        "COLLECTION_KEY": "컬렉션",
+        "COLLECTION_KEY": "",
         "LICENSE": "라이센스",
         "LAST_INTERPRETED": "가장 최근에 해석됨",
         "KINGDOM_KEY": "계",
@@ -266,6 +267,9 @@
     "back": "뒤로가기",
     "slowDown": "동시 다운로드 수가 너무 많습니다. 잠시 후 다시 시도해주세요.",
     "unableToCreateDownload": "다운로드를 생성할 수 없습니다. 잠시 후 다시 시도해주세요.",
+    "invalidDownloadRequest": "",
+    "notAuthorizedForDownload": "",
+    "downloadServiceUnavailable": "",
     "backToFormatSelection": "포맷 선택으로 돌아가기",
     "backToConfiguration": "구성으로 돌아가기",
     "estimatedSize": "예상 용량",
@@ -277,8 +281,8 @@
     "extensions": "확장",
     "selectAdditionalExtensions": "추가적으로 포함할 데이터 확장을 선택해주세요.",
     "nExtensionsSelected": "{count, plural,one {#선택됨}other {#선택됨}}",
-    "selectAll": "모두 선택하기",
-    "deselectAll": "모두 선택 해제하기",
+    "selectAll": "전체 선택",
+    "deselectAll": "전체 선택 해제",
     "extensionsInfoMessage": "확장은 핵심 출현 데이터를 넘어선 추가적인 데이터 필드를 제공합니다. 당신의 연구 목적과 관련 있는 확장만을 선택해주세요.",
     "format": "포맷",
     "csvDelimiter": "CSV 구분자",
@@ -335,6 +339,10 @@
         "title": "다윈 코어 아카이브",
         "description": "상세하거나 특수한 용도로 사용할 수 있는 여러 파일(핵심 파일, 원시 값, 해석된 데이터, 확장 파일)이 포함되어 있습니다. 특정 확장 파일을 선택하여 다운로드를 맞춤 설정할 수 있습니다."
       },
+      "FASTA_ARCHIVE": {
+        "title": "",
+        "description": ""
+      },
       "SPECIES_LIST": {
         "title": "종 목록",
         "description": "출현 횟수가 포함된 모든 구별되는 분류군 이름 목록."
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "좌표 (선택한 경우)",
         "individualOccurrences": "개별 출현값",
         "multimediaLinks": "멀티미디어 링크",
-        "occurrenceCounts": "출현 집계"
+        "occurrenceCounts": "출현 집계",
+        "dnaSequences": "",
+        "sequencedRecordsOnly": ""
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "다운로드 파일 내 분류 열을 채우는 데 사용할 분류 체계를 선택하십시오.",
       "defaultRecommended": "기본 설정이며, 대부분의 사용자에게 권장됩니다.",
       "version": "버전"
+    },
+    "sequences": {
+      "noSequencesTitle": "",
+      "noSequencesDescription": "",
+      "someSequencesTitle": "",
+      "someSequencesDescription": "",
+      "recordsIncluded": ""
     }
   },
   "customSqlDownload": {

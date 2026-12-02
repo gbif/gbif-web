@@ -20,7 +20,7 @@
     "description": "التساويات { is }"
   },
   "collectionKey": {
-    "name": "مجموعة",
+    "name": "",
     "description": ""
   },
   "predicate": {
@@ -99,6 +99,10 @@
   },
   "organismQuantityType": {
     "name": "نمط كمية المتعضي",
+    "description": ""
+  },
+  "datasetCategory": {
+    "name": "",
     "description": ""
   },
   "pathway": {
@@ -532,7 +536,7 @@
     "description": ""
   },
   "institutionKey": {
-    "name": "مؤسسة",
+    "name": "",
     "description": ""
   },
   "name": {

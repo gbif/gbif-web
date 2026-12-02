@@ -22,6 +22,7 @@ import {
   changeEmail as changeUserEmail,
   createDerivedDataset as createUserDerivedDataset,
   updateDerivedDataset as updateUserDerivedDataset,
+  userPathSegment,
 } from './user.model.mjs';
 import _ from 'lodash';
 import { decryptJSON } from './encrypt.mjs';
@@ -53,7 +54,7 @@ export function logout(req, res, next) {
  * Ask for a new password to be sent to the user associated with the username or email
  */
 export async function resetPassword(req, res) {
-  const { userNameOrEmail } = req.body;
+  const userNameOrEmail = trimmed(req.body?.userNameOrEmail);
   try {
     if (!userNameOrEmail) {
       return res.status(400).json({ message: 'Email is required' });
@@ -74,8 +75,7 @@ export async function resetPassword(req, res) {
  * Confirm user creation from mail link
  */
 export async function confirmAccount(req, res) {
-  const { code: challengeCode, username } = req.body;
-  confirmUser(challengeCode, username)
+  confirmUser(req.body?.code, trimmed(req.body?.username))
     .then(function (user) {
       let token = generateToken(user); // Generate token with a 7-day expiration
       const clientUser = getClientUser(user);
@@ -90,7 +90,7 @@ export async function confirmAccount(req, res) {
  * The token is validated and the new password is set.
  */
 export async function updatePasswordFromChallengeCode(req, res) {
-  updateForgottenPassword(req.body)
+  updateForgottenPassword({ ...req.body, userName: trimmed(req.body?.userName) })
     .then(function (user) {
       let token = generateToken(user);
       user = getClientUser(user);
@@ -116,7 +116,7 @@ export function updateKnownPassword(req, res) {
  * Confirm email change request
  */
 export function changeEmail(req, res) {
-  changeUserEmail(req.body)
+  changeUserEmail(req.body, req.user.userName)
     .then(function () {
       return res.json({ type: 'EMAIL_CHANGED' });
     })
@@ -291,6 +291,16 @@ export async function updateDerivedDataset(req, res) {
   }
 }
 
+/**
+ * User names and emails typed into a form (or filled in by autofill) often carry a stray space.
+ * Trim them here, so the model's strict check only rejects values that are really wrong. Only
+ * spaces and tabs are removed. Other whitespace, like a non-breaking space, which the registry
+ * would not trim either, is left for the check to reject rather than quietly dropped.
+ */
+function trimmed(value) {
+  return typeof value === 'string' ? value.replace(/^[ \t]+|[ \t]+$/g, '') : value;
+}
+
 /*
 General handler for errors. Essentially return no information but an error code and log the error.
 The front end will have to provide generic error handling.
@@ -308,15 +318,13 @@ function handleError(res, statusCode = 500) {
 }
 
 export function showUserInRegistry(req, res) {
-  console.log(req.params.user);
-  console.log(req?.user);
   if (!req?.user?.email?.endsWith('@gbif.org')) {
     res.sendStatus(403); // this test doesn't matter much as the registry requires a login to show the data anyhow. But it does avoid leaking the username of the person creating the issue.
   } else {
     const userCode = req.params.user;
     try {
       const user = decryptJSON(userCode);
-      res.redirect(302, `${process.env.PUBLIC_REGISTRY}/user/${user.userName}`);
+      res.redirect(302, `${process.env.PUBLIC_REGISTRY}/user/${userPathSegment(user.userName)}`);
     } catch (err) {
       res.sendStatus(500);
     }
@@ -332,15 +340,17 @@ export function mailToUser(req, res) {
       const referer = req?.headers?.referer;
       if (!referer) {
         res.status(500);
-        res.send('No referer present. Perhaps you copy pasted the link or opened it in a new tab.');
+        return res.send(
+          'No referer present. Perhaps you copy pasted the link or opened it in a new tab.'
+        );
       }
       const issueNr = referer.substring(referer.lastIndexOf('/') + 1);
       const user = decryptJSON(userCode);
       const body = `There has been activity on the message you logged via the GBIF feedback system: ${referer}
-          
+
           You need a Github account to participate in the discussion.
           Did you know you can link your Github user profile to GBIF?
-          
+
           Thanks,
           GBIF Helpdesk`;
       res.redirect(

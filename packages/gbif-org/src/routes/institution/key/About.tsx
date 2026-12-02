@@ -34,6 +34,7 @@ import { PredicateType } from '@/gql/graphql';
 import { notNull } from '@/utils/notNull';
 import { apiConstants } from '@/config/apiConstants';
 import TestSiteAlert from '@/components/TestSiteAlert';
+import { SafeLink } from '@/components/safeLink';
 
 const GBIF_REGISTRY_ENDPOINT = import.meta.env.PUBLIC_REGISTRY;
 
@@ -93,7 +94,7 @@ export default function About() {
                     value={institution.numberSpecimens}
                     labelId="institution.numberSpecimens"
                   />
-                  {!loading && count > 0 && (
+                  {!loading && typeof count === 'number' && count > 0 && (
                     <Property labelId="grscicoll.specimensViaGbif">
                       <DynamicLink to="./specimens">
                         <FormattedNumber value={count} />
@@ -104,9 +105,9 @@ export default function About() {
                     <Property
                       value={institution.catalogUrls}
                       formatter={(x) => (
-                        <a href={x} target="_blank" rel="noreferrer" key={x}>
+                        <SafeLink href={x} target="_blank" rel="noreferrer" key={x}>
                           {x}
-                        </a>
+                        </SafeLink>
                       )}
                       labelId="grscicoll.catalogUrl"
                     />
@@ -334,7 +335,15 @@ export default function About() {
                       </li>
 
                       {primaryIdentifiers.map((x, i) => {
-                        const IdentifierItem = ({ link, text, type }) => (
+                        const IdentifierItem = ({
+                          link,
+                          text,
+                          type,
+                        }: {
+                          link: string;
+                          text: string;
+                          type: string;
+                        }) => (
                           <li className="g-mb-4">
                             <div
                               // css={css`color: var(--color400); font-size: 0.9em;`}

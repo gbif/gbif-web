@@ -1,4 +1,5 @@
 import { useCount } from '@/components/count';
+import { Html } from '@/components/html';
 import { DataHeader } from '@/components/dataHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { HeaderInfo, HeaderInfoEdit, HeaderInfoMain } from '@/components/headerComponents';
@@ -35,6 +36,7 @@ import { apiConstants } from '@/config/apiConstants';
 import { isSupportedChecklist } from '@/hooks/useSupportedChecklists';
 import { TocLi as Li } from '@/components/TocHelp';
 import { Card as SmallCard } from '@/components/ui/smallCard';
+import { safeHref } from '@/utils/safeHref';
 
 // create context to pass data to children
 export const TaxonKeyContext = createContext<{
@@ -273,12 +275,7 @@ const PageHeader = ({ data, children }: { data: TaxonKeyQuery; children?: React.
                   </ArticlePreTitle>
                   {/* it would be nice to know for sure which fields to expect */}
                   <ArticleTitle className="lg:g-text-3xl">
-                    <span
-                      className="g-me-4"
-                      dangerouslySetInnerHTML={{
-                        __html: taxon?.label || taxon?.scientificName || '',
-                      }}
-                    />
+                    <Html className="g-me-4" html={taxon?.label} fallback={taxon?.scientificName} />
                   </ArticleTitle>
                   <div>
                     {taxon.acceptedTaxon && (
@@ -289,14 +286,10 @@ const PageHeader = ({ data, children }: { data: TaxonKeyQuery; children?: React.
                           pageId="taxonKey"
                           variables={{ key: taxon?.acceptedTaxon?.taxonID.toString() }}
                         >
-                          <span
-                            dangerouslySetInnerHTML={{
-                              __html:
-                                taxon?.acceptedTaxon?.label ||
-                                taxon?.acceptedTaxon?.scientificName ||
-                                '',
-                            }}
-                          ></span>
+                          <Html
+                            html={taxon?.acceptedTaxon?.label}
+                            fallback={taxon?.acceptedTaxon?.scientificName}
+                          />
                         </DynamicLink>
                       </>
                     )}
@@ -399,7 +392,7 @@ const PageHeader = ({ data, children }: { data: TaxonKeyQuery; children?: React.
                             statusCategory={taxon.relatedInfo?.redlist?.threatStatus}
                             as="a"
                             href={
-                              taxon.relatedInfo?.redlist?.references ??
+                              safeHref(taxon.relatedInfo?.redlist?.references) ??
                               `https://www.iucnredlist.org/search?query=${taxon.scientificName}&searchType=species`
                             }
                             target="_blank"

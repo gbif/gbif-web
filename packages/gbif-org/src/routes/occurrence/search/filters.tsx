@@ -79,6 +79,7 @@ import {
   taxonIdConfig,
 } from './filters/textOnly';
 import {
+  datasetCategoryConfig,
   degreeOfEstablishmentConfig,
   establishmentMeansConfig,
   lifeStageConfig,
@@ -129,12 +130,18 @@ export function useFilters({ searchConfig }: { searchConfig: FilterConfigType })
 
       //suggest foreign keys
       country: generateFilters({
-        config: { ...countryConfig, suggestConfig: { getSuggestions: countrySuggest, clearOnSelect: true } },
+        config: {
+          ...countryConfig,
+          suggestConfig: { getSuggestions: countrySuggest, clearOnSelect: true },
+        },
         searchConfig,
         formatMessage,
       }),
       publishingCountry: generateFilters({
-        config: { ...publishingCountryConfig, suggestConfig: { getSuggestions: countrySuggest, clearOnSelect: true } },
+        config: {
+          ...publishingCountryConfig,
+          suggestConfig: { getSuggestions: countrySuggest, clearOnSelect: true },
+        },
         searchConfig,
         formatMessage,
       }),
@@ -340,6 +347,11 @@ export function useFilters({ searchConfig }: { searchConfig: FilterConfigType })
         formatMessage,
       }),
       pathway: generateFilters({ config: pathwayConfig, searchConfig, formatMessage }),
+      datasetCategory: generateFilters({
+        config: datasetCategoryConfig,
+        searchConfig,
+        formatMessage,
+      }),
       previousIdentifications: generateFilters({
         config: previousIdentificationsConfig,
         searchConfig,

@@ -3698,7 +3698,7 @@
   "dashboard.yearRange": "Year range",
   "dashboard.identifiedToSpecies": "Identified to species",
   "dashboard.withCoordinates": "With coordinates",
-  "dashboard.withYear": "With year",
+  "dashboard.withEventDate": "With event date",
   "dashboard.withCollector": "With collector",
   "dashboard.withMedia": "With media",
   "dashboard.withSequence": "Sequenced",

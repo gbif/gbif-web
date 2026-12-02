@@ -99,7 +99,7 @@
         "DATASET_NAME": "Nome do conjunto de dados",
         "GEOLOGICAL_TIME": "",
         "ISLAND": "Ilha",
-        "INSTITUTION_KEY": "Instituição",
+        "INSTITUTION_KEY": "",
         "GADM_LEVEL_0_GID": "",
         "GADM_LEVEL_2_GID": "",
         "LATEST_AGE_OR_HIGHEST_STAGE": "Idade mais recente ou o estágio mais elevado",
@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "GADM nível 3 ID",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "Idade mais antiga ou estágio inferior",
         "DEGREE_OF_ESTABLISHMENT": "Grau de estabelecimento",
+        "DATASET_CATEGORY": "",
         "DEPTH": "Profundidade",
         "RELATIVE_ORGANISM_QUANTITY": "Quantidade relativa do organismo",
         "ORGANISM_ID": "ID do organismo",
@@ -190,7 +191,7 @@
         "RECORD_NUMBER": "Número de registo",
         "PUBLISHING_ORG": "Organização publicadora",
         "PROGRAMME": "Programa",
-        "COLLECTION_KEY": "Coleção",
+        "COLLECTION_KEY": "",
         "LICENSE": "Licença",
         "LAST_INTERPRETED": "Última interpretação",
         "KINGDOM_KEY": "Reino",
@@ -266,6 +267,9 @@
     "back": "Voltar",
     "slowDown": "Muitos downloads simultâneos. Tente novamente mais tarde.",
     "unableToCreateDownload": "Não foi possível criar o download. Tente novamente mais tarde.",
+    "invalidDownloadRequest": "",
+    "notAuthorizedForDownload": "",
+    "downloadServiceUnavailable": "",
     "backToFormatSelection": "Voltar à seleção de formato",
     "backToConfiguration": "Voltar à configuração",
     "estimatedSize": "Iguais {is}",
@@ -335,6 +339,10 @@
         "title": "Ficheiro Darwin Core",
         "description": ""
       },
+      "FASTA_ARCHIVE": {
+        "title": "",
+        "description": ""
+      },
       "SPECIES_LIST": {
         "title": "Lista de espécies",
         "description": ""
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "",
         "individualOccurrences": "",
         "multimediaLinks": "",
-        "occurrenceCounts": ""
+        "occurrenceCounts": "",
+        "dnaSequences": "",
+        "sequencedRecordsOnly": ""
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "",
       "defaultRecommended": "",
       "version": "Versão"
+    },
+    "sequences": {
+      "noSequencesTitle": "",
+      "noSequencesDescription": "",
+      "someSequencesTitle": "",
+      "someSequencesDescription": "",
+      "recordsIncluded": ""
     }
   },
   "customSqlDownload": {

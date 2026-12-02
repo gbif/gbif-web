@@ -20,7 +20,7 @@
     "description": "Запис має геопросторові помилки"
   },
   "collectionKey": {
-    "name": "Колекція",
+    "name": "",
     "description": ""
   },
   "predicate": {
@@ -99,6 +99,10 @@
   },
   "organismQuantityType": {
     "name": "Одиниці розмірності кількості організмів (наприклад, особини, проективне покриття, маса тощо)",
+    "description": ""
+  },
+  "datasetCategory": {
+    "name": "",
     "description": ""
   },
   "pathway": {
@@ -532,7 +536,7 @@
     "description": ""
   },
   "institutionKey": {
-    "name": "Установа",
+    "name": "",
     "description": ""
   },
   "name": {

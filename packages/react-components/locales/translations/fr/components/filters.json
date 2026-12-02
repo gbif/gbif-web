@@ -20,7 +20,7 @@
     "description": "Si l'enregistrement présente des problèmes géospatiaux."
   },
   "collectionKey": {
-    "name": "Collection",
+    "name": "Collection GRSciColl",
     "description": "La collection de GrSciColl à laquelle cet enregistrement a été associé"
   },
   "predicate": {
@@ -101,6 +101,10 @@
     "name": "Type de quantité d’organisme",
     "description": "Le type de mesure pour la \"quantité d'organismes\"."
   },
+  "datasetCategory": {
+    "name": "Catégorie de jeu de données",
+    "description": "Catégorie du jeu de données à laquelle appartient l’occurrence, basée sur le vocabulaire DatasetCategory. Des exemples sont : science citoyenne, eDNA et bibliothèque de référence ADN."
+  },
   "pathway": {
     "name": "Chemin",
     "description": "La voie par laquelle l'organisme a été introduit."
@@ -163,7 +167,7 @@
   },
   "taxonKey": {
     "name": "Nom scientifique du taxon",
-    "description": "Le nom scientifique tel qu'il apparaît dans le squelette taxonomique du GBIF. Ces noms sont normalisés pour faciliter la recherche dans tous les jeux de données. Il est possible qu'un nom fourni à l'origine soit mal interprété ou inconnu. Pour rechercher les noms tels que fournis, utilisez le filtre \"Verbatim du nom scientifique\"."
+    "description": "Le nom scientifique tel qu'il apparaît dans la publication étendue du Catalogue of Life (COL XR). Ces noms sont normalisés pour faciliter la recherche dans tous les jeux de données. Il est possible qu'un nom fourni à l'origine soit mal interprété ou inconnu. Pour rechercher les noms tels que fournis, utilisez le filtre \"Verbatim du nom scientifique\"."
   },
   "taxonKeyGrSciColl": {
     "name": "Nom scientifique du taxon",
@@ -489,7 +493,7 @@
   },
   "occurrenceStatus": {
     "name": "Statut de l'occurrence",
-    "description": "La présence ou l'absence d'organismes du taxon donné."
+    "description": "Si des organismes du taxon donné ont été détectés ou non."
   },
   "gadmGid": {
     "name": "Zone administrative",
@@ -532,7 +536,7 @@
     "description": "Une courte description du composant devrait être placée ici"
   },
   "institutionKey": {
-    "name": "Institution",
+    "name": "Institution GrSciColl",
     "description": "Le nom de l'institution ayant l'autorité sur les objet(s) ou des informations visées dans l'enregistrement."
   },
   "name": {

@@ -17,6 +17,8 @@ import { useConfig } from '@/config/config';
 import { Img } from '@/components/Img';
 import { SiteOccurrenceCount } from '@/components/count';
 import { notNull } from '@/utils/notNull';
+import { safeHref } from '@/utils/safeHref';
+import { SafeLink } from '@/components/safeLink';
 
 export function InstitutionKey({
   occurrence,
@@ -62,14 +64,15 @@ export function CollectionKey({
   );
 }
 
-export function DatasetKey({ occurrence }) {
+export function DatasetKey({ occurrence }: { occurrence: OccurrenceQuery['occurrence'] }) {
+  if (!occurrence) return null;
   return (
     <BasicField label="occurrenceDetails.dataset">
       <DynamicLink
         className="g-underline"
         to={`/dataset/${occurrence.datasetKey}`}
         pageId="datasetKey"
-        variables={{ key: occurrence.datasetKey }}
+        variables={{ key: occurrence.datasetKey ?? '' }}
       >
         {occurrence.datasetTitle}
       </DynamicLink>
@@ -77,7 +80,10 @@ export function DatasetKey({ occurrence }) {
   );
 }
 
-export function AgentIds({ termMap, showAll, occurrence }) {
+// termMap and occurrence mirror the untyped props of the groups in ./groups
+type AgentProps = { termMap?: any; showAll?: boolean; occurrence: any };
+
+export function AgentIds({ termMap, showAll, occurrence }: AgentProps) {
   if (equal(occurrence.recordedByIDs, occurrence.identifiedByIDs)) {
     return (
       <Agents label="occurrenceDetails.recordedAndIdentifiedBy" value={occurrence.recordedByIDs} />
@@ -92,11 +98,11 @@ export function AgentIds({ termMap, showAll, occurrence }) {
   }
 }
 
-export function RecordedById({ occurrence }) {
+export function RecordedById({ occurrence }: AgentProps) {
   return <Agents label="occurrenceFieldNames.recordedByID" value={occurrence.recordedByIDs} />;
 }
 
-export function IdentifiedById({ occurrence }) {
+export function IdentifiedById({ occurrence }: AgentProps) {
   return <Agents label="occurrenceFieldNames.identifiedByID" value={occurrence.identifiedByIDs} />;
 }
 
@@ -182,7 +188,7 @@ export function LocalContexts({ localContexts }: { localContexts?: LocalContexts
             <div key={project_page ?? undefined}>
               <h5 className="g-flex g-items-center g-gap-1">
                 <a
-                  href={project_page ?? undefined}
+                  href={safeHref(project_page)}
                   target="_blank"
                   rel="noreferrer"
                   className="g-flex g-items-center g-underline"
@@ -299,9 +305,9 @@ export function AgentSummary({ agent }: { agent: { type: string; value: string }
           </div>
         )}
         {agent.value && (
-          <a className="g-underline" href={agent.value}>
+          <SafeLink className="g-underline" href={agent.value}>
             {agent.value}
-          </a>
+          </SafeLink>
         )}
       </div>
     </div>

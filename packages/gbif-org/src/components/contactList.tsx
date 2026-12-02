@@ -6,10 +6,15 @@ import { Details } from './details';
 import EmptyValue from './emptyValue';
 import Properties, { Property, Term, Value } from './properties';
 import { Card, CardContent } from './ui/largeCard';
+import { safeHref } from '@/utils/safeHref';
+import { SafeLink } from '@/components/safeLink';
+
+// Contacts come from several GraphQL types (dataset, publisher, installation, ...) with differing shapes.
+type ContactData = Record<string, any>;
 
 interface ContactListProps {
   as?: React.ReactElement;
-  contacts?: any[];
+  contacts?: ContactData[];
   cap?: number;
   className?: string;
 }
@@ -40,7 +45,7 @@ export function ContactList({ contacts = [], cap = 100, className, ...props }: C
   );
 }
 
-function Contact({ contact, ...props }) {
+function Contact({ contact }: { contact: ContactData }) {
   const name =
     contact.firstName || contact.lastName
       ? `${contact.firstName || ''} ${contact.lastName || ''}`.trim()
@@ -59,7 +64,7 @@ function Contact({ contact, ...props }) {
   );
 
   const userId = contact.userId || [];
-  const orcid = userId.find((x) => x.indexOf('orcid.org') != -1);
+  const orcid = safeHref(userId.find((x: string) => x.indexOf('orcid.org') != -1));
 
   const summary = (
     <div className="g-py-2 g-flex g-items-start">
@@ -137,9 +142,9 @@ function Contact({ contact, ...props }) {
                 labelId="contact.homepage"
                 value={contact.homepage}
                 formatter={(item) => (
-                  <a href={`${item}`} target="_blank" rel="noopener noreferrer">
+                  <SafeLink href={item} target="_blank" rel="noopener noreferrer">
                     {item}
-                  </a>
+                  </SafeLink>
                 )}
               />
               <Property
@@ -155,9 +160,9 @@ function Contact({ contact, ...props }) {
                 labelId="contact.userId"
                 value={contact.userId}
                 formatter={(item) => (
-                  <a href={`${item}`} target="_blank" rel="noopener noreferrer">
+                  <SafeLink href={item} target="_blank" rel="noopener noreferrer">
                     {item}
-                  </a>
+                  </SafeLink>
                 )}
               />
             </Properties>
@@ -168,9 +173,17 @@ function Contact({ contact, ...props }) {
   );
 }
 
-function Field({ field, contact = {}, value, ...props }) {
+function Field({
+  field,
+  contact = {},
+  value,
+}: {
+  field: string;
+  contact?: ContactData;
+  value?: React.ReactNode;
+}) {
   if (!value && Array.isArray(contact[field]))
-    return <ArrayField field={field} contact={contact} {...props} />;
+    return <ArrayField field={field} contact={contact} />;
   if (!value && !contact[field]) return null;
 
   return (
@@ -184,7 +197,7 @@ function Field({ field, contact = {}, value, ...props }) {
   );
 }
 
-function ArrayField({ field, contact = {}, value, ...props }) {
+function ArrayField({ field, contact = {} }: { field: string; contact?: ContactData }) {
   if (!contact[field] || contact[field]?.length === 0) return null;
   return (
     <>
@@ -192,7 +205,7 @@ function ArrayField({ field, contact = {}, value, ...props }) {
         <FormattedMessage id={`contact.${field}`} defaultMessage={field} />
       </Term>
       <Value>
-        {contact[field].map((v, i, arr) => (
+        {contact[field].map((v: React.ReactNode, i: number, arr: unknown[]) => (
           <React.Fragment key={i}>
             <div>{v}</div>
             {i + 1 !== arr.length && <br />}
@@ -203,7 +216,7 @@ function ArrayField({ field, contact = {}, value, ...props }) {
   );
 }
 
-function getRoles(contact: any) {
+function getRoles(contact: ContactData): string[] {
   if (contact.roles) return contact.roles;
   if (contact.type) {
     if (Array.isArray(contact.type)) return contact.type;

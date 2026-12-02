@@ -20,7 +20,7 @@
     "description": ""
   },
   "collectionKey": {
-    "name": "مجموعه",
+    "name": "",
     "description": ""
   },
   "predicate": {
@@ -98,6 +98,10 @@
     "description": ""
   },
   "organismQuantityType": {
+    "name": "",
+    "description": ""
+  },
+  "datasetCategory": {
     "name": "",
     "description": ""
   },

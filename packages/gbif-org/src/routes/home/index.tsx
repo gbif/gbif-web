@@ -1,4 +1,6 @@
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Html } from '@/components/html';
+import { CAPTION_SANITIZE_OPTIONS } from '@/utils/sanitizeHtml';
 import { MapWidget } from '@/components/maps/mapWidget';
 import { HomePageQuery } from '@/gql/graphql';
 import { DynamicLink, LoaderArgs, RouteObjectWithPlugins, useI18n } from '@/reactRouterPlugins';
@@ -12,8 +14,6 @@ import { ArticleTextContainer } from '../resource/key/components/articleTextCont
 import { PageContainer } from '../resource/key/components/pageContainer';
 import { BlockItem } from '../resource/key/composition/blockItem';
 import { HomePageCounts } from './counts';
-// eslint-disable-next-line
-import { HOMEPAGE_QUERY } from './query.mjs'; // only imported to generate types
 import { useNotifyOfPartialDataIfErrors } from '../rootErrorPage';
 import PageMetaData from '@/components/PageMetaData';
 import { fetchCachedResponse } from '@/utils/fetchCachedResponse';
@@ -68,7 +68,7 @@ function HomePage(): React.ReactElement {
                   <div className="g-text-white">
                     <div className="g-mb-8 g-text-lg">{home?.title}</div>
                     <h1
-                      data-cy="heading"
+                      data-testid="heading"
                       className="g-text-4xl md:g-text-5xl g-font-semibold g-text-white"
                     >
                       {home?.summary}
@@ -96,9 +96,10 @@ function HomePage(): React.ReactElement {
             </PageContainer>
           </div>
           {primaryImage?.description && (
-            <span
+            <Html
               className="g-absolute g-end-0 g-bottom-0 g-text-xs g-text-white g-p-1.5 g-font-medium underlineLinks hover:g-bg-gray-900/30"
-              dangerouslySetInnerHTML={{ __html: primaryImage?.description }}
+              html={primaryImage?.description}
+              sanitizeOptions={CAPTION_SANITIZE_OPTIONS}
             />
           )}
         </section>
@@ -111,7 +112,7 @@ function HomePage(): React.ReactElement {
 
         <HomePageCounts iconData={home} />
 
-        <div data-cy="homepage-blocks">
+        <div data-testid="homepage-blocks">
           {home?.blocks?.map((block, idx) => (
             <BlockItem resource={block} key={idx} />
           ))}
@@ -144,7 +145,7 @@ function SearchBar() {
   return (
     <>
       <div className="g-bg-slate-950/50 g-overflow-auto g-inline-flex g-max-w-full">
-        <HeaderLink pageId="occurrenceSearch" searchParams={{ occurrenceStatus: 'PRESENT', q }}>
+        <HeaderLink pageId="occurrenceSearch" searchParams={{ occurrenceStatus: 'DETECTED', q }}>
           <FormattedMessage id="catalogues.occurrences" />
         </HeaderLink>
         <HeaderLink pageId="taxonSearch" searchParams={{ q }}>

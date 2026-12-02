@@ -14,6 +14,7 @@ import {
   InstitutionLabel,
   LifeStageLabel,
   NetworkLabel,
+  datasetCategoryLabel as DatasetCategoryLabel,
   OrganismQuantityLabel,
   PathwayLabel,
   PublisherLabel,
@@ -26,6 +27,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useConfig } from '@/config/config';
 import { camelCase, constantCase } from 'change-case';
+import { normalizeOccurrenceStatus } from '@/utils/occurrenceStatus';
 import { useCallback, useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -69,6 +71,7 @@ const KEYS_WITH_LABEL_RESOLUTION = new Set([
   'GADM_LEVEL_3_GID',
   'PATHWAY',
   'DEGREE_OF_ESTABLISHMENT',
+  'DATASET_CATEGORY',
   'ESTABLISHMENT_MEANS',
   'LIFE_STAGE',
   'SEX',
@@ -106,7 +109,8 @@ function countLabelResolutions(predicate: any): number {
   return count;
 }
 
-export const PredicateDisplay = ({ predicate: predicateRaw }) => {
+// Download predicates are untyped JSON from the API (object or serialized string).
+export const PredicateDisplay = ({ predicate: predicateRaw }: { predicate: any }) => {
   const intl = useIntl();
   const { defaultChecklistKey } = useConfig();
   let predicate = predicateRaw;
@@ -118,8 +122,8 @@ export const PredicateDisplay = ({ predicate: predicateRaw }) => {
   );
 
   const getValueTranslation = useMemo(() => {
-    return (predicate) => {
-      const { key, parameter, value, type, checklistKey } = predicate;
+    return (predicate: any) => {
+      const { key, value, type, checklistKey } = predicate;
       // choose label based on key
       // if no label is found, return the value
       const predicateKey = constantCase(key ?? 'UNKNOWN_KEY');
@@ -150,7 +154,10 @@ export const PredicateDisplay = ({ predicate: predicateRaw }) => {
           case 'LATEST_AGE_OR_HIGHEST_STAGE':
             return <GeoTimeLabel id={value} />;
           case 'OCCURRENCE_STATUS':
-            return getTranslation(`enums.occurrenceStatus.${constantCase(value)}`, `"${value}"`);
+            return getTranslation(
+              `enums.occurrenceStatus.${constantCase(normalizeOccurrenceStatus(value))}`,
+              `"${value}"`
+            );
           case 'PROJECT_ID':
             return value;
           case 'LOWEST_BIOSTRATIGRAPHIC_ZONE':
@@ -254,6 +261,8 @@ export const PredicateDisplay = ({ predicate: predicateRaw }) => {
             return <GeoTimeLabel id={value} />;
           case 'DEGREE_OF_ESTABLISHMENT':
             return <DegreeOfEstablishmentLabel id={value} />;
+          case 'DATASET_CATEGORY':
+            return <DatasetCategoryLabel id={value} />;
           case 'DEPTH':
             return <DepthLabel id={predicate} />;
           case 'RELATIVE_ORGANISM_QUANTITY':
@@ -422,7 +431,7 @@ export const PredicateDisplay = ({ predicate: predicateRaw }) => {
               {getTranslation(`downloadKey.predicate.joinDescriptions.${predicate.type}`)}
             </span>
           </div>
-          {predicate.predicates.map((p, index) => (
+          {predicate.predicates.map((p: any, index: number) => (
             <li key={index} className={p.type === 'or' || p.type === 'and' ? 'hasChildren' : ''}>
               <div className="pipe"></div>
               <PredicateDisplay predicate={p} />
@@ -457,7 +466,7 @@ export const PredicateDisplay = ({ predicate: predicateRaw }) => {
             )}
           </span>
           <ol className="inlineBulletList">
-            {predicate.values.map((option, index) => (
+            {predicate.values.map((option: any, index: number) => (
               <li
                 key={index}
                 className="node-value"

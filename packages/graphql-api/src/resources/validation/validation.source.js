@@ -11,9 +11,9 @@ class ValidationAPI extends RESTDataSource {
   willSendRequest(path, request) {
     if (this.context.user) {
       const header = createSignedGetHeader(
-        path,
+        this.requestURL(path, request),
         this.config,
-        this.context.user.userName,
+        { userName: this.context.user.userName },
       );
       Object.keys(header).forEach((x) => { request.headers[x] = header[x]; });
     }

@@ -99,7 +99,7 @@
         "DATASET_NAME": "Назва набору даних",
         "GEOLOGICAL_TIME": "",
         "ISLAND": "Острів",
-        "INSTITUTION_KEY": "Установа",
+        "INSTITUTION_KEY": "",
         "GADM_LEVEL_0_GID": "",
         "GADM_LEVEL_2_GID": "",
         "LATEST_AGE_OR_HIGHEST_STAGE": "Найпізніший вік або найвища стадія",
@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "Найраніший вік або найнижча стадія",
         "DEGREE_OF_ESTABLISHMENT": "",
+        "DATASET_CATEGORY": "",
         "DEPTH": "Глибина",
         "RELATIVE_ORGANISM_QUANTITY": "Відносна кількість організмів",
         "ORGANISM_ID": "ID організму",
@@ -190,7 +191,7 @@
         "RECORD_NUMBER": "Номер запису",
         "PUBLISHING_ORG": "",
         "PROGRAMME": "Програма",
-        "COLLECTION_KEY": "Колекція",
+        "COLLECTION_KEY": "",
         "LICENSE": "Ліцензія",
         "LAST_INTERPRETED": "Остання інтерпретація",
         "KINGDOM_KEY": "Царство",
@@ -266,6 +267,9 @@
     "back": "Назад",
     "slowDown": "",
     "unableToCreateDownload": "",
+    "invalidDownloadRequest": "",
+    "notAuthorizedForDownload": "",
+    "downloadServiceUnavailable": "",
     "backToFormatSelection": "",
     "backToConfiguration": "",
     "estimatedSize": "",
@@ -335,6 +339,10 @@
         "title": "Архів Darwin Core",
         "description": ""
       },
+      "FASTA_ARCHIVE": {
+        "title": "",
+        "description": ""
+      },
       "SPECIES_LIST": {
         "title": "Список видів у форматі CSV",
         "description": ""
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "",
         "individualOccurrences": "",
         "multimediaLinks": "",
-        "occurrenceCounts": ""
+        "occurrenceCounts": "",
+        "dnaSequences": "",
+        "sequencedRecordsOnly": ""
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "",
       "defaultRecommended": "",
       "version": "Версія"
+    },
+    "sequences": {
+      "noSequencesTitle": "",
+      "noSequencesDescription": "",
+      "someSequencesTitle": "",
+      "someSequencesDescription": "",
+      "recordsIncluded": ""
     }
   },
   "customSqlDownload": {

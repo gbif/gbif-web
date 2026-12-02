@@ -93,7 +93,9 @@ export function SearchSuggest<T>({
           <CommandInput
             value={searchTerm}
             onValueChange={setSearchTerm}
-            placeholder={searchInputPlaceholder}
+            placeholder={
+              typeof searchInputPlaceholder === 'string' ? searchInputPlaceholder : undefined
+            }
           />
           <CommandEmpty>{loading ? loadingPlaceholder : noSearchResultsPlaceholder}</CommandEmpty>
           <CommandList>

@@ -1,3 +1,4 @@
+import { Html } from '@/components/html';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Config, LanguageOption, useConfig } from '@/config/config';
 import { useI18n } from '@/reactRouterPlugins';
@@ -39,10 +40,13 @@ export default function DisplayName({
     undefined
   );
   const [loading, setLoading] = React.useState<boolean>(true);
+  // When the lookup fails we show the raw id, which must never be treated as HTML
+  const [failed, setFailed] = React.useState<boolean>(false);
 
   useEffect(() => {
     if (typeof id === 'undefined') return;
     setLoading(true);
+    setFailed(false);
     const { promise, cancel } = getData({ id, intl, checklistKey, config, currentLocale });
 
     if (promise) {
@@ -58,6 +62,7 @@ export default function DisplayName({
         .catch((err) => {
           if (err === CANCEL_REQUEST) return;
           setTitle(id?.toString() || 'Failed to load');
+          setFailed(true);
           setLoading(false);
         });
     } else {
@@ -81,8 +86,8 @@ export default function DisplayName({
   }
 
   if (title) {
-    return useHtml ? (
-      <span dangerouslySetInnerHTML={{ __html: title.toString() }}></span>
+    return useHtml && !failed && typeof title !== 'object' ? (
+      <Html html={title.toString()} />
     ) : (
       <span>{title}</span>
     );

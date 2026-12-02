@@ -20,7 +20,7 @@
     "description": "Gelijk aan {is}"
   },
   "collectionKey": {
-    "name": "Verzameling",
+    "name": "",
     "description": "De verzameling in GrSciColl dit record werd gekoppeld met"
   },
   "predicate": {
@@ -101,6 +101,10 @@
     "name": "Aantal organismen type",
     "description": ""
   },
+  "datasetCategory": {
+    "name": "",
+    "description": ""
+  },
   "pathway": {
     "name": "Pad",
     "description": ""
@@ -163,7 +167,7 @@
   },
   "taxonKey": {
     "name": "Wetenschappelijke naam",
-    "description": "De wetenschappelijke naam zoals deze in de door GBIF gevolgde taxonomie verschijnt. Deze namen zijn genormaliseerd om het zoeken tussen datasets te vergemakkelijken. Het is mogelijk dat een oorspronkelijk ingevoerde naam verkeerd wordt geïnterpreteerd of onbekend is. Gebruik het filter \"Woordelijke wetenschappelijke naam\" om de door de dataleverancier aangeleverde namen te doorzoeken."
+    "description": ""
   },
   "taxonKeyGrSciColl": {
     "name": "Wetenschappelijke naam",
@@ -489,7 +493,7 @@
   },
   "occurrenceStatus": {
     "name": "Aanwezigheid",
-    "description": "De aanwezigheid of afwezigheid van het object."
+    "description": ""
   },
   "gadmGid": {
     "name": "",
@@ -532,7 +536,7 @@
     "description": ""
   },
   "institutionKey": {
-    "name": "Instituut",
+    "name": "",
     "description": "De naam van de instelling die de data beheerd."
   },
   "name": {

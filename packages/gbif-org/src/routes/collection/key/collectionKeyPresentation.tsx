@@ -36,6 +36,7 @@ import { Outlet } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import { AboutContent, ApiContent } from './help';
 import { CollectionKeyLoaderResult } from './collectionKey';
+import { safeHref } from '@/utils/safeHref';
 
 const GBIF_REGISTRY_ENDPOINT = 'https://registry.gbif.org';
 const contactThreshold = 5;
@@ -122,9 +123,8 @@ export function CollectionKey({
                     <FormattedMessage id="grscicoll.collectionCode" />
                   </ArticlePreTitle>
                   {/* it would be nice to know for sure which fields to expect */}
-                  <ArticleTitle
-                    dangerouslySetTitle={{ __html: collection.name || 'No title provided' }}
-                  >
+                  <ArticleTitle>
+                    {collection.name || 'No title provided'}
                     {!collection.active && (
                       <span className="g-align-middle g-bg-red-100 g-text-red-800 g-text-sm g-font-medium g-ms-2 g-px-2.5 g-py-0.5 g-rounded dark:g-bg-red-900 dark:g-text-red-300">
                         <FormattedMessage id={`grscicoll.inactiveCollection`} />
@@ -176,7 +176,7 @@ export function CollectionKey({
                 <HeaderInfo className="g-flex-none g-mb-0">
                   <HeaderInfoMain>
                     <FeatureList>
-                      <Homepage url={collection.homepage} />
+                      <Homepage url={collection.homepage ?? undefined} />
                       {contactInfo?.country && (
                         <Location countryCode={contactInfo.country} city={contactInfo.city} />
                       )}
@@ -201,11 +201,14 @@ export function CollectionKey({
                     {(collection?.catalogUrls?.length ?? 0) > 0 ||
                       (contacts.length > 0 && (
                         <FeatureList>
-                          {collection?.catalogUrls?.length > 0 && (
+                          {safeHref(collection?.catalogUrls?.[0]) && (
                             <GenericFeature>
                               <CatalogIcon />
                               <span>
-                                <a href={collection?.catalogUrls[0]} className="g-text-inherit">
+                                <a
+                                  href={safeHref(collection?.catalogUrls?.[0])}
+                                  className="g-text-inherit"
+                                >
                                   <FormattedMessage
                                     id="grscicoll.dataCatalog"
                                     defaultMessage="Data catalog"
@@ -330,11 +333,8 @@ export function FeaturedImageContent({
               <div>
                 {featuredImageAttribution && (
                   <div>
-                    <FormattedMessage
-                      id="phrases.imageAttribution"
-                      defaultMessage="Attribution"
-                    />
-                    : {featuredImageAttribution}
+                    <FormattedMessage id="phrases.imageAttribution" defaultMessage="Attribution" />:{' '}
+                    {featuredImageAttribution}
                   </div>
                 )}
                 {featuredImageLicense && (

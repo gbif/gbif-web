@@ -1,4 +1,5 @@
 import { ErrorMessage } from '@/components/errorMessage';
+import { Html } from '@/components/html';
 import { NoRecords } from '@/components/noDataMessages';
 import { CardListSkeleton } from '@/components/skeletonLoaders';
 import { OmniSearchQuery, OmniSearchQueryVariables, PredicateType } from '@/gql/graphql';
@@ -14,7 +15,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { DatasetResult } from '../dataset/datasetResult';
 import { PublisherResult } from '../publisher/publisherResult';
 import { ResourceSearchResult } from '../resource/search/resourceSearchResult';
-import { TaxonResult } from '../taxon/taxonResult';
+import { TaxonResult, TaxonResultTaxon } from '../taxon/taxonResult';
 import { CategoryLinks } from './CategoryLinks';
 import { CountryResult } from './CountryResult';
 import OccurrenceResultCard from './OccurrenceResultCard';
@@ -47,12 +48,7 @@ type ServerResults = {
     recordedBy?: string;
     recordNumber?: string;
   };
-  taxa?: Array<{
-    taxonID: string;
-    scientificName: string;
-    mapCapabilities: { total: number };
-    acceptedTaxon?: { taxonID: string; scientificName: string; mapCapabilities: { total: number } };
-  } | null>;
+  taxa?: Array<(TaxonResultTaxon & { acceptedTaxon?: TaxonResultTaxon | null }) | null>;
   participant?: {
     highlighted?: any;
     other?: Array<any>;
@@ -213,7 +209,7 @@ export function SearchPage() {
           });
         } else if (serverResults.taxa?.[0]?.taxonID) {
           setOccurrenceCategory({
-            label: <span dangerouslySetInnerHTML={{ __html: serverResults.taxa?.[0]?.label }} />,
+            label: <Html html={serverResults.taxa?.[0]?.label} />,
             searchParams: {
               taxonKey: serverResults.taxa?.[0]?.taxonID,
             },

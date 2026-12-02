@@ -1,4 +1,5 @@
 import Properties from '@/components/properties';
+import { Html } from '@/components/html';
 import { Card, CardHeader, CardTitle } from '@/components/ui/largeCard';
 import { OccurrenceMediaDetailsFragment, OccurrenceQuery, Term } from '@/gql/graphql';
 import { truncateMiddle } from '@/utils/truncateString';
@@ -11,6 +12,8 @@ import { Img } from '@/components/Img';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DynamicLink } from '@/reactRouterPlugins';
 import getTitleParts from '../getTitle';
+import { safeHref } from '@/utils/safeHref';
+import { SafeLink } from '@/components/safeLink';
 
 const supportedFormats = [
   'audio/ogg',
@@ -25,10 +28,7 @@ export function Media({
   occurrence,
   termMap,
   loading = false,
-  error,
-  className,
   updateToc = () => {},
-  ...props
 }: {
   occurrence: OccurrenceQuery['occurrence'];
   termMap: { [key: string]: Term };
@@ -117,7 +117,6 @@ function Images({
 function Sounds({
   occurrence,
   termMap,
-  ...props
 }: {
   occurrence: OccurrenceQuery['occurrence'];
   termMap: { [key: string]: Term };
@@ -127,7 +126,7 @@ function Sounds({
     <>
       {occurrence.sounds?.map((media: OccurrenceMediaDetailsFragment, index) => {
         const format = media.format;
-        const knownFormat = format && supportedFormats.includes(format); // typescript issues
+        const knownFormat = format && (supportedFormats as readonly string[]).includes(format);
         return (
           <li key={`${media?.identifier}_${index}`}>
             <Card className="g-overflow-hidden">
@@ -140,11 +139,9 @@ function Sounds({
                         Unable to play
                       </audio>
                     </div>
-                    {(termMap?.references?.value || media.identifier) && (
-                      <TryPublisherSiteLink
-                        href={termMap?.references?.value || media.identifier!}
-                      />
-                    )}
+                    <TryPublisherSiteLink
+                      href={safeHref(termMap?.references?.value) ?? safeHref(media.identifier)}
+                    />
                   </>
                 )}
               </div>
@@ -160,7 +157,6 @@ function Sounds({
 function MovingImages({
   occurrence,
   termMap,
-  ...props
 }: {
   occurrence: OccurrenceQuery['occurrence'];
   termMap: { [key: string]: Term };
@@ -182,15 +178,13 @@ function MovingImages({
                       <source src={media.identifier} type={format} />
                       Unable to play
                     </video>
-                    {(termMap?.references?.value || media.identifier) && (
-                      <TryPublisherSiteLink
-                        href={termMap?.references?.value || media.identifier!}
-                      />
-                    )}
+                    <TryPublisherSiteLink
+                      href={safeHref(termMap?.references?.value) ?? safeHref(media.identifier)}
+                    />
                   </>
                 )}
-                {!knownFormat && media.identifier && (
-                  <a href={media.identifier}>
+                {!knownFormat && safeHref(media.identifier) && (
+                  <a href={safeHref(media.identifier)}>
                     <div className="gb-download-icon">
                       <MdFileDownload />
                     </div>
@@ -209,7 +203,8 @@ function MovingImages({
   );
 }
 
-function TryPublisherSiteLink({ href }: { href: string }) {
+function TryPublisherSiteLink({ href }: { href?: string }) {
+  if (!href) return null;
   return (
     <div>
       <a href={href} className="g-px-2 g-py-1 g-bg-slate-300 g-text-slate-600 g-text-sm g-block">
@@ -245,16 +240,16 @@ function Caption({
         )}
         {media.identifier && (
           <BasicField label={`occurrenceFieldNames.identifier`}>
-            <a href={media.identifier} className="g-text-inherit">
+            <SafeLink href={media.identifier} className="g-text-inherit">
               {truncateMiddle(media.identifier, 40)}
-            </a>
+            </SafeLink>
           </BasicField>
         )}
         {media.references && (
           <BasicField label={`occurrenceFieldNames.references`}>
-            <a href={media.references} className="g-text-inherit">
+            <SafeLink href={media.references} className="g-text-inherit">
               {truncateMiddle(media.references, 40)}
-            </a>
+            </SafeLink>
           </BasicField>
         )}
         {media.creator && (
@@ -302,7 +297,7 @@ export function SuggestedAttribution({
   occurrence: NonNullable<OccurrenceQuery['occurrence']>;
   termMap: { [key: string]: Term };
 }) {
-  const { title } = getTitleParts({ occurrence, termMap });
+  const { title, titleHtml, state } = getTitleParts({ occurrence, termMap });
   return (
     <span dir="auto">
       {media.title && <>&ldquo;{media.title}&rdquo; - </>}
@@ -312,7 +307,12 @@ export function SuggestedAttribution({
           variables={{ key: String(occurrence.key) }}
           className="g-underline g-text-inherit"
         >
-          <span dangerouslySetInnerHTML={{ __html: title }} />
+          {/* only the matched name is formatted, the verbatim name is shown as text like in the page header */}
+          {state === 'MATCH_NO_ISSUES' ? (
+            <Html html={titleHtml} fallback={title} />
+          ) : (
+            <span>{title}</span>
+          )}
         </DynamicLink>
       )}
       {occurrence.countryCode && (

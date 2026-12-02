@@ -3,6 +3,7 @@ import queryString from 'query-string';
 import logger from '../../config/logger.mjs';
 import { authenticatedRequest } from '../auth/gbifAuthRequest.mjs';
 import { fetchWithRetry } from '../auth/utils.mjs';
+import { isValidUserHeader } from '../auth/userHeader.mjs';
 import { secretEnv } from '../../envConfig.mjs';
 
 const identityBaseUrl = secretEnv.REGISTRY_API_V1;
@@ -11,68 +12,54 @@ const apiV1 = secretEnv.PUBLIC_API_V1;
 const apiConfig = {
   user: {
     url: identityBaseUrl + '/user',
-    canonical: 'user',
   },
   userCreate: {
     url: identityBaseUrl + '/admin/user/',
-    canonical: 'admin/user/',
   },
   userAdmin: {
     url: identityBaseUrl + '/admin/user/',
-    canonical: 'admin/user/',
   },
   userConfirm: {
     url: identityBaseUrl + '/admin/user/confirm',
-    canonical: 'admin/user/confirm',
   },
   userLogin: {
     url: identityBaseUrl + '/user/login',
   },
   userResetPassword: {
     url: identityBaseUrl + '/admin/user/resetPassword',
-    canonical: 'admin/user/resetPassword',
   },
   userUpdateForgottenPassword: {
     url: identityBaseUrl + '/admin/user/updatePassword',
-    canonical: 'admin/user/updatePassword',
   },
   userChangePassword: {
     url: identityBaseUrl + '/user/changePassword',
-    canonical: 'user/changePassword',
   },
   userChangeEmail: {
     url: identityBaseUrl + '/admin/user/changeEmail',
-    canonical: 'admin/user/changeEmail',
   },
   userFind: {
     url: identityBaseUrl + '/admin/user/find',
-    canonical: 'admin/user/find',
   },
   occurrenceSearchDownload: {
     url: apiV1 + '/occurrence/download/request/',
-    canonical: 'occurrence/download/request/',
   },
   occurrenceCancelDownload: {
     url: apiV1 + '/occurrence/download/request/',
   },
   occurrenceSearchDownload: {
     url: apiV1 + '/occurrence/download/request/',
-    canonical: 'occurrence/download/request/',
   },
   occurrenceDownload: {
     url: apiV1 + '/occurrence/download/',
-    canonical: 'occurrence/download/',
   },
   eventCancelDownload: {
     url: apiV1 + '/experimental/event/download/request/',
   },
   eventDownload: {
     url: apiV1 + '/experimental/event/download/',
-    canonical: 'experimental/event/download/',
   },
   derivedDataset: {
     url: apiV1 + '/derivedDataset',
-    canonical: 'derivedDataset',
   },
 };
 
@@ -81,7 +68,7 @@ export async function create(body) {
     method: 'POST',
     body: body,
     url: apiConfig.userCreate.url,
-    canonicalPath: apiConfig.userCreate.canonical,
+    asApp: true,
   };
   let response = await authenticatedRequest(options);
   if (response.statusCode !== 201) {
@@ -92,13 +79,14 @@ export async function create(body) {
 }
 
 export async function confirm(challengeCode, userName) {
+  ensureUserHeader(userName, 'user name');
+  ensureInputString(challengeCode, 'challenge code');
   let options = {
     method: 'POST',
     body: {
       confirmationKey: challengeCode,
     },
     url: apiConfig.userConfirm.url,
-    canonicalPath: apiConfig.userConfirm.canonical,
     userName: userName,
   };
   let response = await authenticatedRequest(options);
@@ -111,7 +99,7 @@ export async function confirm(challengeCode, userName) {
 /**
  * Provides admin access to user management, so make sure to only expose this to authenticated users
  */
-export async function changeEmail(body) {
+export async function changeEmail(body, userName) {
   try {
     let options = {
       method: 'PUT',
@@ -120,8 +108,7 @@ export async function changeEmail(body) {
         email: body.email,
       },
       url: apiConfig.userChangeEmail.url,
-      canonicalPath: apiConfig.userChangeEmail.canonical,
-      userName: body.userName,
+      userName: userName,
     };
     let response = await authenticatedRequest(options);
     if (response.statusCode > 299) {
@@ -137,11 +124,15 @@ export async function changeEmail(body) {
  * Provides admin access to user management, so make sure to only expose this to authenticated users
  */
 export async function update(userName, body) {
+  const userSegment = userPathSegment(userName);
+  if (body?.userName !== undefined && body.userName !== userName) {
+    throw new TypeError('user name in body does not match the user being updated');
+  }
   let options = {
     method: 'PUT',
     body: body,
-    url: apiConfig.userAdmin.url + userName,
-    canonicalPath: apiConfig.userAdmin.canonical + userName,
+    url: apiConfig.userAdmin.url + userSegment,
+    asApp: true,
   };
   let response = await authenticatedRequest(options);
   if (response.statusCode > 299) {
@@ -151,11 +142,11 @@ export async function update(userName, body) {
 }
 
 export async function resetPassword(userNameOrEmail) {
+  ensureUserHeader(userNameOrEmail, 'user name or email');
   let options = {
     method: 'POST',
     body: {},
     url: apiConfig.userResetPassword.url,
-    canonicalPath: apiConfig.userResetPassword.canonical,
     userName: userNameOrEmail,
   };
   logger.debug('Reset password request initiated', { userNameOrEmail, url: options.url });
@@ -170,8 +161,9 @@ export async function updateForgottenPassword(body) {
   const challengeCode = body.challengeCode,
     password = body.password;
 
-  ensureString(challengeCode, 'challenge code');
-  ensureString(password, 'password');
+  ensureUserHeader(body.userName, 'user name');
+  ensureInputString(challengeCode, 'challenge code');
+  ensureInputString(password, 'password');
 
   let options = {
     method: 'POST',
@@ -180,7 +172,6 @@ export async function updateForgottenPassword(body) {
       password: password,
     },
     url: apiConfig.userUpdateForgottenPassword.url,
-    canonicalPath: apiConfig.userUpdateForgottenPassword.canonical,
     userName: body.userName,
   };
   let response = await authenticatedRequest(options);
@@ -197,12 +188,21 @@ export async function updateForgottenPassword(body) {
 export async function getByUserName(userName) {
   let options = {
     method: 'GET',
-    url: apiConfig.userAdmin.url + userName,
+    url: apiConfig.userAdmin.url + userPathSegment(userName),
     json: true,
+    asApp: true,
   };
   const response = await authenticatedRequest(options);
   if (response.statusCode !== 200) {
     throw response;
+  }
+  // The result is trusted as the logged-in user, so make sure it is the user we asked for.
+  if (response.body?.userName !== userName) {
+    logger.warn('Registry returned a different user than the one requested', {
+      requested: userName,
+      returned: response.body?.userName,
+    });
+    throw new Error('Registry returned a different user than the one requested');
   }
   return response.body;
 }
@@ -212,6 +212,7 @@ export async function find(query) {
     method: 'GET',
     url: apiConfig.userFind.url + '?' + queryString.stringify(query),
     json: true,
+    asApp: true,
   };
   const response = await authenticatedRequest(options);
   if (response.statusCode !== 200) {
@@ -238,7 +239,6 @@ export async function createDownload(user, query, source) {
   }
   let options = {
     url: url,
-    canonicalPath: apiConfig.occurrenceSearchDownload.canonical,
     body: {
       creator: user.userName,
       notificationAddresses: email ? [email] : undefined,
@@ -264,9 +264,10 @@ export async function createDownload(user, query, source) {
 /**
  * Provides admin access to user management, so make sure to only expose this to authenticated users
  */
-export async function cancelDownload({ key, type = 'OCCURRENCE', username }) {
+export async function cancelDownload({ key, type, username }) {
   ensureString(username, 'user name');
-  ensureString(key, 'download key');
+  key = downloadKeySegment(key);
+  type = downloadType(type);
 
   let url;
   if (type === 'EVENT') {
@@ -283,9 +284,10 @@ export async function cancelDownload({ key, type = 'OCCURRENCE', username }) {
   return authenticatedRequest(options);
 }
 
-export async function deleteDownload({ key, type = 'OCCURRENCE', username }) {
+export async function deleteDownload({ key, type, username }) {
   ensureString(username, 'user name');
-  ensureString(key, 'download key');
+  key = downloadKeySegment(key);
+  type = downloadType(type);
 
   const erasureDate = new Date().toISOString();
 
@@ -293,9 +295,10 @@ export async function deleteDownload({ key, type = 'OCCURRENCE', username }) {
   return updatedDownload;
 }
 
-export async function postponeDownloadDeletion({ key, type = 'OCCURRENCE', username }) {
+export async function postponeDownloadDeletion({ key, type, username }) {
   ensureString(username, 'user name');
-  ensureString(key, 'download key');
+  key = downloadKeySegment(key);
+  type = downloadType(type);
 
   let futureDate = new Date();
   futureDate.setDate(futureDate.getDate() + 365);
@@ -311,15 +314,13 @@ export async function postponeDownloadDeletion({ key, type = 'OCCURRENCE', usern
 }
 
 async function setDownloadErasureDate({ key, erasureDate, type, username }) {
+  key = downloadKeySegment(key);
+  type = downloadType(type);
   let download = await getDownload({ key, type, username });
   let url = apiConfig.occurrenceDownload.url + key;
 
   if (type === 'EVENT') {
     url = apiConfig.eventDownload.url + key;
-  }
-  let canonicalPath = apiConfig.occurrenceDownload.canonical + key;
-  if (type === 'EVENT') {
-    canonicalPath = apiConfig.eventDownload.canonical + key;
   }
 
   download.eraseAfter = erasureDate;
@@ -327,7 +328,6 @@ async function setDownloadErasureDate({ key, erasureDate, type, username }) {
     method: 'PUT',
     body: download,
     url: url,
-    canonicalPath: canonicalPath,
     userName: username,
     json: true,
   };
@@ -339,7 +339,9 @@ async function setDownloadErasureDate({ key, erasureDate, type, username }) {
   return response.body;
 }
 
-async function getDownload({ key, type = 'OCCURRENCE', username }) {
+async function getDownload({ key, type, username }) {
+  key = downloadKeySegment(key);
+  type = downloadType(type);
   let url = apiConfig.occurrenceDownload.url + key;
   if (type === 'EVENT') {
     url = apiConfig.eventDownload.url + key;
@@ -362,7 +364,6 @@ export async function createDerivedDataset(body, userName) {
     method: 'POST',
     body,
     url: apiConfig.derivedDataset.url,
-    canonicalPath: apiConfig.derivedDataset.canonical,
     userName,
   };
   const response = await authenticatedRequest(options);
@@ -376,8 +377,7 @@ export async function updateDerivedDataset(body, doi, userName) {
   const options = {
     method: 'PUT',
     body,
-    url: `${apiConfig.derivedDataset.url}/${doi}`,
-    canonicalPath: apiConfig.derivedDataset.canonical,
+    url: `${apiConfig.derivedDataset.url}/${derivedDatasetDoiPath(doi)}`,
     userName,
   };
   const response = await authenticatedRequest(options);
@@ -464,6 +464,83 @@ export function sanitizeUpdatedUser(user) {
       has_read_gdpr_terms: user.settings.has_read_gdpr_terms ?? 'false',
     },
   };
+}
+
+/**
+ * Turns a user name into a single path segment for the admin/user/ endpoints.
+ * Those requests are signed as the app, so the value must never be able to point the request at
+ * another admin endpoint: path separators, query and fragment markers, percent signs, control
+ * characters and dot segments are rejected, and everything else is URI-encoded.
+ */
+export function userPathSegment(userName) {
+  ensureString(userName, 'user name');
+  if (/[/\\?#%\u0000-\u001f\u007f]/.test(userName) || userName === '.' || userName === '..') {
+    throw new TypeError('user name contains characters that are not allowed');
+  }
+  return encodeURIComponent(userName);
+}
+
+/**
+ * Thrown when a value from the request can't be used to build an upstream URL. The controllers
+ * pass `statusCode` on to the client.
+ */
+export class InvalidInputError extends TypeError {
+  constructor(message) {
+    super(message);
+    this.statusCode = 400;
+  }
+}
+
+/**
+ * Download keys end up in app-signed requests, so only the real shape (`0012345-240626123714530`)
+ * is accepted. Anything else, like `..%2F..%2Fx` (Express decodes it), could point the request at
+ * another endpoint.
+ */
+export function downloadKeySegment(key) {
+  if (typeof key !== 'string' || !/^\d+-\d+$/.test(key)) {
+    throw new InvalidInputError('download key is not valid');
+  }
+  return key;
+}
+
+export function downloadType(type) {
+  if (type === undefined) return 'OCCURRENCE';
+  if (type !== 'OCCURRENCE' && type !== 'EVENT') {
+    throw new InvalidInputError('download type must be OCCURRENCE or EVENT');
+  }
+  return type;
+}
+
+/**
+ * A DOI has a slash that must stay a slash in the path, so prefix and suffix are checked and
+ * encoded separately. Dot segments are rejected as they would be resolved away by the URL parser.
+ */
+export function derivedDatasetDoiPath(doi) {
+  const match = typeof doi === 'string' ? /^(10\.\d{4,9})\/([^/\s]+)$/.exec(doi) : null;
+  if (!match || match[2] === '.' || match[2] === '..') {
+    throw new InvalidInputError('doi is not valid');
+  }
+  return `${encodeURIComponent(match[1])}/${encodeURIComponent(match[2])}`;
+}
+
+/**
+ * For values from the request body that are sent as the signing user (x-gbif-user). These requests
+ * need no login, so a value that can't be a user name is answered with a 400 and never sent.
+ */
+function ensureUserHeader(value, name) {
+  if (!isValidUserHeader(value, secretEnv.APP_KEY)) {
+    throw new InvalidInputError(`${name} is not valid`);
+  }
+}
+
+/**
+ * Like ensureString, but for values from the request body: a missing value is the client's mistake
+ * and is answered with a 400.
+ */
+function ensureInputString(value, name) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new InvalidInputError(`${name} is required`);
+  }
 }
 
 function ensureString(value, name) {
