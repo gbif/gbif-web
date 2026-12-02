@@ -57,6 +57,8 @@ export type VolunteersListSettings = {
   badgeMaxAgeYears?: number | string;
   // Only list volunteers with at least one counted badge
   onlyWithBadges?: boolean | string;
+  // Contentful needs a title to label the block, this hides it on the page
+  hideTitle?: boolean | string;
   tablestyle?: string | null;
 };
 
@@ -135,6 +137,7 @@ export function VolunteersTable({
   const badgeType = getEffectiveBadgeType(settings);
   const badgeMaxAgeYears = parsePositiveInt(settings?.badgeMaxAgeYears);
   const onlyWithBadges = parseBoolean(settings?.onlyWithBadges);
+  const hideTitle = parseBoolean(settings?.hideTitle);
   // default sort as requested in the issue: country, then name
   const [sortKey, setSortKey] = useState<ColumnKey>('countryCode');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
@@ -239,7 +242,7 @@ export function VolunteersTable({
   return (
     <div className={cn('g-max-w-full g-m-auto g-p-8', className)}>
       <Card>
-        {title && <CardTitle className="g-p-4">{title}</CardTitle>}
+        {title && !hideTitle && <CardTitle className="g-p-4">{title}</CardTitle>}
         {!!error && (
           <p role="status" className="g-px-4 g-pb-2 g-text-sm g-text-slate-600">
             Some volunteers could not be loaded right now, so this list may be incomplete.{' '}
