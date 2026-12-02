@@ -65,6 +65,25 @@ describe('DirectoryPersonAPI upstream load', function () {
     assert.strictEqual(calls, 2);
   });
 
+  it('lets shared calls, like the cached allowlist, ignore the abort of one client', async () => {
+    await withServer(
+      (req, res) => {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ results: [] }));
+      },
+      async (api) => {
+        const controller = new AbortController();
+        api.initialize({ context: { userAgent: 'x', abortController: controller } });
+        controller.abort();
+        // a request of that client is cancelled...
+        await assert.rejects(api.searchPeopleByRole({ query: { role: 'TRANSLATOR' } }));
+        // ...but a load that other requests share is not
+        const shared = await api.searchPeopleByRole({ query: { role: 'TRANSLATOR' }, shared: true });
+        assert.deepStrictEqual(shared.results, []);
+      },
+    );
+  });
+
   it('does not retry a 404', async () => {
     let calls = 0;
     await withServer(

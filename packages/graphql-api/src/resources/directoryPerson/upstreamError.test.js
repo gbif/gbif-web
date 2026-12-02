@@ -4,6 +4,7 @@ import http from 'http';
 import { GraphQLError } from 'graphql';
 import DirectoryPersonAPI from './directoryPerson.source';
 import { sanitizeUpstreamError } from './upstreamError';
+import { PoolOverloadError, PoolTimeoutError } from '../../requestPools';
 
 describe('sanitizeUpstreamError', () => {
   const upstream = (status) =>
@@ -25,6 +26,20 @@ describe('sanitizeUpstreamError', () => {
     const json = JSON.stringify(err.toJSON());
     assert.strictEqual(json.includes('internal'), false);
     assert.strictEqual(json.includes('secret'), false);
+  });
+
+  it('does not reveal the upstream url of a pool timeout or the state of the queue when shedding load', () => {
+    const timeout = sanitizeUpstreamError(
+      new PoolTimeoutError('directory', 30000, 'http://internal/v1/directory/person/7'),
+    );
+    const shed = sanitizeUpstreamError(new PoolOverloadError('directory', 500));
+    for (const err of [timeout, shed]) {
+      assert.strictEqual(err.extensions.code, 'UPSTREAM_ERROR');
+      const json = JSON.stringify(err.toJSON());
+      for (const secret of ['internal', 'directory/person', '30000', '500', 'pool']) {
+        assert.strictEqual(json.includes(secret), false, secret);
+      }
+    }
   });
 
   it('leaves our own GraphQL errors alone', () => {

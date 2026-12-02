@@ -136,12 +136,17 @@ class DirectoryPersonAPI extends QueuedRESTDataSource {
 
   // A list resolves every person with its own upstream call (a list is up to a few hundred), so the calls
   // go through the request queue: only a few at a time per GraphQL request, one retry for transient errors.
-  queued() {
-    return { enQueue: true, retry: true, signal: this.context?.abortController?.signal };
+  // `shared` calls serve more than one request (the cached allowlist), so they must not be cancelled by one client.
+  queued({ shared = false } = {}) {
+    return {
+      enQueue: true,
+      retry: true,
+      signal: shared ? undefined : this.context?.abortController?.signal,
+    };
   }
 
-  async searchPeopleByRole({ query }) {
-    const response = await this.get('/directory/person_role', stringify(query, { indices: false }), this.queued());
+  async searchPeopleByRole({ query, shared = false }) {
+    const response = await this.get('/directory/person_role', stringify(query, { indices: false }), this.queued({ shared }));
     // Sanitize the data before returning it, this data is from an authorized endpoint.
     response.results = response.results.map(reducePersonRole);
     return response;

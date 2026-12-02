@@ -220,12 +220,13 @@ export function VolunteersTable({
 
   // Errors come per person (each failed lookup is its own error), so never show their messages. Show the
   // rows that did load, with one notice, or one message when nothing could be loaded.
-  const hasResults = (data?.directoryVolunteers?.results?.length ?? 0) > 0;
+  // rows are the people that could be loaded: if the list came back but every person failed there are none
+  const hasResults = rows.length > 0;
   if (error && !hasResults) {
     return (
       <div className={cn('g-max-w-full g-m-auto g-p-8', className)}>
         <Card className="g-p-8">
-          <ErrorBlock error={error} reload={onRetry} />
+          <ErrorBlock error={error} reload={onRetry} showReportButton={false} />
         </Card>
       </div>
     );
