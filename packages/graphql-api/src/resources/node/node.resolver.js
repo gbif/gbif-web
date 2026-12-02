@@ -1,5 +1,7 @@
 import { NotFoundError } from '@/helpers/GraphQL404Error';
 import { isValidUuid } from '@/helpers/utils';
+import { getDirectoryAccess } from '@/resources/directoryPerson/publicDirectoryPersons';
+import { sanitizeUpstreamError } from '@/resources/directoryPerson/upstreamError';
 
 /**
  * fieldName: (parent, args, context, info) => data;
@@ -118,7 +120,9 @@ export default {
     },
   },
   Contact: {
+    // Directory data of a node contact follows the same access rules as `directoryContact`.
     institutionName: async (contact, args, { dataSources }) => {
+      if (!(await directoryAccess(contact.key, dataSources))) return null;
       const directoryPerson =
         await dataSources.directoryPersonAPI.getDirectoryContactByKey({
           key: contact.key,
@@ -127,6 +131,7 @@ export default {
       return directoryPerson?.institutionName;
     },
     profilePicture: async (contact, args, { dataSources }) => {
+      if ((await directoryAccess(contact.key, dataSources)) !== 'full') return null;
       return dataSources.directoryPersonAPI.getProfilePicture({
         key: contact.key,
         query: args,
@@ -134,6 +139,13 @@ export default {
     },
   },
 };
+
+// the access lookup calls several private directory sources, their errors must not reach the client
+function directoryAccess(key, dataSources) {
+  return getDirectoryAccess(key, dataSources).catch((err) => {
+    throw sanitizeUpstreamError(err);
+  });
+}
 
 function getDirectoryParticipantId(node) {
   // First step is to extract the participantID from the list if identifiers on the node. This is a bit akward.

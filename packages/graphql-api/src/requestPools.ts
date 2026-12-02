@@ -86,6 +86,17 @@ export class PoolTimeoutError extends GraphQLError {
  * is an explicit, tunable decision per environment.
  */
 
+// Limits a pool gets when `.env` doesn't set them. Other pools default to unbounded (behaviour neutral).
+// The private directory API is small and a list page resolves hundreds of persons at once, so it is capped.
+const POOL_DEFAULTS: Partial<
+  Record<
+    PoolName,
+    { concurrency?: number; maxQueueDepth?: number; perRequestConcurrency?: number }
+  >
+> = {
+  directory: { concurrency: 20, maxQueueDepth: 500, perRequestConcurrency: 10 },
+};
+
 const DEFAULT_TIMEOUT_MS = 30000; // conservative: only abort genuinely stuck requests
 
 // One shared queue per pool, created lazily and kept for the life of the process.
@@ -117,7 +128,11 @@ function poolSettingSource(
 }
 
 function resolveConcurrency(pool: PoolName): number {
-  const value = poolSettingSource(pool, 'concurrency', Infinity);
+  const value = poolSettingSource(
+    pool,
+    'concurrency',
+    POOL_DEFAULTS[pool]?.concurrency ?? Infinity,
+  );
   // Treat null / 0 / "unbounded" as "no limit" so it can be turned off in config.
   if (
     value === null ||
@@ -132,7 +147,11 @@ function resolveConcurrency(pool: PoolName): number {
 }
 
 function resolveMaxQueueDepth(pool: PoolName): number {
-  const value = poolSettingSource(pool, 'maxQueueDepth', Infinity);
+  const value = poolSettingSource(
+    pool,
+    'maxQueueDepth',
+    POOL_DEFAULTS[pool]?.maxQueueDepth ?? Infinity,
+  );
   if (
     value === null ||
     value === undefined ||
@@ -166,7 +185,7 @@ export function poolPerRequestConcurrency(pool: PoolName): number {
   const value = poolSettingSource(
     pool,
     'perRequestConcurrency',
-    DEFAULT_PER_REQUEST_CONCURRENCY,
+    POOL_DEFAULTS[pool]?.perRequestConcurrency ?? DEFAULT_PER_REQUEST_CONCURRENCY,
   );
   if (
     value === null ||
@@ -191,7 +210,7 @@ export function getPoolQueue(pool: PoolName): PQueue {
 
 // Pre-create the known pools at startup so /health (and the Nagios status line)
 // lists them all immediately, instead of only after each is first used.
-const KNOWN_POOLS: PoolName[] = ['occurrence', 'taxon', 'default'];
+const KNOWN_POOLS: PoolName[] = ['occurrence', 'taxon', 'directory', 'default'];
 KNOWN_POOLS.forEach((pool) => getPoolQueue(pool));
 
 // Cumulative throughput counters per pool, reported on /health. These count
