@@ -99,9 +99,6 @@ export const InstitutionCodes = getStringChart({
 
 export const NucleotideSequenceTargetGene = getStringChart({
   fieldName: 'nucleotideSequenceTargetGene',
-  // Facets count by lineage, so a record is counted under its concept and every broader one: the
-  // slices overlap and an Other slice would be wrong.
-  disableOther: true,
   title: (
     <FormattedMessage id="filters.nucleotideSequenceTargetGene.name" defaultMessage="Target gene" />
   ),

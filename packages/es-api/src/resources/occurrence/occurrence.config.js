@@ -833,12 +833,17 @@ const config = {
             type: 'keyword',
             field: 'nucleotideSequenceID',
           },
-          // Filtering, faceting and cardinality all use the lineage, as for the other vocabulary
-          // fields and the v1 API: "Ribosomal_RNA" matches, and counts, every record whose gene
-          // lineage contains it, so a facet's count is what a click on it finds.
+          // Filtering uses targetGene.lineage so the drill-down stays hierarchical: the v1
+          // search parameter NUCLEOTIDE_SEQUENCE_TARGET_GENE matches on the lineage, e.g.
+          // "Ribosomal_RNA" matches every record whose gene lineage contains it.
+          // Faceting/cardinality (via displayField) use the leaf targetGene.concept, so the
+          // filter list and dashboard only show the gene each record is actually annotated
+          // with — not every ancestor concept (e.g. COI without also listing its parents
+          // "Mitochondrial protein coding gene" and "Protein coding gene").
           targetGene: {
             type: 'keyword',
             field: 'targetGene.lineage',
+            displayField: 'targetGene.concept',
           },
           sequence: {
             type: 'keyword',
