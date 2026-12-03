@@ -21,8 +21,11 @@ import {
   shapeRanked,
   shapeTable,
   withWindows,
+  buildNoValueQuery,
+  noValueVariables,
   type CoarseData,
   type CrosstabData,
+  type NoValueData,
 } from './plan';
 
 const basis = getDimension('basisOfRecord', 'basisOfRecord');
@@ -469,9 +472,10 @@ describe('shapeRanked', () => {
     expect(ranked.width).toBe(2);
     expect(ranked.rowsOther).toBe(40);
 
-    // When the row's records with a value had to be counted, the count decides
-    const counted: CrosstabData = {
-      search: { documents: { total: 55 }, facet: { rows: [{ key: 'A', count: 55 }] } },
+    // With the row's no-value count, the count decides, and other is what is left
+    const counted: NoValueData = {
+      all: { documents: { total: 5 } },
+      n0: { documents: { total: 5 } },
     };
     const withCount = shapeRanked(data, { dim: basis }, country, undefined, counted);
     expect(withCount.rows[0].noValue).toBe(5);
@@ -495,8 +499,9 @@ describe('shapeRanked', () => {
         },
       },
     };
-    const counted: CrosstabData = {
-      search: { documents: { total: 10 }, facet: { rows: [{ key: 'A', count: 10 }] } },
+    const counted: NoValueData = {
+      all: { documents: { total: 0 } },
+      n0: { documents: { total: 0 } },
     };
     const t = shapeTable(data, { dim: basis }, issue, undefined, counted);
     expect(t.other).toEqual([null]);
@@ -746,5 +751,69 @@ describe('vocabulary rows', () => {
       ['Caterpillar', ['Larva']],
       ['Unlisted', undefined],
     ]);
+  });
+});
+
+describe('no value, per row', () => {
+  const country = { dim: getDimension('countryCode', 'countryCode') };
+  const rowA = {
+    type: 'and',
+    predicates: ['table', { type: 'equals', key: 'basisOfRecord', value: 'A' }],
+  };
+  const data: CrosstabData = {
+    search: {
+      documents: { total: 100 },
+      facet: {
+        rows: [
+          {
+            key: 'A',
+            // the facet's count is approximate: the row's own search decides
+            count: 58,
+            label: 'A',
+            _predicate: rowA,
+            occurrences: {
+              documents: { total: 60 },
+              facet: {
+                cols: [
+                  { key: 'DK', count: 20, label: 'Denmark' },
+                  { key: 'SE', count: 30, label: 'Sweden' },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    },
+  };
+
+  test('the query counts each row shown and all rows', () => {
+    const query = buildNoValueQuery(2);
+    expect(query).toContain('$all: Predicate, $n0: Predicate, $n1: Predicate');
+    expect(query).toContain('n1: occurrenceSearch(q: $q, predicate: $n1)');
+  });
+
+  test("each row's count narrows the row's own filter to records with no column value", () => {
+    const none = { type: 'isNull', key: 'countryCode' };
+    expect(noValueVariables(data, { dim: basis }, country, 'table')).toEqual({
+      all: { type: 'and', predicates: ['table', none] },
+      n0: { type: 'and', predicates: [rowA, none] },
+    });
+    // without a row's filter, nothing is asked
+    const bare = structuredClone(data);
+    delete bare.search!.facet!.rows![0]._predicate;
+    expect(noValueVariables(bare, { dim: basis }, country, 'table')).toBeNull();
+  });
+
+  test('a row counts exactly, and other is its records less no value and the cells', () => {
+    const counted: NoValueData = {
+      all: { documents: { total: 15 } },
+      n0: { documents: { total: 4 } },
+    };
+    const t = shapeTable(data, { dim: basis }, country, undefined, counted);
+    expect(t.rows[0].count).toBe(60);
+    expect(t.noValue).toEqual([4]);
+    expect(t.other).toEqual([6]);
+    expect(t.noValueTotal).toBe(15);
+    expect(t.showNoValue).toBe(true);
   });
 });

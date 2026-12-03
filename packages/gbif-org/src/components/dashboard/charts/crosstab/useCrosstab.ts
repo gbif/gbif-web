@@ -8,19 +8,18 @@ import {
   buildCoarseQuery,
   buildQuery,
   buildStatsQuery,
-  buildValueCountQuery,
+  buildNoValueQuery,
   LIMITS,
-  needsValueCounts,
+  noValueVariables,
   pagesRows,
   rowValuePredicate,
-  valueCountPredicate,
-  valueTotalPredicate,
   planAxes,
   robustRange,
   withWindows,
   type AxisPlan,
   type CoarseData,
   type CrosstabData,
+  type NoValueData,
   type StatsData,
 } from './plan';
 
@@ -45,8 +44,8 @@ export type CrosstabState = {
     rowPage: number;
     /** The bucket sizes asked for when this was fetched. */
     ask: { rows?: number; cols?: number };
-    /** Per row shown, the records with a column value, when they had to be counted (`needsValueCounts`). */
-    values?: CrosstabData;
+    /** Per row shown, and over all rows, the records with no column value (`buildNoValueQuery`). */
+    values?: NoValueData;
     rows: AxisPlan;
     cols: AxisPlan;
     auto: { rows?: number; cols?: number };
@@ -143,30 +142,21 @@ export function useCrosstab({
       const search = data.search;
       const answered = search?.facet?.rows?.length || search?.histogram?.rows?.buckets?.length;
       if (errors && !answered) throw new Error(errors);
-      // Splitting other from no value sometimes needs a small count; without it the table still shows,
-      // from what the main answer allows.
-      let values: CrosstabData | undefined;
-      if (needsValueCounts(data, plan.rows, plan.cols)) {
-        values = await run<CrosstabData>(buildValueCountQuery(plan.rows), {
-          q,
-          language,
-          predicate: valueCountPredicate(
-            tablePredicate,
-            data,
-            plan.rows,
-            plan.cols,
-            needsChecklist ? checklistKey : undefined
-          ),
-          allPredicate: valueTotalPredicate(
-            tablePredicate,
-            plan.cols,
-            needsChecklist ? checklistKey : undefined
-          ),
-          ...(needsChecklist ? { checklistKey } : {}),
-        })
-          .then((r) => r.data)
-          .catch(() => undefined);
-      }
+      // No value is counted per row shown, which needs the rows first. Without the counts the table
+      // still shows, from what the main answer allows.
+      const variables = noValueVariables(
+        data,
+        plan.rows,
+        plan.cols,
+        tablePredicate,
+        needsChecklist ? checklistKey : undefined
+      );
+      const rowCount = variables ? Object.keys(variables).length - 1 : 0;
+      const values = variables
+        ? await run<NoValueData>(buildNoValueQuery(rowCount), { q, ...variables })
+            .then((r) => r.data)
+            .catch(() => undefined)
+        : undefined;
       setState({ loading: false, loaded: { data, rowPage, ask, values, ...plan } });
     })().catch((error) => {
       if (controller.signal.aborted) return;

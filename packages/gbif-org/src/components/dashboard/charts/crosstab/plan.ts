@@ -269,12 +269,15 @@ export function withWindows(predicate: unknown, axes: AxisPlan[]): unknown {
 function level(axis: AxisPlan, alias: string, size: number, inner?: string, paged = false): string {
   const { dim } = axis;
   const occurrences = inner ? `occurrences { ${inner} }` : '';
+  // A bucket with a search inside is a row: its filter (`_predicate`) is what its own no-value count
+  // narrows (`buildNoValueQuery`).
+  const predicate = inner ? '_predicate' : '';
   if (dim.kind === 'histogram') {
-    return `histogram { ${alias}: ${dim.id}(interval: ${axis.interval ?? 1}) { buckets { key count ${occurrences} } } }`;
+    return `histogram { ${alias}: ${dim.id}(interval: ${axis.interval ?? 1}) { buckets { key count ${predicate} ${occurrences} } } }`;
   }
   const from = paged ? ', from: $from' : '';
   const checklist = dim.checklist ? ', checklistKey: $checklistKey' : '';
-  return `facet { ${alias}: ${dim.id}(size: ${size}${from}${checklist}) { key count label(language: $language) ${occurrences} } }`;
+  return `facet { ${alias}: ${dim.id}(size: ${size}${from}${checklist}) { key count label(language: $language) ${predicate} ${occurrences} } }`;
 }
 
 /** Rows come a page at a time when they are terms whose facet takes `from`. Histograms come whole. */
@@ -309,7 +312,7 @@ export function buildQuery(
     documents(size: 0) { total }
     ${cardinality}
     ${level(cols, 'colTotals', LIMITS.nested)}
-    ${level(rows, 'rows', LIMITS.rows, level(cols, 'cols', colSize), paged)}
+    ${level(rows, 'rows', LIMITS.rows, `documents(size: 0) { total } ${level(cols, 'cols', colSize)}`, paged)}
   }
   rowValues: occurrenceSearch(q: $q, predicate: $rowValuePredicate) {
     documents(size: 0) { total }
@@ -370,15 +373,17 @@ type RawBucket = {
   key: string | number;
   count: number | string;
   label?: string | null;
+  /** A row's filter: the table's and the row's value. */
+  _predicate?: unknown;
   occurrences?: Raw | null;
 };
 export type Raw = {
+  /** In a row: all its records, counted exactly (a facet's count is approximate). */
+  documents?: { total?: number | string } | null;
   facet?: Record<string, RawBucket[] | null | undefined> | null;
   histogram?: Record<string, { buckets?: RawBucket[] | null } | null | undefined> | null;
 };
 export type CrosstabData = {
-  /** In the value count only: all records under the filter with a column value, in every row. */
-  all?: { documents?: { total?: number } } | null;
   /** In the table query: all records under the filter with a row value. */
   rowValues?: { documents?: { total?: number } } | null;
   /** In the table query, for a vocabulary row field: its concepts and their broader ones. */
@@ -391,7 +396,13 @@ export type CrosstabData = {
     | null;
 };
 
-type Bucket = { key: string | number; label: string; count: number; occurrences?: Raw | null };
+type Bucket = {
+  key: string | number;
+  label: string;
+  count: number;
+  predicate?: unknown;
+  occurrences?: Raw | null;
+};
 
 function readBuckets(parent: Raw | null | undefined, alias: string, dim: Dimension): Bucket[] {
   const histogram = dim.kind === 'histogram';
@@ -400,6 +411,7 @@ function readBuckets(parent: Raw | null | undefined, alias: string, dim: Dimensi
     key: histogram ? Number(b.key) : b.key,
     label: b.label ?? String(b.key),
     count: Number(b.count) || 0,
+    predicate: b._predicate,
     occurrences: b.occurrences,
   }));
 }
@@ -483,6 +495,8 @@ function rowLines(
   if (axis.dim.kind === 'histogram') buckets = fill(buckets.sort(byKeyOrder), axis.interval ?? 1);
   else if (axis.dim.byKey) buckets = [...buckets].sort(byKeyOrder);
   const concepts = new Map((data?.rowConcepts?.results ?? []).map((c) => [c.name, c]));
+  // A row's own search counts its records exactly; the facet's count is approximate.
+  buckets = buckets.map((b) => ({ ...b, count: num(b.occurrences?.documents?.total) ?? b.count }));
   return {
     buckets,
     lines: buckets.map((b) => {
@@ -521,7 +535,7 @@ export function shapeTable(
   rows: AxisPlan,
   cols: AxisPlan,
   fmt: Fmt = plainFmt,
-  valueData?: CrosstabData
+  noValueData?: NoValueData
 ): Table {
   const root = data?.search;
   const { buckets: rowBuckets, lines: rowLine } = rowLines(data, rows, fmt);
@@ -570,8 +584,7 @@ export function shapeTable(
     return line;
   });
   const total = Number(root?.documents?.total) || 0;
-  const withValue = valueCounts(data, rows, cols, valueData, colTotalsKnown ? totalBuckets : null);
-  const rowWithValue = rowBuckets.map((b, i) => withValue.row(b, children[i]));
+  const none = noValues(data, rows, cols, noValueData, rowBuckets, children);
   return {
     rows: rowLine,
     cols: colBuckets.map((b, j) =>
@@ -584,22 +597,21 @@ export function shapeTable(
       )
     ),
     counts,
-    noValue: rowLine.map((r, i) => Math.max(0, r.count - rowWithValue[i])),
-    other: rowLine.map((_, i) =>
-      cols.dim.multi ? null : Math.max(0, rowWithValue[i] - sumOf(counts[i]))
+    noValue: none.perRow,
+    other: rowLine.map((r, i) =>
+      cols.dim.multi ? null : Math.max(0, r.count - none.perRow[i] - sumOf(counts[i]))
     ),
-    showNoValue: withValue.anyWithout(
-      total,
-      rowLine.map((r, i) => r.count - rowWithValue[i])
-    ),
+    showNoValue: none.total !== null ? none.total > 0 : none.perRow.some((n) => n > 0),
     showOther: cols.dim.kind === 'terms' && !cols.dim.multi && values > colBuckets.length,
-    noValueTotal: withValue.total === null ? null : Math.max(0, total - withValue.total),
+    noValueTotal: none.total,
     otherTotal:
-      withValue.total === null || !colTotalsKnown || cols.dim.multi || cols.dim.kind !== 'terms'
+      none.total === null || !colTotalsKnown || cols.dim.multi || cols.dim.kind !== 'terms'
         ? null
         : Math.max(
             0,
-            withValue.total - sumOf(colBuckets.map((b) => totals.get(keyOf(cols.dim, b.key)) ?? 0))
+            total -
+              none.total -
+              sumOf(colBuckets.map((b) => totals.get(keyOf(cols.dim, b.key)) ?? 0))
           ),
     total,
     rowsOther: Math.max(0, total - sumOf(rowLine.map((r) => r.count))),
@@ -663,23 +675,24 @@ export function shapeRanked(
   rows: AxisPlan,
   cols: AxisPlan,
   fmt: Fmt = plainFmt,
-  valueData?: CrosstabData
+  noValueData?: NoValueData
 ): Ranked {
   const root = data?.search;
   const { buckets, lines } = rowLines(data, rows, fmt);
-  const withValue = valueCounts(data, rows, cols, valueData, null);
+  const all = buckets.map((b) => readBuckets(b.occurrences, 'cols', cols.dim));
+  const none = noValues(data, rows, cols, noValueData, buckets, all);
   const out = lines.map((line, i): RankedRow => {
-    const all = readBuckets(buckets[i].occurrences, 'cols', cols.dim);
-    const children = [...all]
+    const children = [...all[i]]
       .sort((a, b) => b.count - a.count || String(a.key).localeCompare(String(b.key)))
       .slice(0, LIMITS.rank);
     const items = children.map((c) => lineOf(cols, c, c.count, fmt));
-    const has = withValue.row(buckets[i], all);
     return {
       ...line,
       items,
-      noValue: Math.max(0, line.count - has),
-      other: cols.dim.multi ? null : Math.max(0, has - sumOf(items.map((c) => c.count))),
+      noValue: none.perRow[i],
+      other: cols.dim.multi
+        ? null
+        : Math.max(0, line.count - none.perRow[i] - sumOf(items.map((c) => c.count))),
     };
   });
   const total = Number(root?.documents?.total) || 0;
@@ -689,10 +702,7 @@ export function shapeRanked(
     total,
     rowsOther: Math.max(0, total - sumOf(lines.map((l) => l.count))),
     ...rowsSplit(data, rows, sumOf(lines.map((l) => l.count)), total),
-    showNoValue: withValue.anyWithout(
-      total,
-      out.map((r) => r.noValue)
-    ),
+    showNoValue: none.total !== null ? none.total > 0 : none.perRow.some((n) => n > 0),
     showOther: !cols.dim.multi && (columnCardinality(data) ?? Infinity) > LIMITS.rank,
   };
 }
@@ -701,113 +711,88 @@ export function shapeRanked(
 
 /**
  * What a row leaves out of its shown cells is split in two: records with no value in the column field
- * ("no value"), and records with a value that isn't a column ("other"). Both need the row's records
- * that have a column value. When the column has one value per record and every row's column facet is
- * complete, that is the sum of the row's column buckets, with no request. Otherwise (a multi-valued
- * column, or one with too many values for the facets to be complete) a small request counts them.
+ * ("no value"), and records with a value that isn't a column ("other"). No value is counted per row
+ * shown: the row's own filter (its bucket's `_predicate`, the same search its cells come from) and no
+ * column value. Other is then the rest: the row's records less no value and the cells shown, which
+ * holds only when a record has one column value (`Dimension.multi`). One more count, over all rows,
+ * gives the totals and decides whether the no-value column is shown at all.
  */
-export function needsValueCounts(
-  data: CrosstabData | undefined,
-  rows: AxisPlan,
-  cols: AxisPlan
-): boolean {
-  return !!cols.dim.multi || !fitsOverall(data, rows, cols);
-}
-
-/**
- * The query counting the records that have a value in the column field: per row shown (`$predicate`,
- * see `valueCountPredicate`), and in all rows (`$allPredicate`, see `valueTotalPredicate`), which
- * decides whether the no-value column is shown at all.
- */
-export function buildValueCountQuery(rows: AxisPlan): string {
-  const language = rows.dim.kind === 'terms' ? ', $language: String' : '';
-  const checklist = rows.dim.checklist ? ', $checklistKey: ID' : '';
-  return `query crosstabValues($q: String, $predicate: Predicate, $allPredicate: Predicate${language}${checklist}) {
-  all: occurrenceSearch(q: $q, predicate: $allPredicate) {
-    documents(size: 0) { total }
-  }
-  search: occurrenceSearch(q: $q, predicate: $predicate) {
-    documents(size: 0) { total }
-    ${level(rows, 'rows', LIMITS.rows)}
-  }
+export function buildNoValueQuery(rowCount: number): string {
+  const rows = Array.from({ length: rowCount }, (_, i) => `n${i}`);
+  const count = (alias: string) =>
+    `  ${alias}: occurrenceSearch(q: $q, predicate: $${alias}) { documents(size: 0) { total } }`;
+  return `query crosstabNoValue($q: String, $all: Predicate${rows.map((a) => `, $${a}: Predicate`).join('')}) {
+${['all', ...rows].map(count).join('\n')}
 }`;
 }
 
-const hasValue = (cols: AxisPlan, checklistKey?: string) => ({
-  type: 'isNotNull',
+/** Each count's answer, by alias: `all`, then `n0`, `n1`, … for the rows shown. */
+export type NoValueData = Record<
+  string,
+  { documents?: { total?: number | string } } | null | undefined
+>;
+
+const noColumnValue = (cols: AxisPlan, checklistKey?: string) => ({
+  type: 'isNull',
   key: cols.dim.id,
   ...(cols.dim.checklist ? { checklistKey } : {}),
 });
 
-/** The filter for the count in all rows: the table's, and records with a value in the column field. */
-export function valueTotalPredicate(
-  tablePredicate: unknown,
+const and = (...predicates: unknown[]) => ({
+  type: 'and',
+  predicates: predicates.filter(Boolean),
+});
+
+/**
+ * The variables for `buildNoValueQuery`, for the rows in `data`. Null when a row came without its
+ * filter: then no counts are asked for, and the table makes do (`noValues`).
+ */
+export function noValueVariables(
+  data: CrosstabData | undefined,
+  rows: AxisPlan,
   cols: AxisPlan,
+  tablePredicate: unknown,
   checklistKey?: string
-): unknown {
-  return {
-    type: 'and',
-    predicates: [...(tablePredicate ? [tablePredicate] : []), hasValue(cols, checklistKey)],
-  };
+): Record<string, unknown> | null {
+  const buckets = readBuckets(data?.search, 'rows', rows.dim);
+  if (buckets.some((b) => !b.predicate)) return null;
+  const none = noColumnValue(cols, checklistKey);
+  return Object.fromEntries([
+    ['all', and(tablePredicate, none)],
+    ...buckets.map((b, i) => [`n${i}`, and(b.predicate, none)]),
+  ]);
 }
 
 /**
- * Its filter: the table's, records with a value in the column field and, for terms rows, only the rows
- * shown, so the facet counts exactly those (a histogram's buckets come whole anyway).
+ * Per row, its records with no column value, and the same over all rows. Without the counts (the
+ * request failed), a column with one value per record and complete row facets still tells: what a row
+ * has beyond its column values has none. Otherwise there is nothing to go on, and no value is 0 and
+ * the total unknown.
  */
-export function valueCountPredicate(
-  tablePredicate: unknown,
+function noValues(
   data: CrosstabData | undefined,
   rows: AxisPlan,
   cols: AxisPlan,
-  checklistKey?: string
-): unknown {
-  const extra: unknown[] = [hasValue(cols, checklistKey)];
-  if (rows.dim.kind === 'terms') {
-    const values = readBuckets(data?.search, 'rows', rows.dim).map((b) => b.key);
-    extra.push({
-      type: 'in',
-      key: rows.dim.id,
-      values,
-      ...(rows.dim.checklist ? { checklistKey } : {}),
-    });
-  }
-  return { type: 'and', predicates: [...(tablePredicate ? [tablePredicate] : []), ...extra] };
-}
-
-/** Records with a column value: per row, and whether any record under the filter has none. */
-function valueCounts(
-  data: CrosstabData | undefined,
-  rows: AxisPlan,
-  cols: AxisPlan,
-  valueData: CrosstabData | undefined,
-  totalBuckets: Bucket[] | null
-) {
-  const counted = valueData?.search
-    ? new Map(
-        readBuckets(valueData.search, 'rows', rows.dim).map((b) => [
-          keyOf(rows.dim, b.key),
-          b.count,
-        ])
-      )
-    : null;
-  // All records under the filter with a column value: from the count, or the column's own facet when
-  // it is complete and has one value per record.
-  const withValueTotal = valueData?.all
-    ? num(valueData.all.documents?.total)
-    : totalBuckets && !cols.dim.multi && fitsOverall(data, rows, cols)
-      ? sumOf(totalBuckets.map((b) => b.count))
-      : null;
+  noValueData: NoValueData | undefined,
+  rowBuckets: Bucket[],
+  children: Bucket[][]
+): { perRow: number[]; total: number | null } {
+  const counted = (alias: string) => num(noValueData?.[alias]?.documents?.total);
+  const derivable = !cols.dim.multi && fitsOverall(data, rows, cols);
+  const perRow = rowBuckets.map(
+    (b, i) =>
+      counted(`n${i}`) ??
+      (derivable ? Math.max(0, b.count - sumOf(children[i].map((c) => c.count))) : 0)
+  );
+  const totalBuckets = readBuckets(data?.search, 'colTotals', cols.dim);
+  const total = Number(data?.search?.documents?.total) || 0;
   return {
-    /** All records under the filter with a column value, in every row; null when unknown. */
-    total: withValueTotal,
-    row: (bucket: Bucket, children: Bucket[]) =>
-      counted
-        ? (counted.get(keyOf(rows.dim, bucket.key)) ?? 0)
-        : sumOf(children.map((c) => c.count)),
-    /** Without a total, fall back to the rows shown. */
-    anyWithout: (total: number, rowsWithout: number[]) =>
-      withValueTotal !== null ? total - withValueTotal > 0 : rowsWithout.some((n) => n > 0),
+    perRow,
+    total:
+      counted('all') ??
+      (derivable && totalBuckets.length
+        ? Math.max(0, total - sumOf(totalBuckets.map((b) => b.count)))
+        : null),
   };
 }
 

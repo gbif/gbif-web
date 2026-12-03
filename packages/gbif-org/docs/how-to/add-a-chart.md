@@ -80,14 +80,15 @@ rename.
 - **Rows** come 12 at a time, with Previous and Next under the table, using the facet's `from` and
   the row field's cardinality. Histogram rows come whole, and `occurrenceStatus` (no `from`) is
   marked `noPaging`. The page isn't saved in the layout; a new filter or axis starts on page one.
-- **Shares** divide by true totals: a row's count from the row facet, a column's from the top-level
-  column facet. With a multi-valued field a row's or column's shares can add up to more than 100%.
-- **Other and no value** are separate columns. A row's records with a column value are the sum of its
-  column buckets when the column has one value per record and the facets are complete; otherwise
-  (`needsValueCounts`: a multi-valued column, or "top per row") a small second request counts them
-  (`buildValueCountQuery`), with the rows restricted to those shown and one count over all rows.
-  Each column is shown only when the whole filtered data has something for it, so every page of rows
-  has the same columns. A multi-valued column has no "other": one record can be in several cells.
+- **Shares** divide by true totals: a row's count from its own search (`documents { total }` inside
+  the row bucket, exact, where the facet's count is approximate), a column's from the top-level column
+  facet. With a multi-valued field a row's or column's shares can add up to more than 100%.
+- **Other and no value** are separate columns. No value is counted per row shown, in a second request
+  once the rows are in (`buildNoValueQuery`): each row's own filter (its bucket's `_predicate`, the
+  same search its cells come from) and `isNull` on the column field, plus one count over all rows.
+  Other is the rest: the row's records less no value and the cells shown. A multi-valued column has no
+  "other", as one record can be in several cells. Each column is shown only when the whole filtered
+  data has something for it, so every page of rows has the same columns.
 - **Colour** is by rank among the cells shown (`makeIntensity`), not by value: one huge cell must not
   turn the rest pale. A share ranks as it is shown (`asShown`: a whole percentage, all of "<1%" one
   value), so cells that read the same have the same colour. The rank picks a colour along the theme's `heatmapColors` (colour stops from
