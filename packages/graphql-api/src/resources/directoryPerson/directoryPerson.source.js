@@ -3,15 +3,17 @@
  * Much of the data can be public though, but be cautious when adding new fields.
  */
 
-import { RESTDataSource } from '@/RESTDataSource';
+import QueuedRESTDataSource from '@/QueuedRESTDataSource';
 import pick from 'lodash/pick';
 import { stringify } from 'qs';
 import { getDefaultAgent } from '@/requestAgents';
 import { createSignedGetHeader } from '@/helpers/auth/authenticatedGet';
 import { isValidIntegerKey } from '@/helpers/utils';
 import { urlPath } from '@/helpers/urlPath';
+import { isActiveTerm } from './activeTerm';
+import { sanitizeUpstreamError } from './upstreamError';
 import { NotFoundError } from '@/helpers/GraphQL404Error';
-import { VALID_GBIF_ROLES } from './validGbifRoles';
+import { VALID_GBIF_ROLES, VOLUNTEER_ROLES } from './validGbifRoles';
 
 // The directory person id is always an integer. Reject anything else so it can
 // never be used to shape the signed upstream path.
@@ -34,19 +36,12 @@ export function reducePersonRole(personRole) {
   };
 }
 
-export function reduceTranslator(person) {
+// One shape for all volunteer lists (ambassadors, mentors, trainers, translators, reviewers).
+export function reduceVolunteer(person) {
   return {
-    ...pick(person, ['firstName', 'surname', 'countryCode', 'orcidId', 'languages']),
-    certifications: person.certifications?.map((c) => pick(c, ['year'])),
+    ...pick(person, ['firstName', 'surname', 'email', 'orcidId', 'institutionName', 'countryCode', 'languages']),
+    badges: person.badges?.map((c) => pick(c, ['title', 'year'])),
   };
-}
-
-export function reduceAmbassador(person) {
-  return pick(person, ['firstName', 'surname', 'email', 'orcidId', 'institutionName', 'countryCode', 'areasExpertise']);
-}
-
-export function reduceMentor(person) {
-  return pick(person, ['firstName', 'surname', 'email', 'countryCode', 'areasExpertise']);
 }
 
 export function reduceAwardWinner(person) {
@@ -72,7 +67,11 @@ export function reduceDirectoryContact(person) {
       'phone',
       'address',
       'countryCode',
+      'languages',
+      'dataExpertise',
+      'thematicExpertise',
     ]),
+    badges: person.badges?.map((c) => pick(c, ['title', 'year'])),
     roles: (person.roles ?? [])
       .filter((r) => VALID_GBIF_ROLES.has(r.role))
       .map((r) => ({ role: r.role, term: pickTerm(r.term) })),
@@ -80,16 +79,52 @@ export function reduceDirectoryContact(person) {
   };
 }
 
-class DirectoryPersonAPI extends RESTDataSource {
+// Volunteers are published under privacy policy 2.8: name, email, ORCID, affiliation, languages, country
+// and the recognitions they received. Phone, address, job title, picture and non-volunteer roles stay private.
+export function reduceVolunteerContact(person) {
+  const contact = reduceDirectoryContact(person);
+  return {
+    ...pick(contact, [
+      'id',
+      'firstName',
+      'surname',
+      'orcidId',
+      'institutionName',
+      'email',
+      'countryCode',
+      'languages',
+      'dataExpertise',
+      'thematicExpertise',
+      'badges',
+    ]),
+    roles: contact.roles.filter((r) => VOLUNTEER_ROLES.includes(r.role) && isActiveTerm(r.term)),
+    participants: [],
+    restricted: true,
+  };
+}
+
+class DirectoryPersonAPI extends QueuedRESTDataSource {
   constructor(config) {
-    super();
+    // own bulkhead pool, so a slow directory can't take the rest of the API down with it (see requestPools.ts)
+    super({ pool: 'directory' });
     this.baseURL = config.apiv1;
     this.config = config;
   }
 
+  // Directory errors must not reveal the private upstream (url, status or response body) to clients.
+  async get(path, params, init) {
+    try {
+      return await super.get(path, params, init);
+    } catch (err) {
+      throw sanitizeUpstreamError(err);
+    }
+  }
+
   willSendRequest(path, request) {
     const header = createSignedGetHeader(path, this.config, { asApp: true });
-    Object.keys(header).forEach((x) => { request.headers[x] = header[x]; });
+    Object.keys(header).forEach((x) => {
+      request.headers[x] = header[x];
+    });
     request.headers['User-Agent'] = this.context.userAgent;
     if (this.context.referer) request.headers['referer'] = this.context.referer;
     if (this.context.clientPriority) request.headers['x-client-priority'] = this.context.clientPriority;
@@ -99,10 +134,22 @@ class DirectoryPersonAPI extends RESTDataSource {
     request.agent = getDefaultAgent(this.baseURL, path);
   }
 
-  async searchPeopleByRole({ query }) {
+  // A list resolves every person with its own upstream call (a list is up to a few hundred), so the calls
+  // go through the request queue: only a few at a time per GraphQL request, one retry for transient errors.
+  // `shared` calls serve more than one request (the cached allowlist), so they must not be cancelled by one client.
+  queued({ shared = false } = {}) {
+    return {
+      enQueue: true,
+      retry: true,
+      signal: shared ? undefined : this.context?.abortController?.signal,
+    };
+  }
+
+  async searchPeopleByRole({ query, shared = false }) {
     const response = await this.get(
       '/directory/person_role',
       stringify(query, { indices: false }),
+      this.queued({ shared }),
     );
     // Sanitize the data before returning it, this data is from an authorized endpoint.
     response.results = response.results.map(reducePersonRole);
@@ -111,27 +158,20 @@ class DirectoryPersonAPI extends RESTDataSource {
 
   async getPersonByKey(key) {
     assertValidPersonKey(key);
-    return this.get(urlPath`/directory/person/${key}`);
+    return this.get(urlPath`/directory/person/${key}`, undefined, this.queued());
   }
 
-  async getTranslatorByKey({ key }) {
-    return reduceTranslator(await this.getPersonByKey(key));
-  }
-
-  async getAmbassadorByKey({ key }) {
-    return reduceAmbassador(await this.getPersonByKey(key));
-  }
-
-  async getMentorByKey({ key }) {
-    return reduceMentor(await this.getPersonByKey(key));
+  async getVolunteerByKey({ key }) {
+    return reduceVolunteer(await this.getPersonByKey(key));
   }
 
   async getAwardWinnerByKey({ key }) {
     return reduceAwardWinner(await this.getPersonByKey(key));
   }
 
-  async getDirectoryContactByKey({ key }) {
-    return reduceDirectoryContact(await this.getPersonByKey(key));
+  async getDirectoryContactByKey({ key, restricted = false }) {
+    const person = await this.getPersonByKey(key);
+    return restricted ? reduceVolunteerContact(person) : reduceDirectoryContact(person);
   }
 
   async getProfilePicture({ key, query }) {
