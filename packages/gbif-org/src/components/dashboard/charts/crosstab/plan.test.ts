@@ -505,6 +505,31 @@ describe('shapeRanked', () => {
     expect(t.noValue).toEqual([0]);
     expect(t.showNoValue).toBe(false);
   });
+
+  test('the same field on both axes has no "no value": every row has a value of it', () => {
+    const issue = { dim: getDimension('issue', 'issue') };
+    const data: CrosstabData = {
+      search: {
+        documents: { total: 10 },
+        facet: {
+          rows: [
+            {
+              key: 'A',
+              count: 6,
+              occurrences: { facet: { cols: [{ key: 'A', count: 6, label: 'A' }] } },
+            },
+          ],
+        },
+      },
+    };
+    // 4 records have no issue at all, but none of them is in a row
+    const counted: NoValueData = {
+      all: { documents: { total: 4 } },
+      n0: { documents: { total: 0 } },
+    };
+    expect(shapeTable(data, issue, issue, undefined, counted).showNoValue).toBe(false);
+    expect(shapeRanked(data, issue, issue, undefined, counted).showNoValue).toBe(false);
+  });
 });
 
 describe('clicks', () => {
@@ -571,12 +596,15 @@ describe('colour', () => {
   });
 
   test('shares rank as shown, so cells that read alike shade alike', () => {
-    expect(asShown('row', 0.996)).toBe(asShown('row', 1));
+    expect(asShown('row', 0.996)).toBe(asShown('row', 0.9999));
+    expect(asShown('row', 0.996)).toBeLessThan(asShown('row', 1));
+    expect(asShown('row', 0.994)).toBe(0.99);
     expect(asShown('row', 0.001)).toBe(asShown('row', 0.0049));
     expect(asShown('row', 0)).toBe(0);
     expect(asShown('count', 1234)).toBe(1234);
-    const f = makeIntensity([0.996, 1, 0.5].map((v) => asShown('row', v)));
-    expect(f(asShown('row', 0.996))).toBe(f(asShown('row', 1)));
+    const f = makeIntensity([0.996, 0.999, 1, 0.5].map((v) => asShown('row', v)));
+    expect(f(asShown('row', 0.996))).toBe(f(asShown('row', 0.999)));
+    expect(f(asShown('row', 0.996))).toBeLessThan(f(asShown('row', 1)));
   });
 
   test('intensity: equal values shade alike, a lone value is full', () => {

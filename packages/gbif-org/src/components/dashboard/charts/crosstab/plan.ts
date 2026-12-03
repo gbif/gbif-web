@@ -487,7 +487,7 @@ export function shapeTable(
     other: rowLine.map((r, i) =>
       cols.dim.multi ? null : Math.max(0, r.count - none.perRow[i] - sumOf(counts[i]))
     ),
-    showNoValue: none.total !== null ? none.total > 0 : none.perRow.some((n) => n > 0),
+    showNoValue: showNoValue(rows, cols, none),
     showOther: cols.dim.kind === 'terms' && !cols.dim.multi && values > colBuckets.length,
     noValueTotal: none.total,
     otherTotal:
@@ -588,7 +588,7 @@ export function shapeRanked(
     total,
     rowsOther: Math.max(0, total - sumOf(lines.map((l) => l.count))),
     ...rowsSplit(data, rows, sumOf(lines.map((l) => l.count)), total),
-    showNoValue: none.total !== null ? none.total > 0 : none.perRow.some((n) => n > 0),
+    showNoValue: showNoValue(rows, cols, none),
     showOther: !cols.dim.multi && (columnCardinality(data) ?? Infinity) > LIMITS.rank,
   };
 }
@@ -647,6 +647,19 @@ export function noValueVariables(
     ['all', and(tablePredicate, none)],
     ...buckets.map((b, i) => [`n${i}`, and(b.predicate, none)]),
   ]);
+}
+
+/**
+ * Whether the no-value column is shown: when some record under the filter has no column value. Not
+ * with the same field on both axes: every row has a value of it, so the column would be all zeros.
+ */
+function showNoValue(
+  rows: AxisPlan,
+  cols: AxisPlan,
+  none: { perRow: number[]; total: number | null }
+): boolean {
+  if (rows.dim.id === cols.dim.id) return false;
+  return none.total !== null ? none.total > 0 : none.perRow.some((n) => n > 0);
 }
 
 /**
@@ -763,11 +776,14 @@ export function measure(shade: Shade, count: number, rowTotal: number, colTotal:
 
 /**
  * A measure as the cell shows it: a share as a whole percentage, with everything under half a percent
- * one value ("<1%"). Colour goes by this, so two cells that both read 100% get the same colour.
+ * one value ("<1%") and everything from 99.5% up to, not including, all one value (">99%"): 100% is
+ * kept for all. Colour goes by this, so two cells that read the same get the same colour.
  */
 export function asShown(shade: Shade, value: number): number {
   if (shade === 'count' || !(value > 0)) return value;
-  return value < 0.005 ? 0.004 : Math.round(value * 100) / 100;
+  if (value < 0.005) return 0.004;
+  if (value >= 0.995 && value < 1) return 0.996;
+  return Math.round(value * 100) / 100;
 }
 
 export const MIN_INTENSITY = 0.12;

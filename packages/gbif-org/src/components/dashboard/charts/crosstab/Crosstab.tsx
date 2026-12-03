@@ -167,7 +167,9 @@ function CrosstabMain(props: CrosstabProps) {
         n: LIMITS.nested,
         rank: LIMITS.rank,
       });
-    } else if (table && !table.allCols) note('columns', { n: LIMITS.cols });
+    } else if (table && !table.allCols) {
+      note(table.showOther ? 'columns' : 'columnsNoOther', { n: LIMITS.cols });
+    }
     if (rows.multi || cols.multi) note('multi');
     if (rows.hierarchical || cols.hierarchical)
       messages.push(<FormattedMessage key="hierarchy" id="dashboard.hierarchyNote" />);

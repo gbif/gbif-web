@@ -48,12 +48,19 @@ const rest = cn(grid, 'g-px-2 g-py-1 g-text-end g-text-slate-500');
 function useFormatters() {
   const intl = useIntl();
   const count = (n: number) => intl.formatNumber(n);
-  /** A share as a whole percentage, "less than 1%" for what rounds to nothing. */
+  const percent = (x: number) =>
+    intl.formatNumber(x, { style: 'percent', maximumFractionDigits: 0 });
+  /**
+   * A share as a whole percentage. What would round to 0% reads "<1%", and what would round to 100%
+   * without being all reads ">99%": 100% means all. "<", ">" and the percentage as the page's language
+   * writes it ("1 %", "%1", "١٪"): nothing to translate.
+   */
   const share = (x: number) =>
     x > 0 && x < 0.005
-      ? // "<" and 1% as the page's language writes a percentage ("1 %", "%1", "١٪"): nothing to translate.
-        `<${intl.formatNumber(0.01, { style: 'percent', maximumFractionDigits: 0 })}`
-      : intl.formatNumber(x, { style: 'percent', maximumFractionDigits: 0 });
+      ? `<${percent(0.01)}`
+      : x >= 0.995 && x < 1
+        ? `>${percent(0.99)}`
+        : percent(x);
   return {
     count,
     share,
