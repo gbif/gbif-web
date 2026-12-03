@@ -426,16 +426,6 @@ export const GeoreferencedBy = getStringChart({
   includeMapPredicate: true,
 });
 
-export const LifeStage = getStringChart({
-  fieldName: 'lifeStage',
-  // Facets count by lineage, so a record is counted under its concept and every broader one: the
-  // slices overlap and an Other slice would be wrong.
-  disableOther: true,
-  title: <FormattedMessage id="filters.lifeStage.name" defaultMessage="Life stage" />,
-  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
-  includeMapPredicate: true,
-});
-
 // The facet keys for verbatimScientificName are lower cased, so the displayed value is taken from a sample record.
 export const VerbatimScientificName = getStringChart({
   fieldName: 'verbatimScientificName',

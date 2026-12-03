@@ -4,6 +4,8 @@ import React from 'react';
 import { MdLink } from 'react-icons/md';
 import { FormattedMessage } from 'react-intl';
 import { ChartWrapper } from './EnumChartGenerator';
+import { conceptWithParents, ConceptWithParents } from './conceptNames';
+import { conceptPath } from './conceptPath';
 import { KeyChartGenerator, VocabularyChartGenerator } from './KeyChartGenerator';
 import { FacetResultRow } from './GroupByTable';
 
@@ -23,6 +25,7 @@ type FacetEntry = {
     description?: React.ReactNode;
     accepted?: string;
     acceptedKey?: string;
+    parents?: ConceptWithParents['parents'];
   };
 };
 
@@ -355,8 +358,6 @@ export function EstablishmentMeans({
   currentFilter = {}, //excluding root predicate
   ...props
 }: KeyChartProps) {
-  const vocabularyLocale = 'en';
-
   return (
     <KeyChartGenerator
       {...{
@@ -370,7 +371,7 @@ export function EstablishmentMeans({
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: `concept {title: uiLabel(language: "${vocabularyLocale}")}`,
+        gqlEntity: conceptWithParents('"en"'),
         title: (
           <FormattedMessage
             id="filters.establishmentMeans.name"
@@ -381,7 +382,7 @@ export function EstablishmentMeans({
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title,
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             description: x.entity?.description,
@@ -413,14 +414,13 @@ export function Pathway({
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: `concept {title: uiLabel(language: $vocabularyLocale)}`,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: <FormattedMessage id="filters.pathway.name" defaultMessage="Pathway" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title ?? x.key,
-            plainTextTitle: x?.entity?.title ?? x.key,
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             filter: { pathway: [x.key] },
@@ -451,7 +451,7 @@ export function DegreeOfEstablishment({
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: `concept {title: uiLabel(language: $vocabularyLocale)}`,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: (
           <FormattedMessage
             id="filters.degreeOfEstablishment.name"
@@ -462,8 +462,7 @@ export function DegreeOfEstablishment({
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title ?? x.key,
-            plainTextTitle: x?.entity?.title ?? x.key,
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             filter: { degreeOfEstablishment: [x.key] },
@@ -550,6 +549,89 @@ export function DatasetCategory({
               filter: { datasetCategory: [x.key] },
             };
           });
+        },
+        ...props,
+      }}
+    />
+  );
+}
+
+type LifeStageData = FacetQueryData & {
+  concepts?: { results?: Array<{ name: string } & ConceptWithParents> };
+};
+
+// The lifeStage facet has no concept to resolve labels from, so the query fetches the vocabulary
+// alongside it, as for dataset category. Facets count by lineage, so a record is counted under its
+// concept and every broader one: the slices overlap and an Other slice would be wrong.
+export function LifeStage({
+  predicate,
+  detailsRoute,
+  currentFilter = {}, //excluding root predicate
+  ...props
+}: KeyChartProps) {
+  const GQL_QUERY = `
+    query summary($q: String, $predicate: Predicate, $hasPredicate: Predicate, $vocabularyLocale: String, $size: Int, $from: Int) {
+      search: occurrenceSearch(q: $q, predicate: $predicate) {
+        documents(size: 0) {
+          total
+        }
+        cardinality {
+          total: lifeStage
+        }
+        facet {
+          results: lifeStage(size: $size, from: $from) {
+            key
+            count
+            occurrences {
+              metaPredicate
+              _meta
+            }
+          }
+        }
+      }
+      isNotNull: occurrenceSearch(q: $q, predicate: $hasPredicate) {
+        documents(size: 0) {
+          total
+        }
+      }
+      concepts: vocabularyConceptSearch(vocabulary: "LifeStage", limit: 1000) {
+        results {
+          name
+          title: uiLabel(language: $vocabularyLocale)
+          parents {
+            name
+            title: uiLabel(language: $vocabularyLocale)
+          }
+        }
+      }
+    }
+  `;
+
+  return (
+    <ChartWrapper
+      {...{
+        predicate,
+        detailsRoute,
+        currentFilter,
+        gqlQuery: GQL_QUERY,
+        predicateKey: 'lifeStage',
+        facetSize: 10,
+        disableOther: true,
+        options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+        title: <FormattedMessage id="filters.lifeStage.name" defaultMessage="Life stage" />,
+        subtitleKey: 'dashboard.numberOfOccurrences',
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          const { search, concepts } = (data ?? {}) as LifeStageData;
+          return search?.facet?.results?.map((x) => ({
+            key: x.key,
+            ...conceptPath(
+              x.key,
+              concepts?.results?.find((c) => c.name === x.key)
+            ),
+            count: x.count,
+            occurrences: x.occurrences,
+            filter: { lifeStage: [x.key] },
+          }));
         },
         ...props,
       }}
@@ -744,20 +826,13 @@ export function TypeStatus({
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: `concept {
-          title: uiLabel(language: $vocabularyLocale)
-          uiDefinition(language: $vocabularyLocale)
-          parents {
-            uiLabel(language: $vocabularyLocale)
-          }
-        }`,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: <FormattedMessage id="filters.typeStatus.name" defaultMessage="Type status" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title,
-            plainTextTitle: x?.entity?.title,
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             description: x.entity?.description,
@@ -789,20 +864,13 @@ export function Sex({
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: `concept {
-          title: uiLabel(language: $vocabularyLocale)
-          uiDefinition(language: $vocabularyLocale)
-          parents {
-            uiLabel(language: $vocabularyLocale)
-          }
-        }`,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: <FormattedMessage id="filters.sex.name" defaultMessage="Sex" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title,
-            plainTextTitle: x?.entity?.title,
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             description: x.entity?.description,
