@@ -77,7 +77,8 @@ export const dimensions: Dimension[] = [
   terms('issue', 'filters.occurrenceIssue.name', { multi: true }),
   terms('mediaType', 'filters.mediaType.name', { multi: true }),
   terms('typeStatus', 'filters.typeStatus.name', { multi: true }),
-  terms('sex', 'filters.sex.name', { multi: true }),
+  // Sex counts by lineage, but its concepts have no broader ones: a record is counted once.
+  terms('sex', 'filters.sex.name'),
   terms('lifeStage', 'filters.lifeStage.name', {
     multi: true,
     hierarchical: true,

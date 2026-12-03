@@ -90,7 +90,13 @@ type OneDimensionalChartProps = {
   transform?: (data: unknown) => FacetResultRow[] | undefined;
   currentFilter?: Record<string, unknown>;
   filterKey?: string;
-  handleRedirect?: (args: { filter?: Record<string, unknown> }) => void;
+  handleRedirect?: (args: {
+    filter?: Record<string, unknown>;
+    listFields?: string[];
+    predicateFilter?: boolean;
+  }) => void;
+  /** The search page has a predicate filter (`applyClick`); literature search doesn't. */
+  predicateFilter?: boolean;
   visibilityThreshold?: number;
   interactive?: boolean;
   setView?: (view: ChartView) => void;
@@ -117,7 +123,8 @@ export function OneDimensionalChart({
   subtitleKey,
   transform,
   filterKey,
-  handleRedirect,
+  handleRedirect: redirect,
+  predicateFilter = true,
   visibilityThreshold = -1,
   interactive = false,
   setView: setUserView,
@@ -135,6 +142,15 @@ export function OneDimensionalChart({
     setUserView
   );
   const intl = useIntl();
+  // A click on a list field holds with a filter already on it instead of replacing it (`applyClick`).
+  const handleRedirect = redirect
+    ? (args: { filter?: Record<string, unknown> }) =>
+        redirect({
+          ...args,
+          listFields: multiValued ? Object.keys(args.filter ?? {}) : [],
+          predicateFilter,
+        })
+    : undefined;
   const { theme } = useConfig();
   const facetResults = useFacets(facetQuery);
   const showChart = (facetResults?.results?.length ?? 0) > 0;

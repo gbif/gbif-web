@@ -688,7 +688,7 @@ function noValues(
  * The filter a line stands for, in the shape `handleRedirect` takes. A histogram bucket is a range from
  * its key up to, not including, the next bucket's. The search page's range filter includes both ends,
  * which suits whole numbers (2000–2009). Other numbers (elevation 100.5) would take in the next bucket's
- * edge, so they go in the predicate filter, which can leave it out (`clickPredicate`).
+ * edge, so they go in the predicate filter, which can leave it out.
  * Empty when the dimension has no filter on the search page.
  */
 export function lineFilter(axis: AxisPlan, key: string | number): Record<string, unknown[]> {
@@ -710,25 +710,12 @@ export function lineFilter(axis: AxisPlan, key: string | number): Record<string,
 }
 
 /**
- * A click that sets the predicate filter replaces the one there is (it holds a single value), so that
- * one is kept inside the new, and the predicate is stored as text, as the predicate filter does.
+ * The filter handles among the axes that are lists (a record can have several values), so that a
+ * click holds with a filter already on them rather than replacing it (`applyClick`). Hierarchical
+ * vocabularies count a record under several values too, but a record has one: a click narrows them.
  */
-export function clickPredicate(
-  filter: Record<string, unknown[]>,
-  current: unknown
-): { filter: Record<string, unknown[]>; replace: string[] } {
-  if (!filter.predicate) return { filter, replace: [] };
-  let existing = current;
-  if (typeof current === 'string') {
-    try {
-      existing = JSON.parse(current);
-    } catch {
-      existing = undefined;
-    }
-  }
-  const predicate = existing ? and(existing, ...filter.predicate) : filter.predicate[0];
-  return { filter: { ...filter, predicate: [JSON.stringify(predicate)] }, replace: ['predicate'] };
-}
+export const listFields = (...axes: AxisPlan[]) =>
+  axes.filter((a) => a.dim.multi && !a.dim.hierarchical).map((a) => a.dim.filter);
 
 /** Whether a click on this axis's lines can filter. */
 export const canFilter = (axis: AxisPlan) => axis.dim.clickable !== false;

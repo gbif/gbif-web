@@ -4,7 +4,7 @@ import {
   autoInterval,
   binLabel,
   cellFilter,
-  clickPredicate,
+  listFields,
   buildQuery,
   fitsOverall,
   buildStatsQuery,
@@ -544,21 +544,11 @@ describe('clicks', () => {
     expect(JSON.stringify(f)).toContain('"key":"elevation","value":500');
   });
 
-  test('a predicate click keeps the predicate there is, and replaces it as text', () => {
-    const click = lineFilter({ dim: elevation, interval: 500 }, 0);
-    const existing = { type: 'equals', key: 'country', value: 'DK' };
-    const { filter, replace } = clickPredicate(click, JSON.stringify(existing));
-    expect(replace).toEqual(['predicate']);
-    expect(JSON.parse(filter.predicate[0] as string)).toEqual({
-      type: 'and',
-      predicates: [existing, click.predicate[0]],
-    });
-    // without one, the click's predicate alone
-    expect(JSON.parse(clickPredicate(click, undefined).filter.predicate[0] as string)).toEqual(
-      click.predicate[0]
-    );
-    // other filters are merged as before
-    expect(clickPredicate({ year: [1] }, existing)).toEqual({ filter: { year: [1] }, replace: [] });
+  test('the list axes: lists, not hierarchies', () => {
+    const issue = { dim: getDimension('issue', 'issue') };
+    const lifeStage = { dim: getDimension('lifeStage', 'lifeStage') };
+    expect(listFields(issue, lifeStage)).toEqual(['issue']);
+    expect(listFields({ dim: basis }, { dim: getDimension('sex', 'sex') })).toEqual([]);
   });
 });
 

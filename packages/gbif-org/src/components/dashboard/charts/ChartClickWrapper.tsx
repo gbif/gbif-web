@@ -3,12 +3,10 @@ import { FilterContext, FilterType } from '@/contexts/filter';
 import { ParamQuery, stringify } from '@/utils/querystring';
 import React, { useCallback, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { merge } from 'ts-deepmerge';
+import { applyClick, type ClickOptions } from './clickFilter';
 
-type RedirectArgs = {
+type RedirectArgs = ClickOptions & {
   filter?: Record<string, unknown>;
-  /** Fields whose values replace the current ones instead of being added to them. */
-  replace?: string[];
 };
 
 type ChartClickWrapperProps = {
@@ -29,18 +27,17 @@ export default function ChartClickWrapper({
   const { filter: filterContext, setFilter } = useContext(FilterContext);
 
   const handleRedirect = useCallback(
-    ({ filter, replace = [] }: RedirectArgs) => {
+    ({ filter, ...options }: RedirectArgs) => {
       if (!filter || !interactive) return;
       if (!detailsRoute && !setFilter) {
         console.warn('ChartClickWrapper: no detailsRoute or setFilter provided');
         return;
       }
-      const mergedFilter = merge({}, filterContext, { must: { ...filter } }) as FilterType;
-      // merge adds a field's values to the current ones; a single-value field (`predicate`) needs them
-      // replaced, or the current value, which comes first, would win.
-      for (const field of replace) {
-        mergedFilter.must = { ...mergedFilter.must, [field]: filter?.[field] as unknown[] };
-      }
+      // A click narrows: it replaces the field's values, or holds with them for a list field.
+      const mergedFilter = {
+        ...filterContext,
+        must: applyClick(filterContext?.must, filter as Record<string, unknown[]>, options),
+      } as FilterType;
       if (detailsRoute) {
         const newLocation = `${detailsRoute || location.pathname}?${stringify(
           filter as ParamQuery
