@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/smallCard';
-import { useMemo, useState } from 'react';
+import { FilterContext } from '@/contexts/filter';
+import { useContext, useMemo, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { CardHeader } from '../../shared';
 import ChartClickWrapper from '../ChartClickWrapper';
@@ -9,6 +10,7 @@ import { AxisControl, Segmented, SwapButton } from './Controls';
 import { getDimension, type Dimension } from './dimensions';
 import { Heatmap, Legend, RankedHeatmap } from './Heatmap';
 import {
+  clickPredicate,
   columnCardinality,
   fitsOverall,
   LIMITS,
@@ -37,7 +39,7 @@ type CrosstabProps = Params & {
   q?: string;
   /** Persist a setting in the dashboard layout. Without it the chart keeps its settings itself. */
   onParamsChange?: (params: Record<string, unknown>) => void;
-  handleRedirect?: (args: { filter?: Record<string, unknown> }) => void;
+  handleRedirect?: (args: { filter?: Record<string, unknown>; replace?: string[] }) => void;
   interactive?: boolean;
 };
 
@@ -53,6 +55,8 @@ const positive = (v: unknown) =>
 function CrosstabMain(props: CrosstabProps) {
   const { predicate, q, onParamsChange, handleRedirect, interactive = false } = props;
   const intl = useIntl();
+  // A click on a decimal bucket sets the predicate filter, keeping the one there is (`clickPredicate`).
+  const currentPredicate = useContext(FilterContext)?.filter?.must?.predicate?.[0];
   // Settings persisted in the layout come from URLs, so they are checked. Without a dashboard to keep
   // them, they are kept here.
   const [local, setLocal] = useState<Params>({});
@@ -185,7 +189,8 @@ function CrosstabMain(props: CrosstabProps) {
     cols: loaded?.cols ?? { dim: cols },
     shade,
     interactive: !!interactive && !!handleRedirect,
-    onPick: (filter: Record<string, unknown[]>) => handleRedirect?.({ filter }),
+    onPick: (filter: Record<string, unknown[]>) =>
+      handleRedirect?.(clickPredicate(filter, currentPredicate)),
     rowLabel: name((loaded?.rows ?? { dim: rows }).dim),
     colLabel: name((loaded?.cols ?? { dim: cols }).dim),
   };

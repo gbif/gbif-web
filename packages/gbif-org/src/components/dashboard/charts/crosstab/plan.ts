@@ -685,9 +685,10 @@ function noValues(
 // ---- clicks ------------------------------------------------------------------------------------
 
 /**
- * The filter a line stands for, in the shape `handleRedirect` takes. A histogram bucket is a range. The
- * search URL's range is inclusive at both ends, so a bucket of whole numbers ends one short of the next
- * and other numbers end at the next bucket's start (a value exactly on the edge is in both).
+ * The filter a line stands for, in the shape `handleRedirect` takes. A histogram bucket is a range from
+ * its key up to, not including, the next bucket's. The search page's range filter includes both ends,
+ * which suits whole numbers (2000–2009). Other numbers (elevation 100.5) would take in the next bucket's
+ * edge, so they go in the predicate filter, which can leave it out (`clickPredicate`).
  * Empty when the dimension has no filter on the search page.
  */
 export function lineFilter(axis: AxisPlan, key: string | number): Record<string, unknown[]> {
@@ -696,9 +697,37 @@ export function lineFilter(axis: AxisPlan, key: string | number): Record<string,
   // Yes/no filters store "true" and "false" as text; the facet's keys are booleans.
   if (dim.kind === 'terms') return { [dim.filter]: [typeof key === 'boolean' ? String(key) : key] };
   const from = Number(key);
-  const interval = axis.interval ?? 1;
-  const value = { gte: from, lte: tidy(from + interval - (dim.integer ? 1 : 0)) };
-  return { [dim.filter]: [{ type: 'range', value }] };
+  const to = tidy(from + (axis.interval ?? 1));
+  if (dim.integer) return { [dim.filter]: [{ type: 'range', value: { gte: from, lte: to - 1 } }] };
+  return {
+    predicate: [
+      and(
+        { type: 'greaterThanOrEquals', key: dim.id, value: from },
+        { type: 'lessThan', key: dim.id, value: to }
+      ),
+    ],
+  };
+}
+
+/**
+ * A click that sets the predicate filter replaces the one there is (it holds a single value), so that
+ * one is kept inside the new, and the predicate is stored as text, as the predicate filter does.
+ */
+export function clickPredicate(
+  filter: Record<string, unknown[]>,
+  current: unknown
+): { filter: Record<string, unknown[]>; replace: string[] } {
+  if (!filter.predicate) return { filter, replace: [] };
+  let existing = current;
+  if (typeof current === 'string') {
+    try {
+      existing = JSON.parse(current);
+    } catch {
+      existing = undefined;
+    }
+  }
+  const predicate = existing ? and(existing, ...filter.predicate) : filter.predicate[0];
+  return { filter: { ...filter, predicate: [JSON.stringify(predicate)] }, replace: ['predicate'] };
 }
 
 /** Whether a click on this axis's lines can filter. */
@@ -729,6 +758,8 @@ export function cellFilter(
   colKey: string | number
 ): Record<string, unknown[]> {
   const [r, c] = [lineFilter(rows, rowKey), lineFilter(cols, colKey)];
+  // Two decimal axes (elevation and depth) each make a predicate: both hold.
+  if (r.predicate && c.predicate) return { predicate: [and(...r.predicate, ...c.predicate)] };
   if (rows.dim.filter !== cols.dim.filter) return { ...r, ...c };
   return (rows.dim.rank ?? 0) >= (cols.dim.rank ?? 0) ? r : c;
 }

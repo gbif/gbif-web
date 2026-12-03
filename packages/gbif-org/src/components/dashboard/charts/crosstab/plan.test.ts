@@ -4,6 +4,7 @@ import {
   autoInterval,
   binLabel,
   cellFilter,
+  clickPredicate,
   buildQuery,
   fitsOverall,
   buildStatsQuery,
@@ -514,13 +515,50 @@ describe('clicks', () => {
     expect(lineFilter({ dim: family }, 'LV7')).toEqual({ taxonKey: ['LV7'] });
   });
 
-  test('a histogram bucket sets a range: whole numbers end one short of the next bucket, others at its start', () => {
+  test('a bucket of whole numbers sets a range ending one short of the next bucket', () => {
     expect(lineFilter({ dim: year, interval: 10 }, 2000)).toEqual({
       year: [{ type: 'range', value: { gte: 2000, lte: 2009 } }],
     });
+  });
+
+  test("a bucket of other numbers sets a predicate that leaves out the next bucket's edge", () => {
+    // elevations of exactly 1000 m are in the next bucket, and stay out of this one's filter
     expect(lineFilter({ dim: elevation, interval: 500 }, 500)).toEqual({
-      elevation: [{ type: 'range', value: { gte: 500, lte: 1000 } }],
+      predicate: [
+        {
+          type: 'and',
+          predicates: [
+            { type: 'greaterThanOrEquals', key: 'elevation', value: 500 },
+            { type: 'lessThan', key: 'elevation', value: 1000 },
+          ],
+        },
+      ],
     });
+  });
+
+  test('two decimal axes make one predicate with both ranges', () => {
+    const depth = { dim: getDimension('depth', 'depth'), interval: 10 };
+    const f = cellFilter({ dim: elevation, interval: 500 }, 0, depth, 20);
+    expect(Object.keys(f)).toEqual(['predicate']);
+    expect(JSON.stringify(f)).toContain('"key":"depth","value":30');
+    expect(JSON.stringify(f)).toContain('"key":"elevation","value":500');
+  });
+
+  test('a predicate click keeps the predicate there is, and replaces it as text', () => {
+    const click = lineFilter({ dim: elevation, interval: 500 }, 0);
+    const existing = { type: 'equals', key: 'country', value: 'DK' };
+    const { filter, replace } = clickPredicate(click, JSON.stringify(existing));
+    expect(replace).toEqual(['predicate']);
+    expect(JSON.parse(filter.predicate[0] as string)).toEqual({
+      type: 'and',
+      predicates: [existing, click.predicate[0]],
+    });
+    // without one, the click's predicate alone
+    expect(JSON.parse(clickPredicate(click, undefined).filter.predicate[0] as string)).toEqual(
+      click.predicate[0]
+    );
+    // other filters are merged as before
+    expect(clickPredicate({ year: [1] }, existing)).toEqual({ filter: { year: [1] }, replace: [] });
   });
 });
 
@@ -605,12 +643,6 @@ describe('review findings', () => {
     expect(canFilter(latitude)).toBe(false);
     expect(lineFilter(latitude, 10)).toEqual({});
     expect(canFilter({ dim: basis })).toBe(true);
-  });
-
-  test('a bucket of other numbers filters on the inclusive range the search URL can express', () => {
-    expect(lineFilter({ dim: elevation, interval: 100 }, 0)).toEqual({
-      elevation: [{ type: 'range', value: { gte: 0, lte: 100 } }],
-    });
   });
 
   test('a share never passes 100%: the API can count a cell above its row', () => {

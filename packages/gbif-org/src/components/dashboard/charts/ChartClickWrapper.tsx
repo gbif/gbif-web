@@ -7,6 +7,8 @@ import { merge } from 'ts-deepmerge';
 
 type RedirectArgs = {
   filter?: Record<string, unknown>;
+  /** Fields whose values replace the current ones instead of being added to them. */
+  replace?: string[];
 };
 
 type ChartClickWrapperProps = {
@@ -27,13 +29,18 @@ export default function ChartClickWrapper({
   const { filter: filterContext, setFilter } = useContext(FilterContext);
 
   const handleRedirect = useCallback(
-    ({ filter }: RedirectArgs) => {
+    ({ filter, replace = [] }: RedirectArgs) => {
       if (!filter || !interactive) return;
       if (!detailsRoute && !setFilter) {
         console.warn('ChartClickWrapper: no detailsRoute or setFilter provided');
         return;
       }
       const mergedFilter = merge({}, filterContext, { must: { ...filter } }) as FilterType;
+      // merge adds a field's values to the current ones; a single-value field (`predicate`) needs them
+      // replaced, or the current value, which comes first, would win.
+      for (const field of replace) {
+        mergedFilter.must = { ...mergedFilter.must, [field]: filter?.[field] as unknown[] };
+      }
       if (detailsRoute) {
         const newLocation = `${detailsRoute || location.pathname}?${stringify(
           filter as ParamQuery
