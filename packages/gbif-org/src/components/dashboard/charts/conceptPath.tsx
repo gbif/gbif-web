@@ -4,7 +4,7 @@ import { conceptNames, ConceptWithParents } from './conceptNames';
 
 // Vocabulary facets count by lineage, so a bucket counts its narrower concepts too (Type includes
 // Holotype). Labelling each bucket with its path (Type ❯ Holotype), as taxon and GADM rows are,
-// shows which rows overlap.
+// shows which rows overlap. Only the table shows the path.
 export function conceptPath(
   key: string,
   concept?: ConceptWithParents | null
@@ -21,6 +21,7 @@ export function conceptPath(
       ) : (
         names[0]
       ),
-    plainTextTitle: names.join(' ❯ '),
+    // the pie and column charts label with the concept alone: a path is too long there
+    plainTextTitle: names[names.length - 1],
   };
 }
