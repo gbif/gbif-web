@@ -99,6 +99,7 @@ export const InstitutionCodes = getStringChart({
 
 export const NucleotideSequenceTargetGene = getStringChart({
   fieldName: 'nucleotideSequenceTargetGene',
+  multiValued: true,
   title: (
     <FormattedMessage id="filters.nucleotideSequenceTargetGene.name" defaultMessage="Target gene" />
   ),
@@ -108,6 +109,7 @@ export const NucleotideSequenceTargetGene = getStringChart({
 
 export const ProjectId = getStringChart({
   fieldName: 'projectId',
+  multiValued: true,
   title: <FormattedMessage id="filters.projectId.name" defaultMessage="Project ID" />,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
   includeMapPredicate: true,
@@ -115,6 +117,7 @@ export const ProjectId = getStringChart({
 
 export const DatasetId = getStringChart({
   fieldName: 'datasetId',
+  multiValued: true,
   title: <FormattedMessage id="filters.datasetId.name" defaultMessage="Dataset ID" />,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
   includeMapPredicate: true,
@@ -173,6 +176,7 @@ export const WaterBody = getStringChart({
 
 export const IdentifiedBy = getStringChart({
   fieldName: 'identifiedBy',
+  multiValued: true,
   title: <FormattedMessage id="filters.identifiedBy.name" defaultMessage="Identified by" />,
   gqlEntity: `occurrences {documents(size: 1) {results {identifiedBy}}}`,
   transform: (data: unknown): FacetResultRow[] | undefined => {
@@ -198,6 +202,7 @@ export const IdentifiedBy = getStringChart({
 
 export const RecordedBy = getStringChart({
   fieldName: 'recordedBy',
+  multiValued: true,
   title: <FormattedMessage id="filters.recordedBy.name" defaultMessage="Recorded by" />,
   gqlEntity: `occurrences {documents(size: 1) {results {recordedBy}}}`,
   transform: (data: unknown): FacetResultRow[] | undefined => {
@@ -222,6 +227,7 @@ export const RecordedBy = getStringChart({
 
 export const Preparations = getStringChart({
   fieldName: 'preparations',
+  multiValued: true,
   title: <FormattedMessage id="filters.preparations.name" defaultMessage="Preparations" />,
   gqlEntity: `occurrences {documents(size: 1) {results {preparations}}}`,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
@@ -238,6 +244,7 @@ export const OrganismId = getStringChart({
 export const HigherGeography = getStringChart({
   showFreeTextWarning: true,
   fieldName: 'higherGeography',
+  multiValued: true,
   title: <FormattedMessage id="filters.higherGeography.name" defaultMessage="Higher geography" />,
   gqlEntity: `occurrences {documents(size: 1) {results {higherGeography}}}`,
   transform: (data: unknown): FacetResultRow[] | undefined => {
@@ -295,6 +302,7 @@ export const SampleSizeUnit = getStringChart({
 
 export const SamplingProtocol = getStringChart({
   fieldName: 'samplingProtocol',
+  multiValued: true,
   showFreeTextWarning: true,
   title: <FormattedMessage id="filters.samplingProtocol.name" defaultMessage="Sampling protocol" />,
   gqlEntity: `occurrences {documents(size: 1) {results {samplingProtocol}}}`,
@@ -350,6 +358,7 @@ export const SamplingProtocol = getStringChart({
 
 export const Lithostratigraphy = getStringChart({
   fieldName: 'lithostratigraphy',
+  multiValued: true,
   showFreeTextWarning: true,
   title: (
     <FormattedMessage id="filters.lithostratigraphy.name" defaultMessage="Lithostratigraphy" />
@@ -360,6 +369,7 @@ export const Lithostratigraphy = getStringChart({
 
 export const Biostratigraphy = getStringChart({
   fieldName: 'biostratigraphy',
+  multiValued: true,
   showFreeTextWarning: true,
   title: <FormattedMessage id="filters.biostratigraphy.name" defaultMessage="Biostratigraphy" />,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],

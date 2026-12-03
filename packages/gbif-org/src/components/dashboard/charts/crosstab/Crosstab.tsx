@@ -168,6 +168,8 @@ function CrosstabMain(props: CrosstabProps) {
       });
     } else if (table && !table.allCols) note('columns', { n: LIMITS.cols });
     if (rows.multi || cols.multi) note('multi');
+    if (rows.hierarchical || cols.hierarchical)
+      messages.push(<FormattedMessage key="hierarchy" id="dashboard.hierarchyNote" />);
     if (shade === 'column') note(table?.colTotalsKnown ? 'shadeColumn' : 'shadeColumnShown');
     (['rows', 'cols'] as const).forEach((axis) => {
       const { interval: size, window, dim } = loaded[axis];

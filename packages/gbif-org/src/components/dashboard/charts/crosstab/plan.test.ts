@@ -706,3 +706,45 @@ describe('review findings', () => {
     expect(measure('column', 5, 100, 4)).toBe(1);
   });
 });
+
+describe('vocabulary rows', () => {
+  const lifeStage = { dim: getDimension('lifeStage', 'lifeStage') };
+
+  test('the query fetches the row vocabulary, and only for a vocabulary on the rows', () => {
+    expect(buildQuery(lifeStage, { dim: basis })).toContain(
+      'vocabularyConceptSearch(vocabulary: "LifeStage"'
+    );
+    expect(buildQuery({ dim: basis }, lifeStage)).not.toContain('vocabularyConceptSearch');
+  });
+
+  test('rows are labelled with their broader concepts, broadest first', () => {
+    const data: CrosstabData = {
+      search: {
+        documents: { total: 10 },
+        facet: {
+          rows: [
+            { key: 'Larva', count: 6, label: 'Larva' },
+            { key: 'Caterpillar', count: 4, label: 'Caterpillar' },
+            { key: 'Unlisted', count: 1, label: 'Unlisted' },
+          ],
+        },
+      },
+      rowConcepts: {
+        results: [
+          { name: 'Larva', title: 'Larva', parents: null },
+          {
+            name: 'Caterpillar',
+            title: 'Caterpillar',
+            parents: [{ name: 'Larva', title: 'Larva' }],
+          },
+        ],
+      },
+    };
+    const rows = shapeTable(data, lifeStage, { dim: basis }).rows;
+    expect(rows.map((r) => [r.label, r.path])).toEqual([
+      ['Larva', []],
+      ['Caterpillar', ['Larva']],
+      ['Unlisted', undefined],
+    ]);
+  });
+});

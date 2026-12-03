@@ -6,6 +6,7 @@
 // column axis. A numeric axis is a histogram, which needs an interval; that is planned from the
 // field's minimum and maximum under the current filter (`buildStatsQuery`).
 import type { Dimension } from './dimensions';
+import { conceptNames, type ConceptWithParents } from '../conceptNames';
 
 export const LIMITS = {
   /** Lines of a terms axis down the side, per page; the rest are counted together. */
@@ -312,9 +313,22 @@ export function buildQuery(
   }
   rowValues: occurrenceSearch(q: $q, predicate: $rowValuePredicate) {
     documents(size: 0) { total }
-  }
+  }${rowConcepts(rows.dim)}
 }`;
 }
+
+/**
+ * A vocabulary's concepts with their broader ones, so rows can be labelled with their path (Larva ❯
+ * Caterpillar): facets count by lineage, so a row counts its narrower concepts too. The life stage
+ * facet has no concept of its own, so the vocabulary is fetched whole (the biggest has about 50).
+ */
+const rowConcepts = (dim: Dimension) =>
+  dim.hierarchical && dim.vocabulary
+    ? `
+  rowConcepts: vocabularyConceptSearch(vocabulary: "${dim.vocabulary}", limit: 1000) {
+    results { name title: uiLabel(language: $language) parents { name title: uiLabel(language: $language) } }
+  }`
+    : '';
 
 /** The filter for `rowValues`: the table's, and records with a value in the row field. */
 export function rowValuePredicate(
@@ -367,6 +381,8 @@ export type CrosstabData = {
   all?: { documents?: { total?: number } } | null;
   /** In the table query: all records under the filter with a row value. */
   rowValues?: { documents?: { total?: number } } | null;
+  /** In the table query, for a vocabulary row field: its concepts and their broader ones. */
+  rowConcepts?: { results?: Array<{ name: string } & ConceptWithParents> | null } | null;
   search?:
     | (Raw & {
         documents?: { total?: number };
@@ -412,7 +428,13 @@ function fill(buckets: Bucket[], interval: number): Bucket[] {
   return out;
 }
 
-export type Line = { key: string | number; label: string; count: number };
+export type Line = {
+  key: string | number;
+  label: string;
+  count: number;
+  /** A vocabulary row's broader concepts, broadest first. */
+  path?: string[];
+};
 
 export type Table = {
   rows: Line[];
@@ -453,14 +475,24 @@ export type Fmt = { number: (n: number) => string; range?: (from: string, to: st
 const plainFmt: Fmt = { number: String };
 
 function rowLines(
-  root: CrosstabData['search'],
+  data: CrosstabData | undefined,
   axis: AxisPlan,
   fmt: Fmt
 ): { lines: Line[]; buckets: Bucket[] } {
-  let buckets = readBuckets(root, 'rows', axis.dim);
+  let buckets = readBuckets(data?.search, 'rows', axis.dim);
   if (axis.dim.kind === 'histogram') buckets = fill(buckets.sort(byKeyOrder), axis.interval ?? 1);
   else if (axis.dim.byKey) buckets = [...buckets].sort(byKeyOrder);
-  return { buckets, lines: buckets.map((b) => lineOf(axis, b, b.count, fmt)) };
+  const concepts = new Map((data?.rowConcepts?.results ?? []).map((c) => [c.name, c]));
+  return {
+    buckets,
+    lines: buckets.map((b) => {
+      const line = lineOf(axis, b, b.count, fmt);
+      const concept = concepts.get(String(b.key));
+      if (!concept) return line;
+      const names = conceptNames(line.label, concept);
+      return { ...line, label: names[names.length - 1], path: names.slice(0, -1) };
+    }),
+  };
 }
 
 function lineOf(axis: AxisPlan, b: Bucket, count: number, fmt: Fmt): Line {
@@ -492,7 +524,7 @@ export function shapeTable(
   valueData?: CrosstabData
 ): Table {
   const root = data?.search;
-  const { buckets: rowBuckets, lines: rowLine } = rowLines(root, rows, fmt);
+  const { buckets: rowBuckets, lines: rowLine } = rowLines(data, rows, fmt);
   const children = rowBuckets.map((b) => readBuckets(b.occurrences, 'cols', cols.dim));
 
   // Each column value's total under the filter, across all rows: what "% of column" divides by. The
@@ -634,7 +666,7 @@ export function shapeRanked(
   valueData?: CrosstabData
 ): Ranked {
   const root = data?.search;
-  const { buckets, lines } = rowLines(root, rows, fmt);
+  const { buckets, lines } = rowLines(data, rows, fmt);
   const withValue = valueCounts(data, rows, cols, valueData, null);
   const out = lines.map((line, i): RankedRow => {
     const all = readBuckets(buckets[i].occurrences, 'cols', cols.dim);

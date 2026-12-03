@@ -34,6 +34,8 @@
   "iucnThreatStatusDescription": "Species that are near threatened or more vulnerable according to the Global IUCN Redlist",
   "metricsFromGbifData": "These metrics are based on records shared via GBIF",
   "notVocabularyWarning": "Non-interpreted field. The same concept might appear with multiple spellings.",
+  "multiValueNote": "A record can have several values, so it can be counted more than once.",
+  "hierarchyNote": "Values form a hierarchy: higher levels include the records of the levels below them.",
   "taxonomicBreakdown": "Taxonomic breakdown",
   "showMoreInfo": "Show more information",
   "crosstab": {

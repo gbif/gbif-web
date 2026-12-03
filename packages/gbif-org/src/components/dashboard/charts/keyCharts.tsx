@@ -313,6 +313,7 @@ export function Networks({
         detailsRoute,
         currentFilter,
         fieldName: 'networkKey',
+        multiValued: true,
         disableUnknown: false,
         disableOther: false,
         facetSize: 10,
@@ -368,6 +369,8 @@ export function EstablishmentMeans({
         // Facets count by lineage, so a record is counted under its concept and every broader one:
         // the slices overlap and an Other slice would be wrong.
         disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
@@ -411,6 +414,8 @@ export function Pathway({
         // Facets count by lineage, so a record is counted under its concept and every broader one:
         // the slices overlap and an Other slice would be wrong.
         disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
@@ -448,6 +453,8 @@ export function DegreeOfEstablishment({
         // Facets count by lineage, so a record is counted under its concept and every broader one:
         // the slices overlap and an Other slice would be wrong.
         disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
@@ -529,6 +536,7 @@ export function DatasetCategory({
         currentFilter,
         gqlQuery: GQL_QUERY,
         predicateKey: 'datasetCategory',
+        multiValued: true,
         facetSize: 10,
         disableOther: true,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
@@ -617,6 +625,8 @@ export function LifeStage({
         predicateKey: 'lifeStage',
         facetSize: 10,
         disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
         options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
         title: <FormattedMessage id="filters.lifeStage.name" defaultMessage="Life stage" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
@@ -820,19 +830,24 @@ export function TypeStatus({
         detailsRoute,
         currentFilter,
         fieldName: 'typeStatus',
+        multiValued: true,
         // a record can have several type statuses, so the counts can add up to more than the
         // records with a value, and an Other slice would be wrong
         disableOther: true,
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: conceptWithParents('$vocabularyLocale'),
+        gqlEntity: `concept {
+          title: uiLabel(language: $vocabularyLocale)
+        }`,
         title: <FormattedMessage id="filters.typeStatus.name" defaultMessage="Type status" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            ...conceptPath(x.key, x.entity),
+            // No path labels: almost every type status sits just below Type, so a path adds nothing.
+            title: x?.entity?.title ?? x.key,
+            plainTextTitle: x?.entity?.title ?? x.key,
             count: x.count,
             occurrences: x.occurrences,
             description: x.entity?.description,
@@ -918,6 +933,7 @@ export function NucleotideSequenceLength({
         currentFilter,
         gqlQuery: GQL_QUERY,
         predicateKey: 'nucleotideSequenceSequenceLength',
+        multiValued: true,
         disableUnknown: true,
         disableOther: true,
         title: (

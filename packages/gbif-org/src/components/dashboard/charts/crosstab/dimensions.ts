@@ -31,6 +31,14 @@ export type Dimension = {
   columnsOnly?: boolean;
   /** Its cardinality takes no checklistKey, though its facet does. */
   cardinalityWithoutChecklist?: boolean;
+  /**
+   * Its values form a hierarchy in which a higher level includes the levels below (vocabularies with
+   * several levels, counted by lineage): the chart says so, and rows are labelled with their broader
+   * concepts, read from `vocabulary`.
+   */
+  hierarchical?: boolean;
+  /** The vocabulary its values are concepts of. */
+  vocabulary?: string;
 };
 
 const terms = (id: string, labelId: string, more: Partial<Dimension> = {}): Dimension => ({
@@ -70,16 +78,32 @@ export const dimensions: Dimension[] = [
   terms('mediaType', 'filters.mediaType.name', { multi: true }),
   terms('typeStatus', 'filters.typeStatus.name', { multi: true }),
   terms('sex', 'filters.sex.name', { multi: true }),
-  terms('lifeStage', 'filters.lifeStage.name', { multi: true }),
-  terms('establishmentMeans', 'filters.establishmentMeans.name', { multi: true }),
+  terms('lifeStage', 'filters.lifeStage.name', {
+    multi: true,
+    hierarchical: true,
+    vocabulary: 'LifeStage',
+  }),
+  terms('establishmentMeans', 'filters.establishmentMeans.name', {
+    multi: true,
+    hierarchical: true,
+    vocabulary: 'EstablishmentMeans',
+  }),
   terms('iucnRedListCategory', 'filters.iucnRedListCategory.name', { checklist: true }),
   terms('taxonomicIssue', 'filters.occurrenceTaxonomicIssue.name', {
     checklist: true,
     multi: true,
     cardinalityWithoutChecklist: true,
   }),
-  terms('degreeOfEstablishment', 'filters.degreeOfEstablishment.name', { multi: true }),
-  terms('pathway', 'filters.pathway.name', { multi: true }),
+  terms('degreeOfEstablishment', 'filters.degreeOfEstablishment.name', {
+    multi: true,
+    hierarchical: true,
+    vocabulary: 'DegreeOfEstablishment',
+  }),
+  terms('pathway', 'filters.pathway.name', {
+    multi: true,
+    hierarchical: true,
+    vocabulary: 'Pathway',
+  }),
   terms('datasetCategory', 'filters.datasetCategory.name', { multi: true }),
   // Yes/no
   terms('isInCluster', 'filters.isInCluster.name', { columnsOnly: true }),

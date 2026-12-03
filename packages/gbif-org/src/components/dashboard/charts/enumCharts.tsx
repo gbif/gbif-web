@@ -115,6 +115,7 @@ export function MediaType(props: ChartProps) {
         facetSize: 10,
         ...props,
         fieldName: 'mediaType',
+        multiValued: true,
         options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
       }}
@@ -128,6 +129,7 @@ export function OccurrenceIssue(props: ChartProps) {
       {...{
         ...props,
         fieldName: 'issue',
+        multiValued: true,
         translationTemplate: 'enums.occurrenceIssue.{key}',
         titleTranslationId: 'filters.occurrenceIssue.name',
         options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
@@ -215,6 +217,7 @@ export function DwcaExtension(props: ChartProps) {
         includeMapPredicate: true,
         ...props,
         fieldName: 'dwcaExtension',
+        multiValued: true,
       }}
     />
   );
@@ -447,6 +450,7 @@ export function LiteratureTopics({
         detailsRoute,
         currentFilter,
         fieldName: 'topics',
+        multiValued: true,
         translationTemplate: 'enums.topics.{key}',
         facetSize: 50,
         disableOther: true,
@@ -501,6 +505,7 @@ export function LiteratureRelevance({
         detailsRoute,
         currentFilter,
         fieldName: 'relevance',
+        multiValued: true,
         translationTemplate: 'enums.relevance.{key}',
         facetSize: 50,
         disableOther: true,
@@ -528,6 +533,7 @@ export function LiteratureCountriesOfResearcher({
         detailsRoute,
         currentFilter,
         fieldName: 'countriesOfResearcher',
+        multiValued: true,
         translationTemplate: 'enums.countryCode.{key}',
         facetSize: 10,
         disableOther: true,
@@ -560,6 +566,7 @@ export function LiteratureCountriesOfCoverage({
         detailsRoute,
         currentFilter,
         fieldName: 'countriesOfCoverage',
+        multiValued: true,
         translationTemplate: 'enums.countryCode.{key}',
         facetSize: 10,
         disableOther: true,

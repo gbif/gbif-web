@@ -1,3 +1,4 @@
+import { Classification } from '@/components/classification';
 import { cn } from '@/utils/shadcn';
 import { useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -236,16 +237,29 @@ function RowHeader({
   axis: AxisPlan;
   common: Pick<CommonProps, 'interactive' | 'onPick'>;
 }) {
+  // A vocabulary row reads with its broader concepts (Larva ❯ Caterpillar), as in the vocabulary charts.
+  const names = [...(line.path ?? []), line.label];
+  const label = names.join(' ❯ ');
   return (
-    <Tip title={line.label}>
+    <Tip title={label}>
       <th scope="row" className={cn(th, 'g-align-middle g-whitespace-nowrap')}>
         <Pickable
           on={common.interactive && canFilter(axis)}
-          label={line.label}
+          label={label}
           onClick={() => common.onPick(lineFilter(axis, line.key))}
         >
           {/* Long labels (dataset titles) would push the table wide: cut them, the whole one on hover. */}
-          <span className="g-block g-max-w-[16rem] g-truncate">{line.label}</span>
+          <span className="g-block g-max-w-[16rem] g-truncate">
+            {names.length > 1 ? (
+              <Classification as="span">
+                {names.map((name, i) => (
+                  <span key={i}>{name}</span>
+                ))}
+              </Classification>
+            ) : (
+              line.label
+            )}
+          </span>
         </Pickable>
       </th>
     </Tip>

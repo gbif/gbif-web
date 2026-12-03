@@ -96,6 +96,10 @@ type OneDimensionalChartProps = {
   setView?: (view: ChartView) => void;
   view?: ChartView;
   showFreeTextWarning?: boolean;
+  /** The values form a hierarchy in which a higher level includes the levels below: say so. */
+  hierarchical?: boolean;
+  /** The field is a list, so a record can be counted under several values: say so. */
+  multiValued?: boolean;
   value2colorMap?: Record<string, string>;
   [key: string]: unknown;
 };
@@ -119,6 +123,8 @@ export function OneDimensionalChart({
   setView: setUserView,
   view: userView,
   showFreeTextWarning,
+  hierarchical,
+  multiValued,
   value2colorMap,
   ...props
 }: OneDimensionalChartProps) {
@@ -302,6 +308,14 @@ export function OneDimensionalChart({
 
   if (showFreeTextWarning) {
     messages.push('dashboard.notVocabularyWarning');
+  }
+
+  if (multiValued) {
+    messages.push('dashboard.multiValueNote');
+  }
+
+  if (hierarchical) {
+    messages.push('dashboard.hierarchyNote');
   }
 
   if (!disableUnknown) {
