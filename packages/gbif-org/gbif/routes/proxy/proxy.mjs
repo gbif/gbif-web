@@ -29,8 +29,14 @@ function loadFallback(relativePath) {
 const HEADER_FALLBACK = loadFallback('header.en.json');
 
 const cache = {};
+const cachedAt = {};
+const inFlight = {};
 
-function getCachedResponse(name, graphqlQuery, fallback) {
+// maxAgeMs (optional): when a cached copy is older than this, the request waits
+// for a fresh fetch instead of serving the stale copy. Without it the copy is
+// always served immediately and only refreshed in the background, so a change
+// is visible one request later at the earliest.
+function getCachedResponse(name, graphqlQuery, fallback, { maxAgeMs } = {}) {
   return async function (req, res) {
     const { locale = 'en', preview } = req.query;
 
@@ -47,9 +53,13 @@ function getCachedResponse(name, graphqlQuery, fallback) {
     }
 
     const cacheKey = `${name}-${locale}`;
-    // If we have a cached version, return it immediately and refresh in background
-    if (cache[cacheKey]) {
-      res.json(cache[cacheKey]);
+    const cached = cache[cacheKey];
+    const expired =
+      maxAgeMs !== undefined && (!cached || Date.now() - cachedAt[cacheKey] > maxAgeMs);
+
+    // If we have a usable cached version, return it immediately and refresh in background
+    if (cached && !expired) {
+      res.json(cached);
       // Refresh cache in background (fire and forget)
       refreshCache(cacheKey, { query: graphqlQuery, locale }).catch(() => {
         // Silently fail - we'll try again on next request
@@ -57,11 +67,16 @@ function getCachedResponse(name, graphqlQuery, fallback) {
       return;
     }
 
-    // No cache exists, we must wait for the fetch
+    // No cache exists, or it is older than maxAgeMs: we must wait for the fetch
     try {
       await refreshCache(cacheKey, { query: graphqlQuery, locale });
       res.json(cache[cacheKey]);
     } catch (error) {
+      // An old copy is still better than an error
+      if (cached) {
+        res.json(cached);
+        return;
+      }
       // Serve a bundled fallback (if any) so the site can still render rather
       // than failing because an upstream endpoint is down on a cold cache.
       if (fallback) {
@@ -73,10 +88,20 @@ function getCachedResponse(name, graphqlQuery, fallback) {
   };
 }
 
-async function refreshCache(cacheKey, { query, variables, locale }) {
-  const result = await getData({ query, variables, locale });
-  cache[cacheKey] = result;
-  return result;
+// Concurrent requests share one upstream fetch per cache key
+function refreshCache(cacheKey, { query, variables, locale }) {
+  if (!inFlight[cacheKey]) {
+    inFlight[cacheKey] = getData({ query, variables, locale })
+      .then((result) => {
+        cache[cacheKey] = result;
+        cachedAt[cacheKey] = Date.now();
+        return result;
+      })
+      .finally(() => {
+        delete inFlight[cacheKey];
+      });
+  }
+  return inFlight[cacheKey];
 }
 
 async function getData({ query, variables, locale, preview }) {
@@ -160,9 +185,13 @@ refreshAll();
 
 export function register(app) {
   // disable caching for user-related API endpoints
+  // Participant changes should show up quickly, so once the copy is older than a minute the
+  // request waits for a fresh fetch. Upstream may still hold its own cache for up to 10 minutes.
   app.get(
     '/unstable-api/cached-response/network-page',
-    getCachedResponse('network', NETWORK_PARTICIPANTS_QUERY)
+    getCachedResponse('network', NETWORK_PARTICIPANTS_QUERY, undefined, {
+      maxAgeMs: 60 * 1000,
+    })
   );
   app.get(
     '/unstable-api/cached-response/header',
