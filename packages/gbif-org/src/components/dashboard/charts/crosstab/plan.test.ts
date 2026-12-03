@@ -3,9 +3,7 @@ import { getDimension } from './dimensions';
 import {
   autoInterval,
   binLabel,
-  buildCoarseQuery,
   cellFilter,
-  coarseInterval,
   buildQuery,
   fitsOverall,
   buildStatsQuery,
@@ -17,13 +15,10 @@ import {
   measure,
   planAxes,
   resolveInterval,
-  robustRange,
   shapeRanked,
   shapeTable,
-  withWindows,
   buildNoValueQuery,
   noValueVariables,
-  type CoarseData,
   type CrosstabData,
   type NoValueData,
 } from './plan';
@@ -564,99 +559,11 @@ describe('colour', () => {
   });
 });
 
-describe('outliers', () => {
-  // Elevation: nearly everything between 0 and 1000 m, a few typos up to 99,000.
-  const stats = { min: -100, max: 99000 };
-  const coarse = (buckets: [number, number][]): CoarseData => ({
-    search: { histogram: { rows: { buckets: buckets.map(([key, count]) => ({ key, count })) } } },
-  });
-
-  test('the coarse histogram is asked for numeric axes with a spread only', () => {
-    const data = { search: { stats: { rows: stats, cols: { min: 5, max: 5 } } } };
-    const q = buildCoarseQuery(elevation, elevation, data) as string;
-    expect(q).toContain('rows: elevation(interval: 500)'); // 99,100 / 200 -> 500
-    expect(q).not.toContain('cols:');
-    expect(buildCoarseQuery(basis, basis, data)).toBeUndefined();
-    expect(buildCoarseQuery(basis, year, undefined)).toBeUndefined();
-  });
-
-  test('a few outliers: the range holds the 1st to 99th percentile', () => {
-    const range = robustRange(
-      coarse([
-        [0, 5000],
-        [500, 4000],
-        [1000, 990],
-        [98500, 10],
-      ]),
-      'rows',
-      stats
-    );
-    expect(range).toEqual({ min: 0, max: 1500 });
-  });
-
-  test('ordinary data is left whole', () => {
-    // 0 to 1499 in buckets of 10, evenly filled
-    const even = Array.from({ length: 150 }, (_, i): [number, number] => [i * 10, 20]);
-    expect(robustRange(coarse(even), 'rows', { min: 0, max: 1499 })).toBeUndefined();
-  });
-
-  test('few records: nothing is trimmed', () => {
-    expect(
-      robustRange(
-        coarse([
-          [0, 2],
-          [98500, 1],
-        ]),
-        'rows',
-        stats
-      )
-    ).toBeUndefined();
-  });
-
-  test('no values: nothing to trim', () => {
-    expect(robustRange(coarse([]), 'rows', stats)).toBeUndefined();
-    expect(robustRange(undefined, 'rows', stats)).toBeUndefined();
-  });
-
-  test('the interval is planned for the range, and the window is whole buckets', () => {
-    const plan = planAxes(
-      elevation,
-      basis,
-      { search: { stats: { rows: stats } } },
-      {},
-      { rows: { min: 0, max: 1500 } }
-    );
-    expect(plan.rows.interval).toBe(200); // 1500 / 10 -> 200
-    expect(plan.rows.window).toEqual({ from: 0, to: 1600 });
-    expect(plan.cols.window).toBeUndefined();
-    // not trimmed: no window
-    expect(
-      planAxes(elevation, basis, { search: { stats: { rows: stats } } }, {}).rows.window
-    ).toBeUndefined();
-  });
-
-  test('windows are ANDed with the filter', () => {
-    const axis = { dim: elevation, interval: 200, window: { from: 0, to: 1600 } };
-    const filter = { type: 'equals', key: 'country', value: 'DK' };
-    expect(withWindows(filter, [axis, { dim: basis }])).toEqual({
-      type: 'and',
-      predicates: [
-        filter,
-        { type: 'greaterThanOrEquals', key: 'elevation', value: 0 },
-        { type: 'lessThan', key: 'elevation', value: 1600 },
-      ],
-    });
-    expect(withWindows(undefined, [axis])).toMatchObject({ type: 'and' });
-    expect(withWindows(filter, [{ dim: basis }])).toBe(filter);
-  });
-});
-
 describe('review findings', () => {
   test('bucket sizes are always whole numbers: a fractional bucket key is an API error', () => {
     // narrow ranges used to give 0.5 or 2.5 for latitude, elevation and depth
     expect(autoInterval({ min: 54, max: 58 })).toBe(1);
     expect(autoInterval({ min: 0, max: 22 })).toBe(3); // 2.5 -> 3
-    expect(coarseInterval({ min: 0, max: 30 })).toBe(1);
     expect(resolveInterval({ min: -422, max: 13287 }, 1e-9)).toMatchObject({
       interval: 572,
       raised: true,

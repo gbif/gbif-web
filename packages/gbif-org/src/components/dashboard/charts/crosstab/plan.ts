@@ -103,11 +103,6 @@ export function binLabel(
 export type AxisPlan = {
   dim: Dimension;
   interval?: number;
-  /**
-   * Histograms only: when a few outliers (elevations of 100,000 m) would stretch the scale so that nearly
-   * everything fell in one bucket, the values shown. Records outside are left out of the whole table.
-   */
-  window?: Range;
 };
 
 /** Minimum and maximum of each numeric axis, under the filter. Undefined when no axis is numeric. */
@@ -125,144 +120,35 @@ export function buildStatsQuery(rows: Dimension, cols: Dimension): string | unde
 
 export type StatsData = { search?: { stats?: { rows?: Stats; cols?: Stats } } };
 
-/** The values an axis shows: `from` up to, not including, `to`. */
-export type Range = { from: number; to: number };
-
-/** Align a range to whole buckets, so the end buckets are not cut short. */
-function snap(t: Stats, interval: number): Range {
-  const from = tidy(Math.floor(Number(t.min) / interval) * interval);
-  let to = tidy(Math.ceil(Number(t.max) / interval) * interval);
-  if (to <= from) to = tidy(from + interval);
-  return { from, to };
-}
-
 /**
- * The intervals to ask for, from the stats and what the user asked for. `trimmed` is where most records
- * are, for an axis whose outliers would stretch the scale: the interval is planned for that range,
- * which then becomes the axis's window.
+ * The intervals to ask for, from the stats and what the user asked for. A numeric axis always covers
+ * every value under the filter: outliers (elevation typos) stretch the scale and show as such, for the
+ * user to filter out, rather than being left out unseen.
  */
 export function planAxes(
   rows: Dimension,
   cols: Dimension,
   stats: StatsData | undefined,
-  requested: { rows?: number; cols?: number },
-  trimmed: { rows?: Stats; cols?: Stats } = {}
+  requested: { rows?: number; cols?: number }
 ): {
   rows: AxisPlan;
   cols: AxisPlan;
   auto: { rows?: number; cols?: number };
   raised: { rows: boolean; cols: boolean };
 } {
-  const axis = (dim: Dimension, s: Stats | undefined, ask?: number, t?: Stats) => {
+  const axis = (dim: Dimension, s: Stats | undefined, ask?: number) => {
     if (dim.kind !== 'histogram') return { plan: { dim } as AxisPlan };
-    const r = resolveInterval(t ?? s, ask);
-    return {
-      r,
-      plan: { dim, interval: r.interval, window: t ? snap(t, r.interval) : undefined } as AxisPlan,
-    };
+    const r = resolveInterval(s, ask);
+    return { r, plan: { dim, interval: r.interval } as AxisPlan };
   };
-  const r = axis(rows, stats?.search?.stats?.rows, requested.rows, trimmed.rows);
-  const c = axis(cols, stats?.search?.stats?.cols, requested.cols, trimmed.cols);
+  const r = axis(rows, stats?.search?.stats?.rows, requested.rows);
+  const c = axis(cols, stats?.search?.stats?.cols, requested.cols);
   return {
     rows: r.plan,
     cols: c.plan,
     auto: { rows: r.r?.auto, cols: c.r?.auto },
     raised: { rows: !!r.r?.raised, cols: !!c.r?.raised },
   };
-}
-
-// ---- outliers ----------------------------------------------------------------------------------
-
-/** Buckets of the coarse histogram that finds where the records are: at most this many. */
-export const COARSE_BINS = 200;
-/** The range that holds the 1st to 99th percentile is used when it is under this share of min to max. */
-export const TRIM_BELOW = 0.7;
-
-export function coarseInterval(stats: Stats | undefined): number | undefined {
-  const [min, max] = [num(stats?.min), num(stats?.max)];
-  if (min === null || max === null || !(max > min)) return undefined;
-  return whole(niceWidth((max - min) / COARSE_BINS));
-}
-
-/** A fine histogram of each numeric axis, to find the 1st and 99th percentile. Undefined if none has a spread. */
-export function buildCoarseQuery(
-  rows: Dimension,
-  cols: Dimension,
-  stats: StatsData | undefined
-): string | undefined {
-  const fields = (
-    [
-      ['rows', rows],
-      ['cols', cols],
-    ] as const
-  ).flatMap(([alias, dim]) => {
-    const interval =
-      dim.kind === 'histogram' ? coarseInterval(stats?.search?.stats?.[alias]) : undefined;
-    return interval ? [`${alias}: ${dim.id}(interval: ${interval}) { buckets { key count } }`] : [];
-  });
-  if (!fields.length) return undefined;
-  return `query crosstabCoarse($q: String, $predicate: Predicate) {
-  search: occurrenceSearch(q: $q, predicate: $predicate) { histogram { ${fields.join(' ')} } }
-}`;
-}
-
-export type CoarseData = {
-  search?: {
-    histogram?: Record<
-      string,
-      { buckets?: { key: string | number; count: number | string }[] | null } | null
-    > | null;
-  } | null;
-};
-
-/**
- * Where most of an axis's records are, when the minimum and maximum say much more: the buckets holding the
- * 1st to 99th percentile. Undefined when that is most of the range anyway, so that a table of ordinary
- * data leaves nothing out.
- */
-export function robustRange(
-  data: CoarseData | undefined,
-  alias: 'rows' | 'cols',
-  stats: Stats | undefined
-): Stats | undefined {
-  const interval = coarseInterval(stats);
-  const raw = data?.search?.histogram?.[alias]?.buckets;
-  const [min, max] = [num(stats?.min), num(stats?.max)];
-  if (!interval || !raw?.length || min === null || max === null) return undefined;
-  const buckets = raw
-    .map((b) => ({ key: Number(b.key), count: Number(b.count) || 0 }))
-    .sort((a, b) => a.key - b.key);
-  const total = sumOf(buckets.map((b) => b.count));
-  if (!(total > 0)) return undefined;
-  let [seen, lo, hi, found] = [
-    0,
-    buckets[0].key,
-    buckets[buckets.length - 1].key + interval,
-    false,
-  ];
-  for (const b of buckets) {
-    seen += b.count;
-    if (!found && seen >= total * 0.01) [lo, found] = [b.key, true];
-    if (seen >= total * 0.99) {
-      hi = b.key + interval;
-      break;
-    }
-  }
-  return hi - lo < TRIM_BELOW * (max - min) ? { min: lo, max: hi } : undefined;
-}
-
-/** The filter with each axis's window added: records outside a window are left out. */
-export function withWindows(predicate: unknown, axes: AxisPlan[]): unknown {
-  const extra = axes.flatMap((a) =>
-    a.window
-      ? [
-          { type: 'greaterThanOrEquals', key: a.dim.id, value: a.window.from },
-          { type: 'lessThan', key: a.dim.id, value: a.window.to },
-        ]
-      : []
-  );
-  if (!extra.length) return predicate;
-  return { type: 'and', predicates: [...(predicate ? [predicate] : []), ...extra] };
 }
 
 /** One level of the query: the axis's buckets, with `inner` (a selection on `occurrences`) in each. */

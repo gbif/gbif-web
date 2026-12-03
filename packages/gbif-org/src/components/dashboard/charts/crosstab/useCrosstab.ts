@@ -5,7 +5,6 @@ import { GraphQLService } from '@/services/graphQLService';
 import { useEffect, useState } from 'react';
 import type { Dimension } from './dimensions';
 import {
-  buildCoarseQuery,
   buildQuery,
   buildStatsQuery,
   buildNoValueQuery,
@@ -14,10 +13,7 @@ import {
   pagesRows,
   rowValuePredicate,
   planAxes,
-  robustRange,
-  withWindows,
   type AxisPlan,
-  type CoarseData,
   type CrosstabData,
   type NoValueData,
   type StatsData,
@@ -56,9 +52,9 @@ export type CrosstabState = {
 type Errors = { message: string }[] | undefined;
 
 /**
- * Loads the table. A numeric axis needs its minimum and maximum, and where most records are, before a
- * bucket size can be chosen: three requests in a row when there is one, and a single request otherwise. A change cancels what is
- * on its way. The previous table stays on screen, dimmed, until the next arrives.
+ * Loads the table. A numeric axis needs its minimum and maximum before a bucket size can be chosen: a
+ * request for those first when there is one. The no-value counts follow the table. A change cancels
+ * what is on its way. The previous table stays on screen, dimmed, until the next arrives.
  */
 export function useCrosstab({
   predicate,
@@ -111,25 +107,13 @@ export function useCrosstab({
       const stats = statsQuery
         ? (await run<StatsData>(statsQuery, { predicate, q })).data
         : undefined;
-      // Outliers can stretch a numeric scale so that nearly everything falls in one bucket: look at
-      // where the records are before choosing buckets.
-      const coarseQuery = buildCoarseQuery(rows, cols, stats);
-      const coarse = coarseQuery
-        ? (await run<CoarseData>(coarseQuery, { predicate, q })).data
-        : undefined;
-      const range = (alias: 'rows' | 'cols') =>
-        robustRange(coarse, alias, stats?.search?.stats?.[alias]);
-      const plan = planAxes(rows, cols, stats, ask, {
-        rows: range('rows'),
-        cols: range('cols'),
-      });
+      const plan = planAxes(rows, cols, stats, ask);
       const query = buildQuery(plan.rows, plan.cols);
-      const tablePredicate = withWindows(predicate, [plan.rows, plan.cols]);
       const from = pagesRows(plan.rows) ? { from: rowPage * LIMITS.rows } : {};
       const { data, errors } = await run<CrosstabData>(query, {
-        predicate: tablePredicate,
+        predicate,
         rowValuePredicate: rowValuePredicate(
-          tablePredicate,
+          predicate,
           plan.rows,
           needsChecklist ? checklistKey : undefined
         ),
@@ -148,7 +132,7 @@ export function useCrosstab({
         data,
         plan.rows,
         plan.cols,
-        tablePredicate,
+        predicate,
         needsChecklist ? checklistKey : undefined
       );
       const rowCount = variables ? Object.keys(variables).length - 1 : 0;

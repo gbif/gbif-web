@@ -66,10 +66,9 @@ rename.
   with itself filters on click (`canFilterCell`).
 - **Yes/no fields are columns only** (`columnsOnly`): the API rejects a facet inside a yes/no bucket.
 - **Numbers are histograms** with a bucket size: automatic (about ten buckets) or set by the user
-  (`rInt`, `cInt`), raised if it would give more than 24. Planning takes up to three requests in a
-  row (`useCrosstab.ts`): minimum and maximum, a fine histogram to find the 1st to 99th percentile,
-  then the table. When a few outliers (elevation typos) stretch the scale, the table shows only that
-  range (the `window`) and says so; ordinary data is left whole.
+  (`rInt`, `cInt`), raised if it would give more than 24. The minimum and maximum come first, in their
+  own request (`useCrosstab.ts`). The axis always covers every value: outliers (elevation typos)
+  stretch the scale and show as such, for users to filter out, rather than being left out unseen.
 - **Columns** come from a top-level facet on the column field under the filter, not from the rows
   shown, so every page of rows has the same columns: all values when there are at most 12
   (`LIMITS.allCols`), else the 8 biggest by total. A column a row lacks is zero. Each row's column

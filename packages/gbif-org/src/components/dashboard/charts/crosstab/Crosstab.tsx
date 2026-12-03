@@ -172,13 +172,7 @@ function CrosstabMain(props: CrosstabProps) {
       messages.push(<FormattedMessage key="hierarchy" id="dashboard.hierarchyNote" />);
     if (shade === 'column') note(table?.colTotalsKnown ? 'shadeColumn' : 'shadeColumnShown');
     (['rows', 'cols'] as const).forEach((axis) => {
-      const { interval: size, window, dim } = loaded[axis];
-      if (window) {
-        // Years read without a thousands separator; elevations and depths with one.
-        const value = dim.plain ? String : fmt;
-        const values = { dimension: name(dim), from: value(window.from), to: value(window.to) };
-        note(`window-${axis}`, values, 'window');
-      }
+      const { interval: size, dim } = loaded[axis];
       if (loaded.raised[axis] && size !== undefined) {
         note(`raised-${axis}`, { size: fmt(size), dimension: name(dim) }, 'raised');
       }
