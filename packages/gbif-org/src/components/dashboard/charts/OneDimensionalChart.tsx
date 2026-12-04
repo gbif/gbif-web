@@ -90,12 +90,22 @@ type OneDimensionalChartProps = {
   transform?: (data: unknown) => FacetResultRow[] | undefined;
   currentFilter?: Record<string, unknown>;
   filterKey?: string;
-  handleRedirect?: (args: { filter?: Record<string, unknown> }) => void;
+  handleRedirect?: (args: {
+    filter?: Record<string, unknown>;
+    listFields?: string[];
+    predicateFilter?: boolean;
+  }) => void;
+  /** The search page has a predicate filter (`applyClick`); literature search doesn't. */
+  predicateFilter?: boolean;
   visibilityThreshold?: number;
   interactive?: boolean;
   setView?: (view: ChartView) => void;
   view?: ChartView;
   showFreeTextWarning?: boolean;
+  /** The values form a hierarchy in which a higher level includes the levels below: say so. */
+  hierarchical?: boolean;
+  /** The field is a list, so a record can be counted under several values: say so. */
+  multiValued?: boolean;
   value2colorMap?: Record<string, string>;
   [key: string]: unknown;
 };
@@ -113,12 +123,15 @@ export function OneDimensionalChart({
   subtitleKey,
   transform,
   filterKey,
-  handleRedirect,
+  handleRedirect: redirect,
+  predicateFilter = true,
   visibilityThreshold = -1,
   interactive = false,
   setView: setUserView,
   view: userView,
   showFreeTextWarning,
+  hierarchical,
+  multiValued,
   value2colorMap,
   ...props
 }: OneDimensionalChartProps) {
@@ -129,6 +142,15 @@ export function OneDimensionalChart({
     setUserView
   );
   const intl = useIntl();
+  // A click on a list field holds with a filter already on it instead of replacing it (`applyClick`).
+  const handleRedirect = redirect
+    ? (args: { filter?: Record<string, unknown> }) =>
+        redirect({
+          ...args,
+          listFields: multiValued ? Object.keys(args.filter ?? {}) : [],
+          predicateFilter,
+        })
+    : undefined;
   const { theme } = useConfig();
   const facetResults = useFacets(facetQuery);
   const showChart = (facetResults?.results?.length ?? 0) > 0;
@@ -304,6 +326,14 @@ export function OneDimensionalChart({
     messages.push('dashboard.notVocabularyWarning');
   }
 
+  if (multiValued) {
+    messages.push('dashboard.multiValueNote');
+  }
+
+  if (hierarchical) {
+    messages.push('dashboard.hierarchyNote');
+  }
+
   if (!disableUnknown) {
     messages.push(
       <div>
@@ -405,7 +435,7 @@ type ChartMessagesProps = {
 export function ChartMessages({ messages = [] }: ChartMessagesProps) {
   if (!messages || messages.length === 0) return null;
   return (
-    <div className="g-text-slate-400 g-text-sm hover:g-text-slate-800 p:g-my-1 g-transition-colors">
+    <div className="g-text-slate-500 g-text-sm hover:g-text-slate-800 p:g-my-1 g-transition-colors">
       {messages.map((message, i) => {
         const isString = typeof message === 'string';
         return (
