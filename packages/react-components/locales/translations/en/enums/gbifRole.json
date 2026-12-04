@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "Alternate head of delegation",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "Head of delegation administrative contact",
     "NODE_MANAGER": "Node manager",
-    "NODE_STAFF": "Node staff"
+    "NODE_STAFF": "Node staff",
+    "GRSCICOLL_EDITOR": "GRSciColl editor"
   }
 }
