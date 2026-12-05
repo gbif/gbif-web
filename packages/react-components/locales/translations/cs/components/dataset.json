@@ -25,7 +25,7 @@
     "events": "Události"
   },
   "metricsTab": {
-    "selectGroup": "",
+    "selectGroup": "Vybrat skupinu metrik",
     "group": {
       "checklist": "Kontrolní seznam",
       "downloads": "Stahování",
@@ -41,8 +41,8 @@
       "notAvailable": "",
       "overview": "",
       "overviewDescription": "",
-      "usagesCount": "",
-      "distinctNamesCount": "",
+      "usagesCount": "Celkový počet použití názvu",
+      "distinctNamesCount": "Jednoznačné názvy",
       "synonymsCount": "Synonyma",
       "colMatchingCount": "",
       "countByKingdom": "Počet podle říše",
