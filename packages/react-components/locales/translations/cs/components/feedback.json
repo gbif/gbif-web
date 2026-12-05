@@ -32,14 +32,14 @@
     },
     "failure": {
       "title": "",
-      "description": "",
-      "tryAgain": ""
+      "description": "Systém zpětné vazby se zdá být nefunkční. Pošlete nám prosím e-mail nebo přejděte přímo na {githubLink}. Omlouváme se za nepříjemnosti.",
+      "tryAgain": "Zkuste to znovu"
     },
-    "orWriteMailTo": "",
-    "leaveIssueOnGithub": "",
+    "orWriteMailTo": "Nebo napište e-mail na adresu {contactLink}",
+    "leaveIssueOnGithub": "Zanechte problém na GitHubu",
     "login": "Přihlášení",
-    "requiresGithubAccount": "",
-    "sendUsAnEmail": "",
-    "forPrivateEnquiries": ""
+    "requiresGithubAccount": "Vyžaduje účet na GitHubu",
+    "sendUsAnEmail": "Pošlete nám e-mail",
+    "forPrivateEnquiries": "Pro soukromé dotazy nebo pokud nemáte účet na GitHubu."
   }
 }
