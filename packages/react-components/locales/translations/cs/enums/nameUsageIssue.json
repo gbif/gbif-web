@@ -1,6 +1,12 @@
 {
+  "NOMENCLATURAL_STATUS_INVALID": "Nomenklaturní status je neplatný",
+  "TAXONOMIC_STATUS_INVALID": "Taxonomický status je neplatný",
+  "SCIENTIFIC_NAME_ASSEMBLED": "Vědecký název je sestaven z údajů z jiných oborů",
   "CHAINED_SYNOYM": "Zřetězené synonymum",
+  "BASIONYM_AUTHOR_MISMATCH": "Autor bazionymu se neshoduje",
   "TAXONOMIC_STATUS_MISMATCH": "Nesoulad taxonomického stavu",
+  "PARENT_CYCLE": "Zjištěn nadřazený cyklus",
+  "CLASSIFICATION_RANK_ORDER_INVALID": "Pořadí klasifikace je neplatné",
   "CLASSIFICATION_NOT_APPLIED": "Klasifikace nebyla použita",
   "CONFLICTING_BASIONYM_COMBINATION": "Konfliktní kombinace basionymů",
   "ORTHOGRAPHIC_VARIANT": "Pravopisná varianta",
