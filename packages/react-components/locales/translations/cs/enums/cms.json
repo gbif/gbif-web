@@ -5,8 +5,8 @@
     "SMALL": "Grant na mobilizaci dat o biologické rozmanitosti na úrovni institucí",
     "NATIONAL": "Národní granty na mobilizaci dat o biologické rozmanitosti",
     "DATA_USE": "Grant na využití dat",
-    "MULTI_INSTITUTIONAL": "",
-    "INSTITUTIONAL": "",
+    "MULTI_INSTITUTIONAL": "Grant na sdílení údajů o biologické rozmanitosti napříč různými institucemi",
+    "INSTITUTIONAL": "Grant na zpřístupnění institucionálních údajů o biologické rozmanitosti",
     "undefined": "Nespecifikováno"
   },
   "projectStatus": {
