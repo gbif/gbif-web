@@ -27,6 +27,8 @@
   "PRESUMED_SWAPPED_COORDINATE": "Pravděpodobně prohozené souřadnice",
   "PRESUMED_NEGATED_LONGITUDE": "Předpokládaná negace zeměpisné délky",
   "PRESUMED_NEGATED_LATITUDE": "Předpokládaná negace zeměpisné šířky",
+  "SUSPECTED_SWAPPED_COORDINATE": "Podezření na záměnu souřadnic",
+  "SUSPECTED_NEGATED_LONGITUDE": "Podezření na neplatnou zeměpisnou délku",
   "RECORDED_DATE_MISMATCH": "Nesoulad zaznamenaného data",
   "RECORDED_DATE_INVALID": "Neplatné datum záznamu",
   "RECORDED_DATE_UNLIKELY": "Datum záznamu nepravděpodobné",
@@ -48,6 +50,7 @@
   "IDENTIFIED_DATE_INVALID": "Identifikované datum je neplatné",
   "BASIS_OF_RECORD_INVALID": "Původ záznamu neplatný",
   "TYPE_STATUS_INVALID": "Stav typu neplatný",
+  "SUSPECTED_TYPE": "Podezřelý typ",
   "MULTIMEDIA_DATE_INVALID": "Multimediální datum je neplatné",
   "MULTIMEDIA_URI_INVALID": "Multimediální URI je neplatné",
   "REFERENCES_URI_INVALID": "Reference URI neplatné",
@@ -75,5 +78,11 @@
   "TAXON_CONCEPT_ID_NOT_FOUND": "Taxon concept ID nenalezen",
   "TAXON_ID_NOT_FOUND": "Taxon ID nenalezen",
   "SCIENTIFIC_NAME_AND_ID_INCONSISTENT": "Vědecký název a ID nejsou konzistentní",
-  "TAXON_MATCH_NAME_AND_ID_AMBIGUOUS": "Shoda názvu a ID taxonu je nejednoznačná"
+  "TAXON_MATCH_NAME_AND_ID_AMBIGUOUS": "Shoda názvu a ID taxonu je nejednoznačná",
+  "NUCLEOTIDE_SEQUENCE_NATURAL_LANGUAGE": "Nukleotidová sekvence obsahuje přirozený jazyk",
+  "NUCLEOTIDE_SEQUENCE_ENDS_TRIMMED": "Konce nukleotidových sekvencí byly oříznuty",
+  "NUCLEOTIDE_SEQUENCE_GAPS_REMOVED": "Mezery v nukleotidové sekvenci byly odstraněny",
+  "NUCLEOTIDE_SEQUENCE_INVALID": "Nukleotidová sekvence je neplatná",
+  "NUCLEOTIDE_SEQUENCE_HIGH_AMBIGUITY": "Vysoká nejednoznačnost nukleotidové sekvence",
+  "TARGET_GENE_INVALID": "Cílový gen je neplatný"
 }
