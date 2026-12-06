@@ -19,19 +19,19 @@
     "csvWarning": "",
     "csvFaqEntry": "",
     "sendFeedback": "",
-    "sending": "",
-    "publicRepo": "",
-    "helpDeskOption": "",
-    "helpdesk": "",
-    "communications": "",
+    "sending": "Odesílání...",
+    "publicRepo": "Zpětná vazba bude zaslána na {githubLink} ve veřejném úložišti.",
+    "helpDeskOption": "V případě soukromých dotazů nás prosím kontaktujte na adrese {helpdeskLink}.",
+    "helpdesk": "GBIF helpdesk",
+    "communications": "Komunikace GBIF",
     "confirmation": {
       "title": "Děkujeme",
-      "description": "",
+      "description": "Vaše zpětná vazba byla zaznamenána jako problém na GitHubu. V případě potřeby a pokud jste uvedli kontaktní údaje, můžeme vás kontaktovat s žádostí o další informace. Průběh řešení můžete sledovat na stránce daného problému.",
       "seeIssue": "Zobrazit problém",
-      "createAnother": ""
+      "createAnother": "Vytvořit další"
     },
     "failure": {
-      "title": "",
+      "title": "Něco se pokazilo",
       "description": "Systém zpětné vazby se zdá být nefunkční. Pošlete nám prosím e-mail nebo přejděte přímo na {githubLink}. Omlouváme se za nepříjemnosti.",
       "tryAgain": "Zkuste to znovu"
     },
