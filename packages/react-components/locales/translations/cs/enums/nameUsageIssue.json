@@ -18,6 +18,9 @@
   "BACKBONE_MATCH_FUZZY": "Neurčitá shoda s páteří",
   "BACKBONE_MATCH_AGGREGATE": "Porovnání páteřní struktury s agregátem",
   "CONFLICTING_BASIONYM_COMBINATION": "Konfliktní kombinace basionymů",
+  "NO_SPECIES": "Žádný druh",
   "ORTHOGRAPHIC_VARIANT": "Pravopisná varianta",
-  "HOMONYM": "Homonymum"
+  "HOMONYM": "Homonymum",
+  "UNPARSABLE": "Nelze analyzovat",
+  "PARTIALLY_PARSABLE": "Částečně analyzovatelné"
 }
