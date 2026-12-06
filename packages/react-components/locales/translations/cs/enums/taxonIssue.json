@@ -1,4 +1,8 @@
 {
+  "NOT_INTERPRETED": "Není interpretováno",
+  "INDETERMINED": "Není určeno",
+  "QUESTION_MARKS_REMOVED": "Otazníky byly odstraněny",
+  "REPL_ENCLOSING_QUOTE": "Odstraněny uvozovky z názvu",
   "BASIONYM_AUTHOR_MISMATCH": "Neshoda autora basionymů",
   "TYPE_STATUS_INVALID": "Stav typu neplatný",
   "COUNTRY_INVALID": "Země je neplatná",
