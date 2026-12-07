@@ -165,6 +165,7 @@ const typeDef = gql`
     license: Long!
     basisOfRecord: Long!
     nucleotideSequenceTargetGene: Long!
+    nucleotideSequenceNucleotideSequenceID: Long!
     issue: Long!
     taxonomicIssue: Long!
     collectionKey: Long!

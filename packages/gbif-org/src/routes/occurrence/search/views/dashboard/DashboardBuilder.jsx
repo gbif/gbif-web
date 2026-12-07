@@ -667,6 +667,7 @@ const chartGroups = {
   nucleotideSequence: {
     values: [
       'nucleotideSequenceTargetGene',
+      'nucleotideSequenceNucleotideSequenceID',
       'nucleotideSequenceSequenceLength',
       'sequencePhylogeny',
     ],

@@ -147,6 +147,12 @@ const preconfiguredCharts = {
       return <charts.NucleotideSequenceTargetGene predicate={predicate} interactive {...props} />;
     },
   },
+  nucleotideSequenceNucleotideSequenceID: {
+    translation: 'filters.nucleotideSequenceNucleotideSequenceID.name',
+    component: ({ predicate, ...props }) => {
+      return <charts.NucleotideSequenceId predicate={predicate} interactive {...props} />;
+    },
+  },
   sequencePhylogeny: {
     translation: 'dashboard.sequenceDendrogram',
     component: ({ predicate, ...props }) => {

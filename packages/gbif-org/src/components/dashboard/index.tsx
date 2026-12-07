@@ -77,6 +77,7 @@ export const Crosstab = lazyChart('Crosstab');
 // stringCharts
 export const InstitutionCodes = lazyChart('InstitutionCodes');
 export const NucleotideSequenceTargetGene = lazyChart('NucleotideSequenceTargetGene');
+export const NucleotideSequenceId = lazyChart('NucleotideSequenceId');
 export const SequencePhylogeny = lazyChart('SequencePhylogeny');
 export const ProjectId = lazyChart('ProjectId');
 export const DatasetId = lazyChart('DatasetId');

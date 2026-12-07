@@ -107,6 +107,19 @@ export const NucleotideSequenceTargetGene = getStringChart({
   includeMapPredicate: true,
 });
 
+export const NucleotideSequenceId = getStringChart({
+  fieldName: 'nucleotideSequenceNucleotideSequenceID',
+  multiValued: true,
+  title: (
+    <FormattedMessage
+      id="filters.nucleotideSequenceNucleotideSequenceID.name"
+      defaultMessage="Nucleotide sequence ID"
+    />
+  ),
+  options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
 export const ProjectId = getStringChart({
   fieldName: 'projectId',
   multiValued: true,
