@@ -121,7 +121,7 @@ class DirectoryPersonAPI extends QueuedRESTDataSource {
   }
 
   willSendRequest(path, request) {
-    const header = createSignedGetHeader(path, this.config, { asApp: true });
+    const header = createSignedGetHeader(this.requestURL(path, request), this.config, { asApp: true });
     Object.keys(header).forEach((x) => {
       request.headers[x] = header[x];
     });
