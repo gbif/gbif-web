@@ -166,8 +166,6 @@ function CrosstabMain(props: CrosstabProps) {
         n: LIMITS.nested,
         rank: LIMITS.rank,
       });
-    } else if (table && !table.allCols) {
-      note(table.showOther ? 'columns' : 'columnsNoOther', { n: LIMITS.cols });
     }
     // Hierarchies count a record under several values too, but have a note of their own.
     if ((rows.multi && !rows.hierarchical) || (cols.multi && !cols.hierarchical)) note('multi');

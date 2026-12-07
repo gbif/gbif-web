@@ -11,20 +11,14 @@ import { conceptNames, type ConceptWithParents } from '../conceptNames';
 export const LIMITS = {
   /** Lines of a terms axis down the side, per page; the rest are counted together. */
   rows: 12,
-  /** A terms column with at most this many values under the filter shows all of them. */
-  allCols: 12,
-  /** Columns of a terms axis with more values than `allCols`: the biggest by their total. */
-  cols: 8,
-  /** Columns of a dimension with few, fixed values read in order (months): all of them. */
-  ordered: 12,
-  /** Values listed in each row of the "top per row" layout. */
-  rank: 8,
+  /** Values listed in each row of the "top per row" layout: all that each row's facet returns. */
+  rank: 40,
   /** Histogram buckets: aim for `target`, never more than `max` (an interval is raised to keep to it). */
   bins: { target: 10, max: 24 },
   /**
-   * Values asked for in each row's column facet. "Top overall" picks the biggest columns from these, so
-   * it is only offered when the column has no more values than this: then every row's facet is complete
-   * and every cell exact (`fitsOverall`).
+   * Values asked for in each row's column facet. The table with the same columns in every row is only
+   * used when the column has no more values than this: then every row's facet is complete, every cell
+   * exact, and every value a column (`fitsOverall`).
    */
   nested: 40,
 };
@@ -373,7 +367,7 @@ export type Table = {
    * didn't come back) they are the sum over the rows shown.
    */
   colTotalsKnown: boolean;
-  /** Every value of a terms column is a column; otherwise the biggest `LIMITS.cols`. */
+  /** Every value of the column is a column. */
   allCols: boolean;
 };
 
@@ -423,9 +417,9 @@ function lineOf(axis: AxisPlan, b: Bucket, count: number, fmt: Fmt): Line {
 
 /**
  * The answer as a table, a count for each pair. The columns come from the column's own facet under the
- * filter, not from the rows shown, so every page of rows has the same columns: all values when there
- * are at most `LIMITS.allCols`, else the biggest `LIMITS.cols`. A column a row lacks is zero, as every
- * row's facet is complete when this is used (`fitsOverall`).
+ * filter, not from the rows shown, so every page of rows has the same columns: every value, as this is
+ * used when there are at most `LIMITS.nested` (`fitsOverall`). A column a row lacks is zero, as every
+ * row's facet is complete.
  */
 export function shapeTable(
   data: CrosstabData | undefined,
@@ -459,14 +453,14 @@ export function shapeTable(
     }
   }
   const values = columnCardinality(data) ?? sums.size;
-  const allCols = values <= LIMITS.allCols;
+  const allCols = values <= LIMITS.nested;
   let colBuckets: Bucket[];
   if (cols.dim.kind === 'histogram') {
     colBuckets = fill([...sums.values()].map((s) => s.bucket).sort(byKeyOrder), cols.interval ?? 1);
   } else {
     colBuckets = [...sums.values()]
       .sort((a, b) => b.sum - a.sum || String(a.bucket.key).localeCompare(String(b.bucket.key)))
-      .slice(0, allCols ? LIMITS.allCols : cols.dim.byKey ? LIMITS.ordered : LIMITS.cols)
+      .slice(0, LIMITS.nested)
       .map((s) => s.bucket);
     if (cols.dim.byKey) colBuckets.sort(byKeyOrder);
   }

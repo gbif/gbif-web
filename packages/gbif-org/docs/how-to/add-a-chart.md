@@ -72,12 +72,12 @@ rename.
   own request (`useCrosstab.ts`). The axis always covers every value: outliers (elevation typos)
   stretch the scale and show as such, for users to filter out, rather than being left out unseen.
 - **Columns** come from a top-level facet on the column field under the filter, not from the rows
-  shown, so every page of rows has the same columns: all values when there are at most 12
-  (`LIMITS.allCols`), else the 8 biggest by total. A column a row lacks is zero. Each row's column
-  facet asks for 40 values, so this is only exact when the column has at most 40 values: the query
-  also asks for the column's cardinality (`fitsOverall`). Above that, the same data is shown as each
-  row's own 8 most frequent values, which are exact, and the card says why. There is no setting for
-  this.
+  shown, so every page of rows has the same columns. Each row's column facet asks for 40 values
+  (`LIMITS.nested`), so this is only exact when the column has at most 40 values: the query also asks
+  for the column's cardinality (`fitsOverall`). Then every value is a column, biggest first, and the
+  table scrolls sideways when they don't fit. A column a row lacks is zero. Above 40 values, the same
+  data is shown as each row's own 40 most frequent values (all its facet returns), which are exact,
+  and the card says why. There is no setting for this.
 - **Rows** come 12 at a time, with Previous and Next under the table, using the facet's `from` and
   the row field's cardinality. Histogram rows come whole, and `occurrenceStatus` (no `from`) is
   marked `noPaging`. The page isn't saved in the layout; a new filter or axis starts on page one.

@@ -191,7 +191,7 @@ describe('shapeTable', () => {
     expect(t.rowsOther).toBe(100);
   });
 
-  test('terms columns: the biggest overall, picked across rows', () => {
+  test('terms columns: every value, biggest overall first', () => {
     const many = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ key: `C${i}`, count: n - i, label: `Country ${i}` }));
     const data: CrosstabData = {
@@ -215,10 +215,10 @@ describe('shapeTable', () => {
       { dim: basis },
       { dim: getDimension('countryCode', 'countryCode') }
     );
-    expect(table.cols).toHaveLength(8);
-    // C0 and C12 are big in one row each (13 + 1), the middle ones are 6 or 7 + 6 or 7
-    expect(table.cols[0].count).toBeGreaterThanOrEqual(table.cols[7].count);
-    expect(table.counts[0]).toHaveLength(8);
+    expect(table.cols).toHaveLength(13);
+    expect(table.allCols).toBe(true);
+    expect(table.cols[0].count).toBeGreaterThanOrEqual(table.cols[12].count);
+    expect(table.counts[0]).toHaveLength(13);
   });
 
   test('column counts are the totals across all rows, and pick the columns', () => {
@@ -347,7 +347,7 @@ describe('shapeTable', () => {
     });
     const country = { dim: getDimension('countryCode', 'countryCode') };
 
-    test('up to twelve values: all of them, also those the rows shown lack', () => {
+    test('all values, also those the rows shown lack', () => {
       const a = shapeTable(pageWith(12, 12, ['V0']), { dim: basis }, country);
       const b = shapeTable(pageWith(12, 12, ['V11', 'V3']), { dim: basis }, country);
       expect(a.cols.map((c) => c.key)).toEqual(totalsOf(12).map((v) => v.key));
@@ -356,19 +356,20 @@ describe('shapeTable', () => {
       expect(a.counts[0].filter((n) => n > 0)).toEqual([5]);
     });
 
-    test('more than twelve: the biggest eight by their total', () => {
+    test('thirty values: all thirty are columns, so nothing is other', () => {
       const t = shapeTable(pageWith(30, 30, ['V29']), { dim: basis }, country);
-      expect(t.cols.map((c) => c.key)).toEqual(totalsOf(8).map((v) => v.key));
-      expect(t.allCols).toBe(false);
-      // V29 is not a column, so the row's 5 with it are other; the other 5 have no value
-      expect(t.other).toEqual([5]);
+      expect(t.cols.map((c) => c.key)).toEqual(totalsOf(30).map((v) => v.key));
+      expect(t.allCols).toBe(true);
+      expect(t.other).toEqual([0]);
       expect(t.noValue).toEqual([5]);
+      expect(t.showOther).toBe(false);
+    });
+
+    test('a cardinality estimate above the values returned: the rest are other', () => {
+      // the API's count of values is an estimate: 32 where 30 came back
+      const t = shapeTable(pageWith(30, 32, ['V29']), { dim: basis }, country);
+      expect(t.cols).toHaveLength(30);
       expect(t.showOther).toBe(true);
-      // over all rows: 100000 records, of which the 30 values hold 1000 + 999 + … + 971
-      const withValue = Array.from({ length: 30 }, (_, i) => 1000 - i).reduce((a, b) => a + b, 0);
-      const shownTotals = Array.from({ length: 8 }, (_, i) => 1000 - i).reduce((a, b) => a + b, 0);
-      expect(t.noValueTotal).toBe(100000 - withValue);
-      expect(t.otherTotal).toBe(withValue - shownTotals);
     });
 
     test('rows are paged when the facet takes from; histograms and occurrence status are not', () => {
@@ -380,7 +381,7 @@ describe('shapeTable', () => {
     });
   });
 
-  test('months: all twelve are shown, not just the biggest eight', () => {
+  test('months: all twelve are shown, in order', () => {
     const month = getDimension('month', 'month');
     const cols = Array.from({ length: 12 }, (_, i) => ({
       key: i + 1,
