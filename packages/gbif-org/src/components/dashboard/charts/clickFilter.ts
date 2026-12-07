@@ -11,11 +11,10 @@ import {
 // - Any other value is added to the predicate filter, which holds with the rest of the filter, and the
 //   field's filter stays. Replacing could widen the search: with Aves as the taxon filter, a click on
 //   Animalia would show all animals; with issue A, a click on issue B would drop A.
-// - A range (a histogram bucket) is cut to the field's current range: years 1993–2024, a click on
-//   1990–1994 gives 1993–1994. Adding it to the predicate would be simpler, but the occurrence API
-//   gets two ranges on one field wrong: the last one wins. A range the search page's range filter
-//   can't hold (an exclusive end, which a decimal bucket has: elevation 0 to < 500) goes in the
-//   predicate instead, in place of the field's filter.
+// - A range (a histogram bucket) follows the same rule: with a range already on the field, the bucket
+//   is added to the predicate (years 1993–2024, click 1990–1994: both hold, so 1993–1994). A range with
+//   an exclusive end (a decimal bucket: elevation 0 to < 500) always goes in the predicate: the search
+//   page's range filter includes both ends.
 // - A click that is a predicate already is added to it. A predicate already set is kept.
 
 export type ClickFilter = Record<string, unknown[]>;
@@ -40,50 +39,14 @@ function parse(value: unknown): unknown {
   }
 }
 
+type RangeValue = { type: 'range'; value: Record<'gte' | 'gt' | 'lte' | 'lt', unknown> };
+const isRange = (v: unknown): v is RangeValue =>
+  !!v && typeof v === 'object' && (v as RangeValue).type === 'range';
+
 const same = (a: unknown, b: unknown) =>
   typeof a === 'object' || typeof b === 'object'
     ? JSON.stringify(a) === JSON.stringify(b)
     : String(a) === String(b);
-
-export type Bounds = { gte?: number; gt?: number; lte?: number; lt?: number };
-type RangeValue = { type: 'range'; value: Bounds };
-
-const isRange = (v: unknown): v is RangeValue =>
-  !!v && typeof v === 'object' && (v as RangeValue).type === 'range';
-
-/** A range filter's value as bounds: `{type: 'range'}`, "1993,2024", "*,2000" or "2000". */
-export function toBounds(value: unknown): Bounds | null {
-  if (isRange(value)) return value.value;
-  if (typeof value === 'number') return { gte: value, lte: value };
-  if (typeof value !== 'string') return null;
-  const [from, to = from] = value.split(',').map((s) => s.trim());
-  const bound = (s: string) => (s === '' || s === '*' ? undefined : Number(s));
-  const [gte, lte] = [bound(from), bound(to)];
-  if ([gte, lte].some((n) => n !== undefined && !Number.isFinite(n))) return null;
-  return { gte, lte };
-}
-
-/** Both ranges: the higher lower end and the lower upper end; at the same end, the exclusive one. */
-export function intersect(a: Bounds, b: Bounds): Bounds {
-  const lower = [a, b]
-    .flatMap((r) => [
-      r.gte !== undefined ? { value: r.gte, open: false } : null,
-      r.gt !== undefined ? { value: r.gt, open: true } : null,
-    ])
-    .filter((x): x is { value: number; open: boolean } => !!x)
-    .sort((x, y) => y.value - x.value || Number(y.open) - Number(x.open))[0];
-  const upper = [a, b]
-    .flatMap((r) => [
-      r.lte !== undefined ? { value: r.lte, open: false } : null,
-      r.lt !== undefined ? { value: r.lt, open: true } : null,
-    ])
-    .filter((x): x is { value: number; open: boolean } => !!x)
-    .sort((x, y) => x.value - y.value || Number(y.open) - Number(x.open))[0];
-  return {
-    ...(lower ? { [lower.open ? 'gt' : 'gte']: lower.value } : {}),
-    ...(upper ? { [upper.open ? 'lt' : 'lte']: upper.value } : {}),
-  };
-}
 
 /** The filter after a click: `must` as it was, with the click applied. */
 export function applyClick(
@@ -105,28 +68,12 @@ export function applyClick(
     }
     const current = next[field] ?? [];
 
-    // A bucket of a range: cut to the field's one range, if it has one.
-    if (values.length === 1 && isRange(values[0])) {
-      const base = current.length === 0 ? {} : current.length === 1 ? toBounds(current[0]) : null;
-      if (base) {
-        const bounds = intersect(base, values[0].value);
-        const range = { type: 'range', value: bounds };
-        const exclusive = bounds.gt !== undefined || bounds.lt !== undefined;
-        if (!exclusive) {
-          next[field] = [range];
-        } else if (predicateFilter) {
-          delete next[field];
-          const predicate = asPredicate(field, [range]);
-          if (predicate) predicates.push(predicate);
-        } else {
-          next[field] = [range];
-        }
-        continue;
-      }
-    }
-
+    // A range the range filter can't hold: an exclusive end.
+    const exclusive = values.some(
+      (v) => isRange(v) && (v.value.gt !== undefined || v.value.lt !== undefined)
+    );
     const inside = values.every((v) => current.some((c) => same(c, v)));
-    if (current.length === 0 || inside || !predicateFilter) {
+    if (!predicateFilter || ((current.length === 0 || inside) && !exclusive)) {
       next[field] = values;
       continue;
     }

@@ -126,7 +126,9 @@ A click narrows the search (`charts/clickFilter.ts: applyClick`, used by `ChartC
 - Another value is added to the predicate filter and the field's filter stays, as replacing could
   widen the search (Aves, click Animalia). The predicate is built by `filter2predicate` with the
   occurrence search's config, so taxon fields keep the checklist.
-- A histogram bucket is cut to the field's range (years 1993–2024, click 1990–1994: 1993–1994). The
-  occurrence API gets two ranges on one field wrong: the last one wins. A bucket with an exclusive end
-  (decimal fields) goes in the predicate, in place of the field's filter.
+- A histogram bucket follows the same rule: with a range already on the field, the bucket is added
+  to the predicate (years 1993–2024, click 1990–1994: both hold). A bucket with an exclusive end
+  (decimal fields) always goes in the predicate, as the range filter includes both ends. This needs
+  the occurrence API to apply two ranges on one field together; at the time of writing it keeps only
+  the last one.
 - Literature search has no predicate filter, so there a click replaces (`predicateFilter: false`).
