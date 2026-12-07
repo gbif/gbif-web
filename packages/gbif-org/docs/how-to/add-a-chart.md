@@ -65,8 +65,10 @@ rename.
   together. Two values of one field in a filter mean either, not both, so only a cell of a value
   with itself filters on click (`canFilterCell`).
 - **Yes/no fields are columns only** (`columnsOnly`): the API rejects a facet inside a yes/no bucket.
+  So are latitude and longitude: as rows, the search in an end bucket runs past ±90 or ±180, which
+  the API refuses. Their labels are kept within those `bounds`.
 - **Numbers are histograms** with a bucket size: automatic (about ten buckets) or set by the user
-  (`rInt`, `cInt`), raised if it would give more than 24. The minimum and maximum come first, in their
+  (`rInt`, `cInt`), raised to a round size if it would give more than 24. The minimum and maximum come first, in their
   own request (`useCrosstab.ts`). The axis always covers every value: outliers (elevation typos)
   stretch the scale and show as such, for users to filter out, rather than being left out unseen.
 - **Columns** come from a top-level facet on the column field under the filter, not from the rows
@@ -115,3 +117,16 @@ rename.
 - **Charts are lazy.** Heavy dependencies go in the chart file, not the barrel.
 - **Stale fallbacks.** `src/config/fallback/messages/` lags the translation source. A raw
   `dashboard.group.*` id in dev may only mean the snapshot needs `npm run update-fallbacks`.
+
+## Clicks
+
+A click narrows the search (`charts/clickFilter.ts: applyClick`, used by `ChartClickWrapper`):
+
+- A value among the field's current values replaces them (Denmark or Sweden, click Denmark).
+- Another value is added to the predicate filter and the field's filter stays, as replacing could
+  widen the search (Aves, click Animalia). The predicate is built by `filter2predicate` with the
+  occurrence search's config, so taxon fields keep the checklist.
+- A histogram bucket is cut to the field's range (years 1993–2024, click 1990–1994: 1993–1994). The
+  occurrence API gets two ranges on one field wrong: the last one wins. A bucket with an exclusive end
+  (decimal fields) goes in the predicate, in place of the field's filter.
+- Literature search has no predicate filter, so there a click replaces (`predicateFilter: false`).
