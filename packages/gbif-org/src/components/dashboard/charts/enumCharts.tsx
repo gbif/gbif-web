@@ -356,6 +356,7 @@ export function TaxonomicIssue(props: ChartProps) {
         gqlQuery: GQL_QUERY,
         predicateKey: 'taxonomicIssue',
         applyChecklistKey: true,
+        multiValued: true,
         translationTemplate: 'enums.occurrenceIssue.{key}',
         title: (
           <FormattedMessage

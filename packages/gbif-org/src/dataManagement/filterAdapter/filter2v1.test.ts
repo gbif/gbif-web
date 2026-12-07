@@ -280,7 +280,7 @@ test('it will fail on unknown types', () => {
   });
 });
 
-test('a range bound of zero is kept, and an exclusive upper bound is written as the nearest inclusive one', () => {
+test('a range bound of zero is kept, and an exclusive bound becomes inclusive', () => {
   const config = {
     fields: {
       elevation: { defaultType: PredicateType.Range, v1: { supportedTypes: ['range'] } },

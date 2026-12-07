@@ -10,7 +10,6 @@ import { getDimension, type Dimension } from './dimensions';
 import { Heatmap, Legend, RankedHeatmap } from './Heatmap';
 import {
   columnCardinality,
-  listFields,
   fitsOverall,
   LIMITS,
   pagesRows,
@@ -38,7 +37,7 @@ type CrosstabProps = Params & {
   q?: string;
   /** Persist a setting in the dashboard layout. Without it the chart keeps its settings itself. */
   onParamsChange?: (params: Record<string, unknown>) => void;
-  handleRedirect?: (args: { filter?: Record<string, unknown>; listFields?: string[] }) => void;
+  handleRedirect?: (args: { filter?: Record<string, unknown> }) => void;
   interactive?: boolean;
 };
 
@@ -170,7 +169,8 @@ function CrosstabMain(props: CrosstabProps) {
     } else if (table && !table.allCols) {
       note(table.showOther ? 'columns' : 'columnsNoOther', { n: LIMITS.cols });
     }
-    if (rows.multi || cols.multi) note('multi');
+    // Hierarchies count a record under several values too, but have a note of their own.
+    if ((rows.multi && !rows.hierarchical) || (cols.multi && !cols.hierarchical)) note('multi');
     if (rows.hierarchical || cols.hierarchical)
       messages.push(<FormattedMessage key="hierarchy" id="dashboard.hierarchyNote" />);
     if (shade === 'column') note(table?.colTotalsKnown ? 'shadeColumn' : 'shadeColumnShown');
@@ -188,11 +188,7 @@ function CrosstabMain(props: CrosstabProps) {
     cols: loaded?.cols ?? { dim: cols },
     shade,
     interactive: !!interactive && !!handleRedirect,
-    onPick: (filter: Record<string, unknown[]>) =>
-      handleRedirect?.({
-        filter,
-        listFields: listFields(loaded?.rows ?? { dim: rows }, loaded?.cols ?? { dim: cols }),
-      }),
+    onPick: (filter: Record<string, unknown[]>) => handleRedirect?.({ filter }),
     rowLabel: name((loaded?.rows ?? { dim: rows }).dim),
     colLabel: name((loaded?.cols ?? { dim: cols }).dim),
   };
@@ -277,10 +273,11 @@ function CrosstabMain(props: CrosstabProps) {
         )}
         {table && shown ? <Heatmap table={table} {...common} /> : null}
         {ranked && shown ? <RankedHeatmap table={ranked} {...common} /> : null}
-        {loaded && shown ? (
+        {/* An empty page (the row count is an estimate) keeps the pager, to go back. */}
+        {loaded && (shown || loaded.rowPage > 0) ? (
           <RowPager
             page={loaded.rowPage}
-            shown={shown}
+            shown={shown ?? 0}
             total={pagesRows(loaded.rows) ? rowCardinality(loaded.data) : null}
             paged={pagesRows(loaded.rows)}
             onPage={setRowPage}
@@ -323,16 +320,18 @@ function RowPager({
       <Button size="sm" variant="secondary" disabled={!hasNext} onClick={() => onPage(page + 1)}>
         <FormattedMessage id="pagination.next" />
       </Button>
-      <span>
-        {intl.formatMessage(
-          { id: 'dashboard.crosstab.rowsShown' },
-          {
-            from: intl.formatNumber(first + 1),
-            to: intl.formatNumber(first + shown),
-            total: total !== null ? intl.formatNumber(total) : '…',
-          }
-        )}
-      </span>
+      {shown > 0 && (
+        <span>
+          {intl.formatMessage(
+            { id: 'dashboard.crosstab.rowsShown' },
+            {
+              from: intl.formatNumber(first + 1),
+              to: intl.formatNumber(first + shown),
+              total: total !== null ? intl.formatNumber(total) : '…',
+            }
+          )}
+        </span>
+      )}
     </div>
   );
 }

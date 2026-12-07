@@ -29,6 +29,8 @@ export type Dimension = {
   noPaging?: boolean;
   /** Columns only: the API can't look inside its buckets (yes/no facets), so it can't be the rows. */
   columnsOnly?: boolean;
+  /** Histogram: the values the field can have. Buckets at the ends are labelled within them. */
+  bounds?: [number, number];
   /** Its cardinality takes no checklistKey, though its facet does. */
   cardinalityWithoutChecklist?: boolean;
   /**
@@ -165,13 +167,19 @@ export const dimensions: Dimension[] = [
   histogram('startDayOfYear', 'filters.startDayOfYear.name', { integer: true, plain: true }),
   histogram('elevation', 'filters.elevation.name'),
   histogram('depth', 'filters.depth.name'),
-  histogram('nucleotideSequenceSequenceLength', 'filters.nucleotideSequenceSequenceLength.name', {
-    integer: true,
-    multi: true,
-  }),
   // The search page has no latitude or longitude filter, so these can be looked at but not clicked.
-  histogram('decimalLatitude', 'dashboard.crosstab.dimension.latitude', { clickable: false }),
-  histogram('decimalLongitude', 'dashboard.crosstab.dimension.longitude', { clickable: false }),
+  // Columns only: a bucket's search runs past ±90 or ±180 at the ends (-100 to < -80), which the API
+  // refuses, and as rows each bucket has a search.
+  histogram('decimalLatitude', 'dashboard.crosstab.dimension.latitude', {
+    clickable: false,
+    columnsOnly: true,
+    bounds: [-90, 90],
+  }),
+  histogram('decimalLongitude', 'dashboard.crosstab.dimension.longitude', {
+    clickable: false,
+    columnsOnly: true,
+    bounds: [-180, 180],
+  }),
 ];
 
 const byId = new Map(dimensions.map((d) => [d.id, d]));

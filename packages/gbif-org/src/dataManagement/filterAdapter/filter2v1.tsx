@@ -131,8 +131,9 @@ function serializeValue({
       return value.value;
     } else if (type === 'range') {
       // if a range query, then transform to string format
-      // 0 is a bound like any other, so presence is not tested by truthiness. v1 ranges are inclusive,
-      // so an exclusive upper bound (lt) is written as the nearest inclusive one.
+      // 0 is a bound like any other, so presence is not tested by truthiness. v1 ranges include both
+      // ends: an exclusive bound (gt, lt) is written as it is, and so becomes inclusive. A filter that
+      // must leave an end out goes in the predicate filter instead (dashboard clicks: `applyClick`).
       const bound = (...candidates: unknown[]) =>
         candidates.find((x) => x !== undefined && x !== null && x !== '') ?? '*';
       return `${bound(value.value.gte, value.value.gt)},${bound(

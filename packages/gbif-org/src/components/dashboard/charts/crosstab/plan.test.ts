@@ -4,7 +4,6 @@ import {
   autoInterval,
   binLabel,
   cellFilter,
-  listFields,
   buildQuery,
   fitsOverall,
   buildStatsQuery,
@@ -44,8 +43,9 @@ describe('intervals', () => {
   });
 
   test('a requested interval is kept, unless it gives too many buckets', () => {
+    // 5 would give 25 buckets: raised to a round size
     expect(resolveInterval({ min: 1900, max: 2024 }, 5)).toEqual({
-      interval: 6,
+      interval: 10,
       auto: 20,
       raised: true,
     });
@@ -120,7 +120,7 @@ describe('queries', () => {
       }
     );
     expect(plan.rows.interval).toBe(500);
-    expect(plan.cols.interval).toBe(6); // 5 would give 25 buckets
+    expect(plan.cols.interval).toBe(10); // 5 would give 25 buckets: raised to a round size
     expect(plan.raised).toEqual({ rows: false, cols: true });
     expect(planAxes(basis, basis, undefined, {}).rows.interval).toBeUndefined();
   });
@@ -546,34 +546,24 @@ describe('clicks', () => {
     });
   });
 
-  test("a bucket of other numbers sets a predicate that leaves out the next bucket's edge", () => {
+  test("a bucket of other numbers keeps the exclusive end: the next bucket's edge stays out", () => {
     // elevations of exactly 1000 m are in the next bucket, and stay out of this one's filter
     expect(lineFilter({ dim: elevation, interval: 500 }, 500)).toEqual({
-      predicate: [
-        {
-          type: 'and',
-          predicates: [
-            { type: 'greaterThanOrEquals', key: 'elevation', value: 500 },
-            { type: 'lessThan', key: 'elevation', value: 1000 },
-          ],
-        },
-      ],
+      elevation: [{ type: 'range', value: { gte: 500, lt: 1000 } }],
     });
   });
 
-  test('two decimal axes make one predicate with both ranges', () => {
+  test('two decimal axes: both ranges', () => {
     const depth = { dim: getDimension('depth', 'depth'), interval: 10 };
-    const f = cellFilter({ dim: elevation, interval: 500 }, 0, depth, 20);
-    expect(Object.keys(f)).toEqual(['predicate']);
-    expect(JSON.stringify(f)).toContain('"key":"depth","value":30');
-    expect(JSON.stringify(f)).toContain('"key":"elevation","value":500');
+    expect(cellFilter({ dim: elevation, interval: 500 }, 0, depth, 20)).toEqual({
+      elevation: [{ type: 'range', value: { gte: 0, lt: 500 } }],
+      depth: [{ type: 'range', value: { gte: 20, lt: 30 } }],
+    });
   });
 
-  test('the list axes: lists, not hierarchies', () => {
-    const issue = { dim: getDimension('issue', 'issue') };
-    const lifeStage = { dim: getDimension('lifeStage', 'lifeStage') };
-    expect(listFields(issue, lifeStage)).toEqual(['issue']);
-    expect(listFields({ dim: basis }, { dim: getDimension('sex', 'sex') })).toEqual([]);
+  test('the same number field in two bucket sizes: the smaller bucket is the cell', () => {
+    const f = cellFilter({ dim: year, interval: 10 }, 2000, { dim: year, interval: 5 }, 2000);
+    expect(f).toEqual({ year: [{ type: 'range', value: { gte: 2000, lte: 2004 } }] });
   });
 });
 
@@ -621,7 +611,7 @@ describe('review findings', () => {
     expect(autoInterval({ min: 54, max: 58 })).toBe(1);
     expect(autoInterval({ min: 0, max: 22 })).toBe(3); // 2.5 -> 3
     expect(resolveInterval({ min: -422, max: 13287 }, 1e-9)).toMatchObject({
-      interval: 572,
+      interval: 1000,
       raised: true,
     });
     expect(resolveInterval({ min: 0, max: 100 }, 2.5).interval).toBe(5);
@@ -654,6 +644,22 @@ describe('review findings', () => {
     expect(lineFilter({ dim: getDimension('publishingCountry', '') }, 'DK')).toEqual({
       publishingCountry: ['DK'],
     });
+  });
+
+  test('a raised bucket size is a round one', () => {
+    // elevation in Denmark spans about 13,700 m: buckets of 1 m would be far too many
+    const r = resolveInterval({ min: -400, max: 13287 }, 1);
+    expect(r.raised).toBe(true);
+    expect(r.interval).toBe(1000);
+    expect(resolveInterval({ min: 0, max: 100 }, 10)).toMatchObject({
+      interval: 10,
+      raised: false,
+    });
+  });
+
+  test('latitude buckets past the poles are labelled within them', () => {
+    expect(binLabel(-100, 20, false, String, undefined, [-90, 90])).toBe('-90–-80');
+    expect(binLabel(80, 20, false, String, undefined, [-90, 90])).toBe('80–90');
   });
 
   test('latitude and longitude have no filter on the search page: nothing to click', () => {

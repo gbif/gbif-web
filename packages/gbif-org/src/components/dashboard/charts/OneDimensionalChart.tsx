@@ -90,11 +90,7 @@ type OneDimensionalChartProps = {
   transform?: (data: unknown) => FacetResultRow[] | undefined;
   currentFilter?: Record<string, unknown>;
   filterKey?: string;
-  handleRedirect?: (args: {
-    filter?: Record<string, unknown>;
-    listFields?: string[];
-    predicateFilter?: boolean;
-  }) => void;
+  handleRedirect?: (args: { filter?: Record<string, unknown>; predicateFilter?: boolean }) => void;
   /** The search page has a predicate filter (`applyClick`); literature search doesn't. */
   predicateFilter?: boolean;
   visibilityThreshold?: number;
@@ -142,14 +138,9 @@ export function OneDimensionalChart({
     setUserView
   );
   const intl = useIntl();
-  // A click on a list field holds with a filter already on it instead of replacing it (`applyClick`).
+  // Where the search page has no predicate filter, a click can only replace (`applyClick`).
   const handleRedirect = redirect
-    ? (args: { filter?: Record<string, unknown> }) =>
-        redirect({
-          ...args,
-          listFields: multiValued ? Object.keys(args.filter ?? {}) : [],
-          predicateFilter,
-        })
+    ? (args: { filter?: Record<string, unknown> }) => redirect({ ...args, predicateFilter })
     : undefined;
   const { theme } = useConfig();
   const facetResults = useFacets(facetQuery);
@@ -197,7 +188,8 @@ export function OneDimensionalChart({
         name: intl.formatMessage({ id: 'dashboard.other' }),
         color: chartPatterns.OTHER as unknown as string,
         visible: true,
-        filter: { [predicateKey]: [] },
+        // "Other" is many values, not one to narrow to: a click on it does nothing.
+        filter: undefined,
       });
     }
     if (showUnknownInChart && emptyCount) {

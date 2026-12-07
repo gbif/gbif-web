@@ -360,7 +360,7 @@ export function EstablishmentMeans({
   ...props
 }: KeyChartProps) {
   return (
-    <KeyChartGenerator
+    <VocabularyChartGenerator
       {...{
         predicate,
         detailsRoute,
@@ -374,7 +374,7 @@ export function EstablishmentMeans({
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: conceptWithParents('"en"'),
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: (
           <FormattedMessage
             id="filters.establishmentMeans.name"

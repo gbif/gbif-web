@@ -141,6 +141,8 @@ export function useCrosstab({
             .then((r) => r.data)
             .catch(() => undefined)
         : undefined;
+      // The no-value request swallows its own failure, a cancel included: a newer request is on its way.
+      if (controller.signal.aborted) return;
       setState({ loading: false, loaded: { data, rowPage, ask, values, ...plan } });
     })().catch((error) => {
       if (controller.signal.aborted) return;

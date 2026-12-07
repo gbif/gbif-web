@@ -1,5 +1,7 @@
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { FilterContext, FilterType } from '@/contexts/filter';
+import { useChecklistKey } from '@/hooks/useChecklistKey';
+import { searchConfig } from '@/routes/occurrence/search/searchConfig';
 import { ParamQuery, stringify } from '@/utils/querystring';
 import React, { useCallback, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -25,6 +27,7 @@ export default function ChartClickWrapper({
   const location = useLocation();
   const navigate = useNavigate();
   const { filter: filterContext, setFilter } = useContext(FilterContext);
+  const checklistKey = useChecklistKey();
 
   const handleRedirect = useCallback(
     ({ filter, ...options }: RedirectArgs) => {
@@ -33,10 +36,15 @@ export default function ChartClickWrapper({
         console.warn('ChartClickWrapper: no detailsRoute or setFilter provided');
         return;
       }
-      // A click narrows: it replaces the field's values, or holds with them for a list field.
+      // A click narrows the filter (`applyClick`). Its predicates are built as the occurrence search
+      // builds its own; only the occurrence search has a predicate filter.
       const mergedFilter = {
         ...filterContext,
-        must: applyClick(filterContext?.must, filter as Record<string, unknown[]>, options),
+        must: applyClick(filterContext?.must, filter as Record<string, unknown[]>, {
+          filterConfig: searchConfig,
+          checklistKey,
+          ...options,
+        }),
       } as FilterType;
       if (detailsRoute) {
         const newLocation = `${detailsRoute || location.pathname}?${stringify(
@@ -47,7 +55,7 @@ export default function ChartClickWrapper({
         setFilter(mergedFilter);
       }
     },
-    [detailsRoute, location.pathname, filterContext, interactive, setFilter, navigate]
+    [detailsRoute, location.pathname, filterContext, interactive, setFilter, navigate, checklistKey]
   );
 
   return (

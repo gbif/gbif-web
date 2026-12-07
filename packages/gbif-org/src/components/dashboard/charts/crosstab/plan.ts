@@ -79,8 +79,14 @@ export function resolveInterval(
   if (!(Number(requested) > 0)) return { interval: auto, auto, raised: false };
   const [min, max] = [num(stats?.min), num(stats?.max)];
   const least = min !== null && max !== null ? (max - min) / LIMITS.bins.max : 0;
-  const interval = whole(Math.max(Number(requested), least));
-  return { interval, auto, raised: interval > Number(requested) };
+  if (Number(requested) >= least) {
+    const interval = whole(Number(requested));
+    return { interval, auto, raised: interval > Number(requested) };
+  }
+  // Raised: to a round size (1,000 rather than 572), at least as big as needed.
+  let interval = whole(niceWidth(least));
+  if (interval < least) interval = whole(niceWidth(least * 1.01));
+  return { interval, auto, raised: true };
 }
 
 /** A bucket as text: "2000–2009", "2000" for whole numbers in buckets of one, "10–20" otherwise. */
@@ -89,12 +95,16 @@ export function binLabel(
   interval: number,
   integer: boolean,
   format: (n: number) => string = String,
-  range: (from: string, to: string) => string = (from, to) => `${from}–${to}`
+  range: (from: string, to: string) => string = (from, to) => `${from}–${to}`,
+  bounds?: [number, number]
 ): string {
+  const clamp = (n: number) => (bounds ? Math.min(bounds[1], Math.max(bounds[0], n)) : n);
   if (integer) {
-    return interval === 1 ? format(key) : range(format(key), format(tidy(key + interval - 1)));
+    return interval === 1
+      ? format(key)
+      : range(format(clamp(key)), format(clamp(tidy(key + interval - 1))));
   }
-  return range(format(key), format(tidy(key + interval)));
+  return range(format(clamp(key)), format(clamp(tidy(key + interval))));
 }
 
 // ---- queries -----------------------------------------------------------------------------------
@@ -404,7 +414,8 @@ function lineOf(axis: AxisPlan, b: Bucket, count: number, fmt: Fmt): Line {
           axis.interval ?? 1,
           !!dim.integer,
           dim.plain ? String : fmt.number,
-          fmt.range
+          fmt.range,
+          dim.bounds
         )
       : b.label;
   return { key: b.key, label, count };
@@ -699,9 +710,9 @@ function noValues(
 
 /**
  * The filter a line stands for, in the shape `handleRedirect` takes. A histogram bucket is a range from
- * its key up to, not including, the next bucket's. The search page's range filter includes both ends,
- * which suits whole numbers (2000–2009). Other numbers (elevation 100.5) would take in the next bucket's
- * edge, so they go in the predicate filter, which can leave it out.
+ * its key up to, not including, the next bucket's. For whole numbers that is up to the next one less
+ * (2000–2009). Other numbers (elevation 100.5) keep the exclusive end, which the search page's range
+ * filter can't hold, so the click puts them in the predicate filter (`applyClick`).
  * Empty when the dimension has no filter on the search page.
  */
 export function lineFilter(axis: AxisPlan, key: string | number): Record<string, unknown[]> {
@@ -711,24 +722,9 @@ export function lineFilter(axis: AxisPlan, key: string | number): Record<string,
   if (dim.kind === 'terms') return { [dim.filter]: [typeof key === 'boolean' ? String(key) : key] };
   const from = Number(key);
   const to = tidy(from + (axis.interval ?? 1));
-  if (dim.integer) return { [dim.filter]: [{ type: 'range', value: { gte: from, lte: to - 1 } }] };
-  return {
-    predicate: [
-      and(
-        { type: 'greaterThanOrEquals', key: dim.id, value: from },
-        { type: 'lessThan', key: dim.id, value: to }
-      ),
-    ],
-  };
+  const end = dim.integer ? { lte: to - 1 } : { lt: to };
+  return { [dim.filter]: [{ type: 'range', value: { gte: from, ...end } }] };
 }
-
-/**
- * The filter handles among the axes that are lists (a record can have several values), so that a
- * click holds with a filter already on them rather than replacing it (`applyClick`). Hierarchical
- * vocabularies count a record under several values too, but a record has one: a click narrows them.
- */
-export const listFields = (...axes: AxisPlan[]) =>
-  axes.filter((a) => a.dim.multi && !a.dim.hierarchical).map((a) => a.dim.filter);
 
 /** Whether a click on this axis's lines can filter. */
 export const canFilter = (axis: AxisPlan) => axis.dim.clickable !== false;
@@ -749,7 +745,9 @@ export const canFilterCell = (
 
 /**
  * The filter for a cell: both lines'. Two taxon ranks share the handle `taxonKey`, so the lower rank
- * (species in a family) is kept: it already implies the higher one.
+ * (species in a family) is kept: it already implies the higher one. The same number field on both
+ * axes, in buckets of two sizes, starts at the same key in a cell that can filter: the smaller bucket
+ * is the cell.
  */
 export function cellFilter(
   rows: AxisPlan,
@@ -758,9 +756,8 @@ export function cellFilter(
   colKey: string | number
 ): Record<string, unknown[]> {
   const [r, c] = [lineFilter(rows, rowKey), lineFilter(cols, colKey)];
-  // Two decimal axes (elevation and depth) each make a predicate: both hold.
-  if (r.predicate && c.predicate) return { predicate: [and(...r.predicate, ...c.predicate)] };
   if (rows.dim.filter !== cols.dim.filter) return { ...r, ...c };
+  if (rows.dim.kind === 'histogram') return (rows.interval ?? 1) <= (cols.interval ?? 1) ? r : c;
   return (rows.dim.rank ?? 0) >= (cols.dim.rank ?? 0) ? r : c;
 }
 
