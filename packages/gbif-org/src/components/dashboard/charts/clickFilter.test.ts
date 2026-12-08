@@ -61,6 +61,13 @@ describe('a click narrows the filter', () => {
     expect(predicateOf(next)).toMatchObject({ key: 'taxonomicIssue', checklistKey: 'COL' });
   });
 
+  test("a pie's unknown slice sets the field's no-value filter", () => {
+    expect(applyClick({ country: ['DK'] }, { month: [{ type: 'isNull' }] }, options)).toEqual({
+      country: ['DK'],
+      month: [{ type: 'isNull' }],
+    });
+  });
+
   test('without a predicate filter (literature), the value replaces', () => {
     expect(
       applyClick({ topics: ['A'] }, { topics: ['B'] }, { ...options, predicateFilter: false })

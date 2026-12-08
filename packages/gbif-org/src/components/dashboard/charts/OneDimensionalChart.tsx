@@ -201,7 +201,8 @@ export function OneDimensionalChart({
         name: intl.formatMessage({ id: 'dashboard.unknown' }),
         visible: true,
         color: chartPatterns.UNKNOWN as unknown as string,
-        filter: { mustNot: [{ [predicateKey]: [{ type: 'isNotNull' }] }] },
+        // The records with no value: the field's "does not have a value" filter.
+        filter: { [filterKey ?? predicateKey]: [{ type: 'isNull' }] },
       });
     }
   }
