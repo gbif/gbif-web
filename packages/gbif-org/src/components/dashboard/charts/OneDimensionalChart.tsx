@@ -163,7 +163,8 @@ export function OneDimensionalChart({
       y: x.count,
       name: x.plainTextTitle ?? x.title,
       key: x.key,
-      filter: { [predicateKey]: [x.key] },
+      // as in the table: the search page's filter for the value, which may differ from the field
+      filter: x.filter ?? { [filterKey ?? predicateKey]: [x.key] },
       visible: x.count > 0,
       color: customColor,
     } as FacetResultRow & {

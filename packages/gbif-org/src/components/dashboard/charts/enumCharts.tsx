@@ -160,7 +160,7 @@ export function PublishingCountryCode(props: ChartProps) {
   return (
     <StandardEnumChart
       {...{
-        filterKey: 'publishingCountryCode',
+        filterKey: 'publishingCountry',
         fieldName: 'publishingCountry',
         translationTemplate: 'enums.countryCode.{key}',
         enableOther: true,

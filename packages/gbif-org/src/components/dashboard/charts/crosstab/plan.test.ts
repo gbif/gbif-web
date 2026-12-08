@@ -780,4 +780,25 @@ describe('no value, per row', () => {
     expect(t.noValueTotal).toBe(15);
     expect(t.showNoValue).toBe(true);
   });
+
+  test("rows shown in another order than the API's keep their own no value", () => {
+    // months come by count (October first) and are shown by number (January first)
+    const month = { dim: getDimension('month', 'month') };
+    const row = (key: number, total: number) => ({
+      key,
+      count: total,
+      _predicate: { type: 'equals', key: 'month', value: key },
+      occurrences: { documents: { total }, facet: { cols: [] } },
+    });
+    const months: CrosstabData = {
+      search: { documents: { total: 300 }, facet: { rows: [row(10, 200), row(1, 100)] } },
+    };
+    const counted: NoValueData = {
+      n0: { documents: { total: 50 } }, // October
+      n1: { documents: { total: 5 } }, // January
+    };
+    const t = shapeTable(months, month, country, undefined, counted);
+    expect(t.rows.map((r) => r.key)).toEqual([1, 10]);
+    expect(t.noValue).toEqual([5, 50]);
+  });
 });

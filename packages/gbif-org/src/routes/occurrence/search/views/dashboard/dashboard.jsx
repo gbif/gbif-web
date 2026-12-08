@@ -26,6 +26,15 @@ const DashboardBuilder = React.lazy(() => import('./DashboardBuilder'));
 const AvailableFiltersContext = React.createContext(/** @type {string[]} */ ([]));
 
 /**
+ * The heatmap: a click can set any of the site's filters, and only those.
+ * @param {Record<string, unknown>} props
+ */
+function CrosstabWithFilters(props) {
+  const availableFilters = useContext(AvailableFiltersContext);
+  return <charts.Crosstab interactive availableFilters={availableFilters} {...props} />;
+}
+
+/**
  * @param {{
  *   chart: React.ComponentType<any>,
  *   filter: string,
@@ -350,7 +359,7 @@ const preconfiguredCharts = {
   crosstab: {
     translation: 'dashboard.crosstab.name',
     component: ({ predicate, ...props }) => {
-      return <charts.Crosstab predicate={predicate} interactive {...props} />;
+      return <CrosstabWithFilters predicate={predicate} {...props} />;
     },
   },
   taxa: {

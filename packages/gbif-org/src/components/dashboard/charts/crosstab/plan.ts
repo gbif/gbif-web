@@ -682,10 +682,15 @@ function noValues(
   children: Bucket[][]
 ): { perRow: number[]; total: number | null } {
   const counted = (alias: string) => num(noValueData?.[alias]?.documents?.total);
+  // The counts are asked for in the API's order of the rows (`noValueVariables`); the table may show
+  // them in another (months by number, histogram buckets by value, with empty ones filled in).
+  const alias = new Map(
+    readBuckets(data?.search, 'rows', rows.dim).map((b, i) => [String(b.key), `n${i}`])
+  );
   const derivable = !cols.dim.multi && fitsOverall(data, rows, cols);
   const perRow = rowBuckets.map(
     (b, i) =>
-      counted(`n${i}`) ??
+      counted(alias.get(String(b.key)) ?? '') ??
       (derivable ? Math.max(0, b.count - sumOf(children[i].map((c) => c.count))) : 0)
   );
   const totalBuckets = readBuckets(data?.search, 'colTotals', cols.dim);

@@ -16,6 +16,7 @@ import {
   rowCardinality,
   shapeRanked,
   shapeTable,
+  type AxisPlan,
   type Layout,
   type Shade,
 } from './plan';
@@ -39,6 +40,8 @@ type CrosstabProps = Params & {
   onParamsChange?: (params: Record<string, unknown>) => void;
   handleRedirect?: (args: { filter?: Record<string, unknown> }) => void;
   interactive?: boolean;
+  /** The filters the site has. A line whose filter is excluded can't be clicked. All when not given. */
+  availableFilters?: string[];
 };
 
 /** A bucket size from the layout URL: a positive, finite number, or nothing. */
@@ -51,7 +54,14 @@ const positive = (v: unknown) =>
  * share of the row or column (relative). A click on a cell or a header filters.
  */
 function CrosstabMain(props: CrosstabProps) {
-  const { predicate, q, onParamsChange, handleRedirect, interactive = false } = props;
+  const {
+    predicate,
+    q,
+    onParamsChange,
+    handleRedirect,
+    interactive = false,
+    availableFilters,
+  } = props;
   const intl = useIntl();
   // Settings persisted in the layout come from URLs, so they are checked. Without a dashboard to keep
   // them, they are kept here.
@@ -180,10 +190,15 @@ function CrosstabMain(props: CrosstabProps) {
     });
   }
 
+  // A dimension whose filter the site excludes can't be clicked.
+  const allowed = (axis: AxisPlan): AxisPlan =>
+    !availableFilters || availableFilters.includes(axis.dim.filter)
+      ? axis
+      : { ...axis, dim: { ...axis.dim, clickable: false } };
   const common = {
     caption: title,
-    rows: loaded?.rows ?? { dim: rows },
-    cols: loaded?.cols ?? { dim: cols },
+    rows: allowed(loaded?.rows ?? { dim: rows }),
+    cols: allowed(loaded?.cols ?? { dim: cols }),
     shade,
     interactive: !!interactive && !!handleRedirect,
     onPick: (filter: Record<string, unknown[]>) => handleRedirect?.({ filter }),
