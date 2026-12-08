@@ -83,7 +83,8 @@ export function ProjectPage() {
     },
   });
 
-  const tabLinks = createTabLinks(resource);
+  const hasOccurrences = (occurrenceCount ?? 0) > 0 && !occurrenceLoading && !occurrenceError;
+  const tabLinks = createTabLinks(resource, hasOccurrences);
   const location = useLocation();
 
   return (
@@ -173,8 +174,12 @@ const staticTabLinks: Array<{ to: string; children: React.ReactNode }> = [
   { to: 'news', children: <FormattedMessage id="cms.project.newsAndEvents" /> },
 ];
 
-function createTabLinks(resource: ProjectPageFragment) {
+function createTabLinks(resource: ProjectPageFragment, hasOccurrences: boolean) {
   const tabLinks = [...staticTabLinks];
+
+  if (hasOccurrences) {
+    tabLinks.push({ to: 'metrics', children: <FormattedMessage id="phrases.metrics" /> });
+  }
 
   if (resource?.primaryLink) {
     tabLinks.push({
