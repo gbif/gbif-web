@@ -314,6 +314,44 @@ export function AgentSummary({ agent }: { agent: { type: string; value: string }
   );
 }
 
+const EVENT_EXISTS_QUERY = /* GraphQL */ `
+  query occurrenceEventExists($eventId: ID, $datasetKey: ID) {
+    event(eventId: $eventId, datasetKey: $datasetKey) {
+      eventID
+      datasetKey
+    }
+  }
+`;
+
+/**
+ * Renders the event ID as a link to the dataset event page, but only if the event exists
+ * (the event API only resolves for sampling event datasets).
+ */
+function EventIdValue({
+  value,
+  datasetKey,
+}: {
+  value: string;
+  datasetKey: string;
+}) {
+  const { data } = useQuery<
+    { event?: { eventID?: string | null } | null },
+    { eventId: string; datasetKey: string }
+  >(EVENT_EXISTS_QUERY, {
+    throwAllErrors: false,
+    variables: { eventId: value, datasetKey },
+  });
+  if (!data?.event?.eventID) return <AutomaticPropertyValue value={value} />;
+  return (
+    <DynamicLink
+      className="g-underline"
+      to={`/dataset/${datasetKey}/event/${encodeURIComponent(value)}`}
+    >
+      {value}
+    </DynamicLink>
+  );
+}
+
 export function OccurrenceSearchField(props: {
   term: OccurrenceTermFragment;
   showDetails?: boolean;
@@ -327,7 +365,11 @@ export function OccurrenceSearchField(props: {
   const { value } = props.term;
   return (
     <Field {...props}>
-      <AutomaticPropertyValue value={value} />
+      {props.filterKey === 'eventId' && !invalid ? (
+        <EventIdValue value={value} datasetKey={props.occurrence!.datasetKey} />
+      ) : (
+        <AutomaticPropertyValue value={value} />
+      )}
       {!invalid && (
         <DynamicLink
           className="g-ms-2 g-text-sm g-bg-slate-200 g-rounded g-px-1 g-inline-flex g-items-center g-gap-1 hover:g-bg-primary-200"
