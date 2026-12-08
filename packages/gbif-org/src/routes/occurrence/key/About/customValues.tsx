@@ -319,6 +319,9 @@ const EVENT_EXISTS_QUERY = /* GraphQL */ `
     event(eventId: $eventId, datasetKey: $datasetKey) {
       eventID
       datasetKey
+      humboldt {
+        abundanceCap
+      }
     }
   }
 `;
@@ -335,7 +338,7 @@ function EventIdValue({
   datasetKey: string;
 }) {
   const { data } = useQuery<
-    { event?: { eventID?: string | null } | null },
+    { event?: { eventID?: string | null; humboldt?: unknown[] | null } | null },
     { eventId: string; datasetKey: string }
   >(EVENT_EXISTS_QUERY, {
     throwAllErrors: false,
@@ -345,7 +348,9 @@ function EventIdValue({
   return (
     <DynamicLink
       className="g-underline"
-      to={`/dataset/${datasetKey}/event/${encodeURIComponent(value)}`}
+      to={`/dataset/${datasetKey}/event/${encodeURIComponent(value).replace(/%3A/gi, ':')}${
+        data.event.humboldt?.length ? '#humboldt' : ''
+      }`}
     >
       {value}
     </DynamicLink>
