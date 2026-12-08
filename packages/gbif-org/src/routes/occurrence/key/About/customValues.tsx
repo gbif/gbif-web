@@ -348,7 +348,7 @@ function EventIdValue({
   return (
     <DynamicLink
       className="g-underline"
-      to={`/dataset/${datasetKey}/event/${encodeURIComponent(value).replace(/%3A/gi, ':')}${
+      to={`/dataset/${encodeURIComponent(datasetKey)}/event/${encodeURIComponent(value).replace(/%3A/gi, ':')}${
         data.event.humboldt?.length ? '#humboldt' : ''
       }`}
     >
