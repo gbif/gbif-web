@@ -191,9 +191,9 @@ function Tip({ title, children }: { title: React.ReactNode; children: React.Reac
   );
 }
 
-/** The Total labels have the weight of the totals. */
+/** The Total labels stand out; the totals themselves have the weight of the other counts. */
 const totalLabel = 'g-font-medium g-text-slate-700';
-const totalCell = cn(rest, 'g-text-slate-700 g-font-medium');
+const totalCell = cn(rest, 'g-text-slate-700');
 /**
  * A column only as wide as its label, kept on one line ("No value"), so the short Other and No value
  * columns don't take spare width from the values.
