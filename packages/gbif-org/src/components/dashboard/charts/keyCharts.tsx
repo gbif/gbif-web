@@ -4,6 +4,8 @@ import React from 'react';
 import { MdLink } from 'react-icons/md';
 import { FormattedMessage } from 'react-intl';
 import { ChartWrapper } from './EnumChartGenerator';
+import { conceptWithParents, ConceptWithParents } from './conceptNames';
+import { conceptPath } from './conceptPath';
 import { KeyChartGenerator, VocabularyChartGenerator } from './KeyChartGenerator';
 import { FacetResultRow } from './GroupByTable';
 
@@ -23,6 +25,7 @@ type FacetEntry = {
     description?: React.ReactNode;
     accepted?: string;
     acceptedKey?: string;
+    parents?: ConceptWithParents['parents'];
   };
 };
 
@@ -310,6 +313,7 @@ export function Networks({
         detailsRoute,
         currentFilter,
         fieldName: 'networkKey',
+        multiValued: true,
         disableUnknown: false,
         disableOther: false,
         facetSize: 10,
@@ -355,21 +359,22 @@ export function EstablishmentMeans({
   currentFilter = {}, //excluding root predicate
   ...props
 }: KeyChartProps) {
-  const vocabularyLocale = 'en';
-
   return (
-    <KeyChartGenerator
+    <VocabularyChartGenerator
       {...{
         predicate,
         detailsRoute,
         currentFilter,
         fieldName: 'establishmentMeans',
-        disableUnknown: true,
+        // Facets count by lineage, so a record is counted under its concept and every broader one:
+        // the slices overlap and an Other slice would be wrong.
         disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: `concept {title: uiLabel(language: "${vocabularyLocale}")}`,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: (
           <FormattedMessage
             id="filters.establishmentMeans.name"
@@ -380,11 +385,312 @@ export function EstablishmentMeans({
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title,
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             description: x.entity?.description,
             filter: { establishmentMeans: [x.key] },
+          }));
+        },
+      }}
+      {...props}
+    />
+  );
+}
+
+export function Pathway({
+  predicate,
+  detailsRoute,
+  currentFilter = {}, //excluding root predicate
+  ...props
+}: KeyChartProps) {
+  return (
+    <VocabularyChartGenerator
+      {...{
+        predicate,
+        detailsRoute,
+        currentFilter,
+        fieldName: 'pathway',
+        // Facets count by lineage, so a record is counted under its concept and every broader one:
+        // the slices overlap and an Other slice would be wrong.
+        disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
+        facetSize: 10,
+        options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
+        includeMapPredicate: true,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
+        title: <FormattedMessage id="filters.pathway.name" defaultMessage="Pathway" />,
+        subtitleKey: 'dashboard.numberOfOccurrences',
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
+            key: x.key,
+            ...conceptPath(x.key, x.entity),
+            count: x.count,
+            occurrences: x.occurrences,
+            filter: { pathway: [x.key] },
+          }));
+        },
+      }}
+      {...props}
+    />
+  );
+}
+
+export function DegreeOfEstablishment({
+  predicate,
+  detailsRoute,
+  currentFilter = {}, //excluding root predicate
+  ...props
+}: KeyChartProps) {
+  return (
+    <VocabularyChartGenerator
+      {...{
+        predicate,
+        detailsRoute,
+        currentFilter,
+        fieldName: 'degreeOfEstablishment',
+        // Facets count by lineage, so a record is counted under its concept and every broader one:
+        // the slices overlap and an Other slice would be wrong.
+        disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
+        facetSize: 10,
+        options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
+        includeMapPredicate: true,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
+        title: (
+          <FormattedMessage
+            id="filters.degreeOfEstablishment.name"
+            defaultMessage="Degree of establishment"
+          />
+        ),
+        subtitleKey: 'dashboard.numberOfOccurrences',
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
+            key: x.key,
+            ...conceptPath(x.key, x.entity),
+            count: x.count,
+            occurrences: x.occurrences,
+            filter: { degreeOfEstablishment: [x.key] },
+          }));
+        },
+      }}
+      {...props}
+    />
+  );
+}
+
+type DatasetCategoryData = FacetQueryData & {
+  labels?: { results?: Array<{ name: string; title: string }> };
+};
+
+// The datasetCategory facet has no concept to resolve labels from, so the query fetches the
+// vocabulary's labels alongside it. A record can be in several categories, so the counts can sum
+// to more than the records with a value, and an Other slice would be wrong.
+export function DatasetCategory({
+  predicate,
+  detailsRoute,
+  currentFilter = {}, //excluding root predicate
+  ...props
+}: KeyChartProps) {
+  const GQL_QUERY = `
+    query summary($q: String, $predicate: Predicate, $hasPredicate: Predicate, $vocabularyLocale: String, $size: Int, $from: Int) {
+      search: occurrenceSearch(q: $q, predicate: $predicate) {
+        documents(size: 0) {
+          total
+        }
+        cardinality {
+          total: datasetCategory
+        }
+        facet {
+          results: datasetCategory(size: $size, from: $from) {
+            key
+            count
+            occurrences {
+              metaPredicate
+              _meta
+            }
+          }
+        }
+      }
+      isNotNull: occurrenceSearch(q: $q, predicate: $hasPredicate) {
+        documents(size: 0) {
+          total
+        }
+      }
+      labels: vocabularyConceptSearch(vocabulary: "DatasetCategory", limit: 100) {
+        results {
+          name
+          title: uiLabel(language: $vocabularyLocale)
+        }
+      }
+    }
+  `;
+
+  return (
+    <ChartWrapper
+      {...{
+        predicate,
+        detailsRoute,
+        currentFilter,
+        gqlQuery: GQL_QUERY,
+        predicateKey: 'datasetCategory',
+        multiValued: true,
+        facetSize: 10,
+        disableOther: true,
+        options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
+        title: (
+          <FormattedMessage id="filters.datasetCategory.name" defaultMessage="Dataset category" />
+        ),
+        subtitleKey: 'dashboard.numberOfOccurrences',
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          const { search, labels } = (data ?? {}) as DatasetCategoryData;
+          return search?.facet?.results?.map((x) => {
+            const title = labels?.results?.find((l) => l.name === x.key)?.title ?? x.key;
+            return {
+              key: x.key,
+              title,
+              plainTextTitle: title,
+              count: x.count,
+              occurrences: x.occurrences,
+              filter: { datasetCategory: [x.key] },
+            };
+          });
+        },
+        ...props,
+      }}
+    />
+  );
+}
+
+type LifeStageData = FacetQueryData & {
+  concepts?: { results?: Array<{ name: string } & ConceptWithParents> };
+};
+
+// The lifeStage facet has no concept to resolve labels from, so the query fetches the vocabulary
+// alongside it, as for dataset category. Facets count by lineage, so a record is counted under its
+// concept and every broader one: the slices overlap and an Other slice would be wrong.
+export function LifeStage({
+  predicate,
+  detailsRoute,
+  currentFilter = {}, //excluding root predicate
+  ...props
+}: KeyChartProps) {
+  const GQL_QUERY = `
+    query summary($q: String, $predicate: Predicate, $hasPredicate: Predicate, $vocabularyLocale: String, $size: Int, $from: Int) {
+      search: occurrenceSearch(q: $q, predicate: $predicate) {
+        documents(size: 0) {
+          total
+        }
+        cardinality {
+          total: lifeStage
+        }
+        facet {
+          results: lifeStage(size: $size, from: $from) {
+            key
+            count
+            occurrences {
+              metaPredicate
+              _meta
+            }
+          }
+        }
+      }
+      isNotNull: occurrenceSearch(q: $q, predicate: $hasPredicate) {
+        documents(size: 0) {
+          total
+        }
+      }
+      concepts: vocabularyConceptSearch(vocabulary: "LifeStage", limit: 1000) {
+        results {
+          name
+          title: uiLabel(language: $vocabularyLocale)
+          parents {
+            name
+            title: uiLabel(language: $vocabularyLocale)
+          }
+        }
+      }
+    }
+  `;
+
+  return (
+    <ChartWrapper
+      {...{
+        predicate,
+        detailsRoute,
+        currentFilter,
+        gqlQuery: GQL_QUERY,
+        predicateKey: 'lifeStage',
+        facetSize: 10,
+        disableOther: true,
+        // Higher concepts include the lower ones (facets count by lineage): the card says so.
+        hierarchical: true,
+        options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+        title: <FormattedMessage id="filters.lifeStage.name" defaultMessage="Life stage" />,
+        subtitleKey: 'dashboard.numberOfOccurrences',
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          const { search, concepts } = (data ?? {}) as LifeStageData;
+          return search?.facet?.results?.map((x) => ({
+            key: x.key,
+            ...conceptPath(
+              x.key,
+              concepts?.results?.find((c) => c.name === x.key)
+            ),
+            count: x.count,
+            occurrences: x.occurrences,
+            filter: { lifeStage: [x.key] },
+          }));
+        },
+        ...props,
+      }}
+    />
+  );
+}
+
+// There is no installation filter in occurrence search, so rows only link to the installation page.
+export function Installations({
+  predicate,
+  detailsRoute,
+  currentFilter = {}, //excluding root predicate
+  ...props
+}: KeyChartProps) {
+  return (
+    <KeyChartGenerator
+      {...{
+        predicate,
+        detailsRoute,
+        currentFilter,
+        fieldName: 'installationKey',
+        disableUnknown: true,
+        disableOther: false,
+        facetSize: 10,
+        options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
+        includeMapPredicate: true,
+        gqlEntity: `installation {title}`,
+        title: <FormattedMessage id="installation.installation" defaultMessage="Installation" />,
+        subtitleKey: 'dashboard.numberOfOccurrences',
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
+            key: x.key,
+            title: (
+              <span>
+                {x?.entity?.title ?? x.key}{' '}
+                <DynamicLink
+                  onClick={(e: React.MouseEvent) => {
+                    e.stopPropagation();
+                  }}
+                  pageId="installationKey"
+                  variables={{ key: x.key }}
+                >
+                  <MdLink />
+                </DynamicLink>
+              </span>
+            ),
+            plainTextTitle: x?.entity?.title ?? x.key,
+            count: x.count,
+            occurrences: x.occurrences,
           }));
         },
       }}
@@ -524,25 +830,24 @@ export function TypeStatus({
         detailsRoute,
         currentFilter,
         fieldName: 'typeStatus',
-        disableUnknown: true,
-        disableOther: false,
+        multiValued: true,
+        // a record can have several type statuses, so the counts can add up to more than the
+        // records with a value, and an Other slice would be wrong
+        disableOther: true,
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
         gqlEntity: `concept {
           title: uiLabel(language: $vocabularyLocale)
-          uiDefinition(language: $vocabularyLocale)
-          parents {
-            uiLabel(language: $vocabularyLocale)
-          }
         }`,
         title: <FormattedMessage id="filters.typeStatus.name" defaultMessage="Type status" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title,
-            plainTextTitle: x?.entity?.title,
+            // No path labels: almost every type status sits just below Type, so a path adds nothing.
+            title: x?.entity?.title ?? x.key,
+            plainTextTitle: x?.entity?.title ?? x.key,
             count: x.count,
             occurrences: x.occurrences,
             description: x.entity?.description,
@@ -568,29 +873,23 @@ export function Sex({
         detailsRoute,
         currentFilter,
         fieldName: 'sex',
-        disableUnknown: true,
-        disableOther: false,
+        // Facets count by lineage, so a record is counted under its concept and every broader one:
+        // the slices overlap and an Other slice would be wrong.
+        disableOther: true,
         facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
-        gqlEntity: `concept {
-          title: uiLabel(language: $vocabularyLocale)
-          uiDefinition(language: $vocabularyLocale)
-          parents {
-            uiLabel(language: $vocabularyLocale)
-          }
-        }`,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: <FormattedMessage id="filters.sex.name" defaultMessage="Sex" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
           return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            title: x?.entity?.title,
-            plainTextTitle: x?.entity?.title,
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             description: x.entity?.description,
-            filter: { datasetKey: [x.key] },
+            filter: { sex: [x.key] },
           }));
         },
       }}
@@ -634,6 +933,7 @@ export function NucleotideSequenceLength({
         currentFilter,
         gqlQuery: GQL_QUERY,
         predicateKey: 'nucleotideSequenceSequenceLength',
+        multiValued: true,
         disableUnknown: true,
         disableOther: true,
         title: (

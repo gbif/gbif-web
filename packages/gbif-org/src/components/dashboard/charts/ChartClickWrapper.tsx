@@ -1,11 +1,13 @@
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { FilterContext, FilterType } from '@/contexts/filter';
+import { useChecklistKey } from '@/hooks/useChecklistKey';
+import { searchConfig } from '@/routes/occurrence/search/searchConfig';
 import { ParamQuery, stringify } from '@/utils/querystring';
 import React, { useCallback, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { merge } from 'ts-deepmerge';
+import { applyClick, type ClickOptions } from './clickFilter';
 
-type RedirectArgs = {
+type RedirectArgs = ClickOptions & {
   filter?: Record<string, unknown>;
 };
 
@@ -25,15 +27,25 @@ export default function ChartClickWrapper({
   const location = useLocation();
   const navigate = useNavigate();
   const { filter: filterContext, setFilter } = useContext(FilterContext);
+  const checklistKey = useChecklistKey();
 
   const handleRedirect = useCallback(
-    ({ filter }: RedirectArgs) => {
+    ({ filter, ...options }: RedirectArgs) => {
       if (!filter || !interactive) return;
       if (!detailsRoute && !setFilter) {
         console.warn('ChartClickWrapper: no detailsRoute or setFilter provided');
         return;
       }
-      const mergedFilter = merge({}, filterContext, { must: { ...filter } }) as FilterType;
+      // A click narrows the filter (`applyClick`). Its predicates are built as the occurrence search
+      // builds its own; only the occurrence search has a predicate filter.
+      const mergedFilter = {
+        ...filterContext,
+        must: applyClick(filterContext?.must, filter as Record<string, unknown[]>, {
+          filterConfig: searchConfig,
+          checklistKey,
+          ...options,
+        }),
+      } as FilterType;
       if (detailsRoute) {
         const newLocation = `${detailsRoute || location.pathname}?${stringify(
           filter as ParamQuery
@@ -43,7 +55,7 @@ export default function ChartClickWrapper({
         setFilter(mergedFilter);
       }
     },
-    [detailsRoute, location.pathname, filterContext, interactive, setFilter, navigate]
+    [detailsRoute, location.pathname, filterContext, interactive, setFilter, navigate, checklistKey]
   );
 
   return (

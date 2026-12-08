@@ -35,7 +35,8 @@ function getStringChart({
     predicate,
     detailsRoute,
     currentFilter = {}, //excluding root predicate
-    disableOther = false,
+    // A record with several values can be in several slices, so what is left over isn't "other".
+    disableOther = !!rest.multiValued,
     disableUnknown = false,
     title = titleInput,
     ...props
@@ -75,6 +76,8 @@ type StringFacetEntry = {
         higherGeography?: string[];
         samplingProtocol?: string[];
         gadm?: Record<string, { gid: string; name: string }>;
+        verbatimScientificName?: string;
+        organismQuantityType?: string;
       }>;
     };
   };
@@ -97,6 +100,7 @@ export const InstitutionCodes = getStringChart({
 
 export const NucleotideSequenceTargetGene = getStringChart({
   fieldName: 'nucleotideSequenceTargetGene',
+  multiValued: true,
   title: (
     <FormattedMessage id="filters.nucleotideSequenceTargetGene.name" defaultMessage="Target gene" />
   ),
@@ -104,8 +108,22 @@ export const NucleotideSequenceTargetGene = getStringChart({
   includeMapPredicate: true,
 });
 
+export const NucleotideSequenceId = getStringChart({
+  fieldName: 'nucleotideSequenceNucleotideSequenceID',
+  multiValued: true,
+  title: (
+    <FormattedMessage
+      id="filters.nucleotideSequenceNucleotideSequenceID.name"
+      defaultMessage="Nucleotide sequence ID"
+    />
+  ),
+  options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
 export const ProjectId = getStringChart({
   fieldName: 'projectId',
+  multiValued: true,
   title: <FormattedMessage id="filters.projectId.name" defaultMessage="Project ID" />,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
   includeMapPredicate: true,
@@ -113,6 +131,7 @@ export const ProjectId = getStringChart({
 
 export const DatasetId = getStringChart({
   fieldName: 'datasetId',
+  multiValued: true,
   title: <FormattedMessage id="filters.datasetId.name" defaultMessage="Dataset ID" />,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
   includeMapPredicate: true,
@@ -171,6 +190,7 @@ export const WaterBody = getStringChart({
 
 export const IdentifiedBy = getStringChart({
   fieldName: 'identifiedBy',
+  multiValued: true,
   title: <FormattedMessage id="filters.identifiedBy.name" defaultMessage="Identified by" />,
   gqlEntity: `occurrences {documents(size: 1) {results {identifiedBy}}}`,
   transform: (data: unknown): FacetResultRow[] | undefined => {
@@ -196,6 +216,7 @@ export const IdentifiedBy = getStringChart({
 
 export const RecordedBy = getStringChart({
   fieldName: 'recordedBy',
+  multiValued: true,
   title: <FormattedMessage id="filters.recordedBy.name" defaultMessage="Recorded by" />,
   gqlEntity: `occurrences {documents(size: 1) {results {recordedBy}}}`,
   transform: (data: unknown): FacetResultRow[] | undefined => {
@@ -220,6 +241,7 @@ export const RecordedBy = getStringChart({
 
 export const Preparations = getStringChart({
   fieldName: 'preparations',
+  multiValued: true,
   title: <FormattedMessage id="filters.preparations.name" defaultMessage="Preparations" />,
   gqlEntity: `occurrences {documents(size: 1) {results {preparations}}}`,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
@@ -236,6 +258,7 @@ export const OrganismId = getStringChart({
 export const HigherGeography = getStringChart({
   showFreeTextWarning: true,
   fieldName: 'higherGeography',
+  multiValued: true,
   title: <FormattedMessage id="filters.higherGeography.name" defaultMessage="Higher geography" />,
   gqlEntity: `occurrences {documents(size: 1) {results {higherGeography}}}`,
   transform: (data: unknown): FacetResultRow[] | undefined => {
@@ -293,6 +316,7 @@ export const SampleSizeUnit = getStringChart({
 
 export const SamplingProtocol = getStringChart({
   fieldName: 'samplingProtocol',
+  multiValued: true,
   showFreeTextWarning: true,
   title: <FormattedMessage id="filters.samplingProtocol.name" defaultMessage="Sampling protocol" />,
   gqlEntity: `occurrences {documents(size: 1) {results {samplingProtocol}}}`,
@@ -348,6 +372,7 @@ export const SamplingProtocol = getStringChart({
 
 export const Lithostratigraphy = getStringChart({
   fieldName: 'lithostratigraphy',
+  multiValued: true,
   showFreeTextWarning: true,
   title: (
     <FormattedMessage id="filters.lithostratigraphy.name" defaultMessage="Lithostratigraphy" />
@@ -358,8 +383,126 @@ export const Lithostratigraphy = getStringChart({
 
 export const Biostratigraphy = getStringChart({
   fieldName: 'biostratigraphy',
+  multiValued: true,
   showFreeTextWarning: true,
   title: <FormattedMessage id="filters.biostratigraphy.name" defaultMessage="Biostratigraphy" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const RecordNumber = getStringChart({
+  fieldName: 'recordNumber',
+  title: <FormattedMessage id="filters.recordNumber.name" defaultMessage="Record number" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const FieldNumber = getStringChart({
+  fieldName: 'fieldNumber',
+  title: <FormattedMessage id="filters.fieldNumber.name" defaultMessage="Field number" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const ParentEventId = getStringChart({
+  fieldName: 'parentEventId',
+  title: <FormattedMessage id="filters.parentEventId.name" defaultMessage="Parent event ID" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const Programme = getStringChart({
+  fieldName: 'programme',
+  title: <FormattedMessage id="filters.programme.name" defaultMessage="Programme" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const Locality = getStringChart({
+  fieldName: 'locality',
+  showFreeTextWarning: true,
+  title: <FormattedMessage id="filters.locality.name" defaultMessage="Locality" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const Island = getStringChart({
+  fieldName: 'island',
+  showFreeTextWarning: true,
+  title: <FormattedMessage id="filters.island.name" defaultMessage="Island" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const IslandGroup = getStringChart({
+  fieldName: 'islandGroup',
+  showFreeTextWarning: true,
+  title: <FormattedMessage id="filters.islandGroup.name" defaultMessage="Island group" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+export const GeoreferencedBy = getStringChart({
+  fieldName: 'georeferencedBy',
+  multiValued: true,
+  showFreeTextWarning: true,
+  title: <FormattedMessage id="filters.georeferencedBy.name" defaultMessage="Georeferenced by" />,
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+// The facet keys for verbatimScientificName are lower cased, so the displayed value is taken from a sample record.
+export const VerbatimScientificName = getStringChart({
+  fieldName: 'verbatimScientificName',
+  showFreeTextWarning: true,
+  title: (
+    <FormattedMessage
+      id="filters.verbatimScientificName.name"
+      defaultMessage="Verbatim scientific name"
+    />
+  ),
+  gqlEntity: `occurrences {documents(size: 1) {results {verbatimScientificName}}}`,
+  transform: (data: unknown): FacetResultRow[] | undefined => {
+    return (data as StringFacetData)?.search?.facet?.results?.map((x) => {
+      const title = x?.entity?.documents?.results?.[0]?.verbatimScientificName ?? x.key;
+      return {
+        key: x.key,
+        count: x.count,
+        occurrences: x.occurrences,
+        title,
+        plainTextTitle: title,
+        filter: { verbatimScientificName: [title] },
+      };
+    });
+  },
+  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+  includeMapPredicate: true,
+});
+
+// The facet keys for organismQuantityType are lower cased, so the displayed value is taken from a sample record.
+export const OrganismQuantityType = getStringChart({
+  fieldName: 'organismQuantityType',
+  showFreeTextWarning: true,
+  title: (
+    <FormattedMessage
+      id="filters.organismQuantityType.name"
+      defaultMessage="Organism quantity type"
+    />
+  ),
+  gqlEntity: `occurrences {documents(size: 1) {results {organismQuantityType}}}`,
+  transform: (data: unknown): FacetResultRow[] | undefined => {
+    return (data as StringFacetData)?.search?.facet?.results?.map((x) => {
+      const title = x?.entity?.documents?.results?.[0]?.organismQuantityType ?? x.key;
+      return {
+        key: x.key,
+        count: x.count,
+        occurrences: x.occurrences,
+        title,
+        plainTextTitle: title,
+        filter: { organismQuantityType: [title] },
+      };
+    });
+  },
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
   includeMapPredicate: true,
 });

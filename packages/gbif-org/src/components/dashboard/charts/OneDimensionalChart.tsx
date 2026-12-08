@@ -90,12 +90,18 @@ type OneDimensionalChartProps = {
   transform?: (data: unknown) => FacetResultRow[] | undefined;
   currentFilter?: Record<string, unknown>;
   filterKey?: string;
-  handleRedirect?: (args: { filter?: Record<string, unknown> }) => void;
+  handleRedirect?: (args: { filter?: Record<string, unknown>; predicateFilter?: boolean }) => void;
+  /** The search page has a predicate filter (`applyClick`); literature search doesn't. */
+  predicateFilter?: boolean;
   visibilityThreshold?: number;
   interactive?: boolean;
   setView?: (view: ChartView) => void;
   view?: ChartView;
   showFreeTextWarning?: boolean;
+  /** The values form a hierarchy in which a higher level includes the levels below: say so. */
+  hierarchical?: boolean;
+  /** The field is a list, so a record can be counted under several values: say so. */
+  multiValued?: boolean;
   value2colorMap?: Record<string, string>;
   [key: string]: unknown;
 };
@@ -113,12 +119,15 @@ export function OneDimensionalChart({
   subtitleKey,
   transform,
   filterKey,
-  handleRedirect,
+  handleRedirect: redirect,
+  predicateFilter = true,
   visibilityThreshold = -1,
   interactive = false,
   setView: setUserView,
   view: userView,
   showFreeTextWarning,
+  hierarchical,
+  multiValued,
   value2colorMap,
   ...props
 }: OneDimensionalChartProps) {
@@ -129,6 +138,10 @@ export function OneDimensionalChart({
     setUserView
   );
   const intl = useIntl();
+  // Where the search page has no predicate filter, a click can only replace (`applyClick`).
+  const handleRedirect = redirect
+    ? (args: { filter?: Record<string, unknown> }) => redirect({ ...args, predicateFilter })
+    : undefined;
   const { theme } = useConfig();
   const facetResults = useFacets(facetQuery);
   const showChart = (facetResults?.results?.length ?? 0) > 0;
@@ -150,7 +163,8 @@ export function OneDimensionalChart({
       y: x.count,
       name: x.plainTextTitle ?? x.title,
       key: x.key,
-      filter: { [predicateKey]: [x.key] },
+      // as in the table: the search page's filter for the value, which may differ from the field
+      filter: x.filter ?? { [filterKey ?? predicateKey]: [x.key] },
       visible: x.count > 0,
       color: customColor,
     } as FacetResultRow & {
@@ -167,7 +181,7 @@ export function OneDimensionalChart({
   if (data && (notEmptyResults?.length ?? 0) <= visibilityThreshold) return null;
 
   if (view === 'PIE') {
-    if (!disableOther && otherCount) {
+    if (!disableOther && otherCount > 0) {
       data?.push({
         key: '__other__',
         count: otherCount,
@@ -175,7 +189,8 @@ export function OneDimensionalChart({
         name: intl.formatMessage({ id: 'dashboard.other' }),
         color: chartPatterns.OTHER as unknown as string,
         visible: true,
-        filter: { [predicateKey]: [] },
+        // "Other" is many values, not one to narrow to: a click on it does nothing.
+        filter: undefined,
       });
     }
     if (showUnknownInChart && emptyCount) {
@@ -186,7 +201,8 @@ export function OneDimensionalChart({
         name: intl.formatMessage({ id: 'dashboard.unknown' }),
         visible: true,
         color: chartPatterns.UNKNOWN as unknown as string,
-        filter: { mustNot: [{ [predicateKey]: [{ type: 'isNotNull' }] }] },
+        // The records with no value: the field's "does not have a value" filter.
+        filter: { [filterKey ?? predicateKey]: [{ type: 'isNull' }] },
       });
     }
   }
@@ -304,6 +320,14 @@ export function OneDimensionalChart({
     messages.push('dashboard.notVocabularyWarning');
   }
 
+  if (multiValued) {
+    messages.push('dashboard.multiValueNote');
+  }
+
+  if (hierarchical) {
+    messages.push('dashboard.hierarchyNote');
+  }
+
   if (!disableUnknown) {
     messages.push(
       <div>
@@ -405,7 +429,7 @@ type ChartMessagesProps = {
 export function ChartMessages({ messages = [] }: ChartMessagesProps) {
   if (!messages || messages.length === 0) return null;
   return (
-    <div className="g-text-slate-400 g-text-sm hover:g-text-slate-800 p:g-my-1 g-transition-colors">
+    <div className="g-text-slate-500 g-text-sm hover:g-text-slate-800 p:g-my-1 g-transition-colors">
       {messages.map((message, i) => {
         const isString = typeof message === 'string';
         return (

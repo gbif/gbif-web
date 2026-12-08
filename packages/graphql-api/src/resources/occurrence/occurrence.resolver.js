@@ -194,6 +194,10 @@ const OccurrenceCardinality = cardinalityFields.reduce(cardinalityReducer, {});
 // (nucleotideSequenceTargetGene) but the es-api metric key must be the dotted
 // nucleotideSequence.targetGene so metric2aggs builds a nested aggregation.
 OccurrenceCardinality.nucleotideSequenceTargetGene = getCardinality('nucleotideSequence.targetGene', getSourceSearch);
+OccurrenceCardinality.nucleotideSequenceNucleotideSequenceID = getCardinality(
+  'nucleotideSequence.nucleotideSequenceID',
+  getSourceSearch,
+);
 
 // there are also many fields that support histograms. Generate them all.
 const histogramReducer = (dictionary, fieldName) => {
