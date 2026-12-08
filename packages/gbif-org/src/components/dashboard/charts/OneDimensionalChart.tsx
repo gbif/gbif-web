@@ -181,7 +181,7 @@ export function OneDimensionalChart({
   if (data && (notEmptyResults?.length ?? 0) <= visibilityThreshold) return null;
 
   if (view === 'PIE') {
-    if (!disableOther && otherCount) {
+    if (!disableOther && otherCount > 0) {
       data?.push({
         key: '__other__',
         count: otherCount,

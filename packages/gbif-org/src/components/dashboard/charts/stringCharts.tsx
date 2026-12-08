@@ -35,7 +35,8 @@ function getStringChart({
     predicate,
     detailsRoute,
     currentFilter = {}, //excluding root predicate
-    disableOther = false,
+    // A record with several values can be in several slices, so what is left over isn't "other".
+    disableOther = !!rest.multiValued,
     disableUnknown = false,
     title = titleInput,
     ...props
@@ -443,6 +444,7 @@ export const IslandGroup = getStringChart({
 
 export const GeoreferencedBy = getStringChart({
   fieldName: 'georeferencedBy',
+  multiValued: true,
   showFreeTextWarning: true,
   title: <FormattedMessage id="filters.georeferencedBy.name" defaultMessage="Georeferenced by" />,
   options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],

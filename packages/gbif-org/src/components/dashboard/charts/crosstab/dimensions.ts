@@ -129,7 +129,7 @@ export const dimensions: Dimension[] = [
   // People
   terms('recordedBy', 'filters.recordedBy.name', { multi: true }),
   terms('identifiedBy', 'filters.identifiedBy.name', { multi: true }),
-  terms('georeferencedBy', 'filters.georeferencedBy.name'),
+  terms('georeferencedBy', 'filters.georeferencedBy.name', { multi: true }),
   // Event and sampling
   terms('eventId', 'filters.eventId.name'),
   terms('parentEventId', 'filters.parentEventId.name'),
