@@ -10,6 +10,7 @@ import { cssColour, inkFor, makeScale } from './colour';
 import {
   canFilter,
   canFilterCell,
+  pathLabel,
   cellFilter,
   lineFilter,
   asShown,
@@ -246,7 +247,7 @@ function RowHeader({
 }) {
   // A vocabulary row reads with its broader concepts (Larva ❯ Caterpillar), as in the vocabulary charts.
   const names = [...(line.path ?? []), line.label];
-  const label = names.join(' ❯ ');
+  const label = pathLabel(line);
   return (
     <Tip title={label}>
       <th scope="row" className={cn(th, 'g-align-middle g-whitespace-nowrap')}>
@@ -296,10 +297,11 @@ export function Heatmap({ table, ...common }: CommonProps & { table: Table }) {
                 {f.corner(common.rowLabel, common.colLabel)}
               </th>
               {table.cols.map((c, j) => (
-                <ColumnHeader key={j} label={c.label}>
+                // A vocabulary column shows its own name, with its broader concepts on hover.
+                <ColumnHeader key={j} label={pathLabel(c)}>
                   <Pickable
                     on={interactive && canFilter(cols)}
-                    label={c.label}
+                    label={pathLabel(c)}
                     onClick={() => onPick(lineFilter(cols, c.key))}
                   >
                     {cutLabel(c.label)}
@@ -327,7 +329,7 @@ export function Heatmap({ table, ...common }: CommonProps & { table: Table }) {
                 <RowHeader line={r} axis={rows} common={common} />
                 {table.cols.map((c, j) => {
                   const n = table.counts[i][j];
-                  const title = f.cell(r.label, c.label, n, r.count);
+                  const title = f.cell(pathLabel(r), pathLabel(c), n, r.count);
                   return (
                     <Cell
                       key={j}
@@ -335,8 +337,13 @@ export function Heatmap({ table, ...common }: CommonProps & { table: Table }) {
                       scale={scale}
                       tip={
                         shade === 'column'
-                          ? f.cellTip(c.label, n, measure('column', n, r.count, c.count), 'column')
-                          : f.cellTip(c.label, n, measure('row', n, r.count, c.count), 'row')
+                          ? f.cellTip(
+                              pathLabel(c),
+                              n,
+                              measure('column', n, r.count, c.count),
+                              'column'
+                            )
+                          : f.cellTip(pathLabel(c), n, measure('row', n, r.count, c.count), 'row')
                       }
                       // An empty cell shows the table's grey with a muted 0.
                       className={n > 0 ? undefined : 'g-text-slate-400'}
@@ -487,13 +494,13 @@ export function RankedHeatmap({ table, ...common }: CommonProps & { table: Ranke
                   const item = r.items[k - 1];
                   if (!item) return <td key={k} className={grid} />;
                   const share = r.count ? item.count / r.count : 0;
-                  const title = f.cell(r.label, item.label, item.count, r.count);
+                  const title = f.cell(pathLabel(r), pathLabel(item), item.count, r.count);
                   return (
                     <Cell
                       key={k}
                       intensity={intensity(value(item.count, r.count)) || MIN_INTENSITY}
                       scale={scale}
-                      tip={f.cellTip(item.label, item.count, share, 'row')}
+                      tip={f.cellTip(pathLabel(item), item.count, share, 'row')}
                       className="g-text-start g-min-w-[7rem] g-max-w-[10rem]"
                     >
                       <Pickable
