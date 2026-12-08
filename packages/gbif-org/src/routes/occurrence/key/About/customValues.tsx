@@ -1,5 +1,6 @@
 import { AutomaticPropertyValue, Term as T, Value as V } from '@/components/properties';
 import {
+  DatasetType,
   OccurrenceQuery,
   OccurrenceTermFragment,
   PersonKeyQuery,
@@ -314,34 +315,11 @@ export function AgentSummary({ agent }: { agent: { type: string; value: string }
   );
 }
 
-const EVENT_EXISTS_QUERY = /* GraphQL */ `
-  query occurrenceEventExists($eventId: ID, $datasetKey: ID) {
-    event(eventId: $eventId, datasetKey: $datasetKey) {
-      eventID
-      datasetKey
-    }
-  }
-`;
-
 /**
- * Renders the event ID as a link to the dataset event page, but only if the event exists
- * (the event API only resolves for sampling event datasets).
+ * Renders the event ID as a link to the dataset event page for sampling event datasets.
+ * If the event does not exist, that is considered a data issue.
  */
-function EventIdValue({
-  value,
-  datasetKey,
-}: {
-  value: string;
-  datasetKey: string;
-}) {
-  const { data } = useQuery<
-    { event?: { eventID?: string | null } | null },
-    { eventId: string; datasetKey: string }
-  >(EVENT_EXISTS_QUERY, {
-    throwAllErrors: false,
-    variables: { eventId: value, datasetKey },
-  });
-  if (!data?.event?.eventID) return <AutomaticPropertyValue value={value} />;
+function EventIdValue({ value, datasetKey }: { value: string; datasetKey: string }) {
   return (
     <DynamicLink
       className="g-underline"
@@ -365,7 +343,9 @@ export function OccurrenceSearchField(props: {
   const { value } = props.term;
   return (
     <Field {...props}>
-      {props.filterKey === 'eventId' && !invalid ? (
+      {props.filterKey === 'eventId' &&
+      !invalid &&
+      props.occurrence?.dataset?.type === DatasetType.SamplingEvent ? (
         <EventIdValue value={value} datasetKey={props.occurrence!.datasetKey} />
       ) : (
         <AutomaticPropertyValue value={value} />
