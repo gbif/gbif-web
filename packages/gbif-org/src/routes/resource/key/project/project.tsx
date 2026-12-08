@@ -22,6 +22,12 @@ import { useNotifyOfPartialDataIfErrors } from '@/routes/rootErrorPage';
 import PageMetaData from '@/components/PageMetaData';
 import { apiConstants } from '@/config/apiConstants';
 
+export type ProjectOutletContext = {
+  occurrenceCount?: number;
+  occurrenceLoading: boolean;
+  occurrenceError?: unknown;
+};
+
 export const ProjectPageSkeleton = ArticleSkeleton;
 
 fragmentManager.register(/* GraphQL */ `
@@ -83,7 +89,8 @@ export function ProjectPage() {
     },
   });
 
-  const tabLinks = createTabLinks(resource);
+  const hasOccurrences = (occurrenceCount ?? 0) > 0 && !occurrenceLoading && !occurrenceError;
+  const tabLinks = createTabLinks(resource, hasOccurrences);
   const location = useLocation();
 
   return (
@@ -159,7 +166,11 @@ export function ProjectPage() {
           <Tabs className="g-mt-6" links={tabLinks} />
         </ArticleTextContainer>
 
-        <Outlet />
+        <Outlet
+          context={
+            { occurrenceCount, occurrenceLoading, occurrenceError } satisfies ProjectOutletContext
+          }
+        />
       </PageContainer>
 
       <FundingBanner resource={resource} />
@@ -173,7 +184,7 @@ const staticTabLinks: Array<{ to: string; children: React.ReactNode }> = [
   { to: 'news', children: <FormattedMessage id="cms.project.newsAndEvents" /> },
 ];
 
-function createTabLinks(resource: ProjectPageFragment) {
+function createTabLinks(resource: ProjectPageFragment, hasOccurrences: boolean) {
   const tabLinks = [...staticTabLinks];
 
   if (resource?.primaryLink) {
@@ -185,6 +196,11 @@ function createTabLinks(resource: ProjectPageFragment) {
         </span>
       ),
     });
+  }
+
+  // appended last so the tab appearing after the async count never shifts the other tabs
+  if (hasOccurrences) {
+    tabLinks.push({ to: 'metrics', children: <FormattedMessage id="phrases.metrics" /> });
   }
 
   return tabLinks;
