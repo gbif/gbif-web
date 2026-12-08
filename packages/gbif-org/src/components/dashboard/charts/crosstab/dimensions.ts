@@ -142,9 +142,6 @@ export const dimensions: Dimension[] = [
   terms('organismQuantityType', 'filters.organismQuantityType.name'),
   terms('preparations', 'filters.preparations.name', { multi: true }),
   terms('verbatimScientificName', 'filters.verbatimScientificName.name'),
-  terms('nucleotideSequenceTargetGene', 'filters.nucleotideSequenceTargetGene.name', {
-    multi: true,
-  }),
   // Place
   terms('stateProvince', 'filters.stateProvince.name'),
   terms('waterBody', 'filters.waterBody.name'),
