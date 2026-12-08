@@ -348,7 +348,7 @@ export function OccurrenceSearchField(props: {
     import.meta.env.PUBLIC_ENABLE_SAMPLING_EVENT_BROWSER === 'enabled';
   return (
     <Field {...props}>
-      {props.filterKey === 'eventId' &&
+      {(props.filterKey === 'eventId' || props.filterKey === 'parentEventId') &&
       !invalid &&
       showEventLinks &&
       props.occurrence?.dataset?.type === DatasetType.SamplingEvent ? (
