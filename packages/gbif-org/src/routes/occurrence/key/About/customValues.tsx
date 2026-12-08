@@ -338,15 +338,21 @@ export function OccurrenceSearchField(props: {
   onlyShowVerbatim?: boolean;
   occurrence: OccurrenceQuery['occurrence'];
 }) {
+  const config = useConfig();
   if (!props.term) return null;
   const invalid = !props.filterKey || !props.filterValue || !props.occurrence?.datasetKey;
   const { value } = props.term;
+  // the dataset event pages are only available when the sampling event browser is enabled
+  const showEventLinks =
+    !!config.datasetKey?.showEvents &&
+    import.meta.env.PUBLIC_ENABLE_SAMPLING_EVENT_BROWSER === 'enabled';
   return (
     <Field {...props}>
       {props.filterKey === 'eventId' &&
       !invalid &&
+      showEventLinks &&
       props.occurrence?.dataset?.type === DatasetType.SamplingEvent ? (
-        <EventIdValue value={value} datasetKey={props.occurrence!.datasetKey} />
+        <EventIdValue value={value} datasetKey={props.occurrence?.datasetKey ?? ''} />
       ) : (
         <AutomaticPropertyValue value={value} />
       )}
