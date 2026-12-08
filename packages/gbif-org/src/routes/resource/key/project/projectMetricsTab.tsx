@@ -1,11 +1,13 @@
-import { useCount } from '@/components/count';
-import { apiConstants } from '@/config/apiConstants';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ClientSideOnly } from '@/components/clientSideOnly';
 import * as charts from '@/components/dashboard';
 import DashBoardLayout from '@/components/dashboard/DashboardLayout';
 import { MapWidget } from '@/components/maps/mapWidget';
 import { DynamicLink } from '@/reactRouterPlugins';
 import { FormattedMessage } from 'react-intl';
+import { useOutletContext } from 'react-router-dom';
+import { NoResultsTab } from '../components/noResultsTab';
+import type { ProjectOutletContext } from './project';
 import { ArticleContainer } from '../components/articleContainer';
 import { ArticleTextContainer } from '../components/articleTextContainer';
 import { useProjectKeyLoaderData } from '.';
@@ -13,10 +15,30 @@ import { useProjectKeyLoaderData } from '.';
 export function ProjectMetricsTab() {
   const { resource } = useProjectKeyLoaderData();
   const projectId = resource.projectId;
-  const { count } = useCount({
-    apiEndpoint: apiConstants.occurrenceSearch,
-    params: { projectId: [projectId!] },
-  });
+  const {
+    occurrenceCount: count,
+    occurrenceLoading,
+    occurrenceError,
+  } = useOutletContext<ProjectOutletContext>();
+
+  if (occurrenceLoading || (typeof count === 'undefined' && !occurrenceError && projectId)) {
+    return (
+      <ArticleContainer className="g-bg-slate-100">
+        <ArticleTextContainer className="g-max-w-screen-xl">
+          <Skeleton className="g-h-64 g-w-full" />
+        </ArticleTextContainer>
+      </ArticleContainer>
+    );
+  }
+
+  if (!projectId || occurrenceError || !count) {
+    return (
+      <NoResultsTab>
+        <FormattedMessage id="dashboard.noData" />
+      </NoResultsTab>
+    );
+  }
+
   const predicate = {
     type: 'equals',
     key: 'projectId',
