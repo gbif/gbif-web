@@ -544,22 +544,23 @@ export function OccurrenceKey() {
                     )
                   }
                 >
-                  {occurrence.volatile?.features?.isSpecimen && (
-                    <DynamicLink
-                      pageId="occurrenceSearch"
-                      searchParams={{ basisOfRecord: ['PRESERVED_SPECIMEN', 'FOSSIL_SPECIMEN'] }}
-                    >
-                      <FormattedMessage id="occurrenceDetails.specimen" defaultMessage="Specimen" />
-                    </DynamicLink>
-                  )}
-                  {!occurrence.volatile?.features?.isSpecimen && (
-                    <DynamicLink pageId="occurrenceSearch">
+                  <DynamicLink
+                    pageId="occurrenceSearch"
+                    searchParams={
+                      occurrence.basisOfRecord
+                        ? { basisOfRecord: [occurrence.basisOfRecord] }
+                        : undefined
+                    }
+                  >
+                    {occurrence.basisOfRecord ? (
+                      <FormattedMessage id={`enums.basisOfRecord.${occurrence.basisOfRecord}`} />
+                    ) : (
                       <FormattedMessage
                         id="occurrenceDetails.occurrence"
                         defaultMessage="Occurrence"
                       />
-                    </DynamicLink>
-                  )}
+                    )}
+                  </DynamicLink>
                 </ArticlePreTitle>
 
                 <ArticleTitle className="lg:g-text-3xl" dir={locale.textDirection ?? 'ltr'}>
