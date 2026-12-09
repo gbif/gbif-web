@@ -1,5 +1,5 @@
 import { useChecklistKey } from '@/hooks/useChecklistKey';
-import { DynamicLink } from '@/reactRouterPlugins';
+import { DynamicLink, useI18n } from '@/reactRouterPlugins';
 import React from 'react';
 import { MdLink } from 'react-icons/md';
 import { FormattedMessage } from 'react-intl';
@@ -8,7 +8,10 @@ import { conceptWithParents, ConceptWithParents } from './conceptNames';
 import { conceptPath } from './conceptPath';
 import { KeyChartGenerator, VocabularyChartGenerator } from './KeyChartGenerator';
 import { FacetResultRow } from './GroupByTable';
-import useQuery from '@/hooks/useQuery';
+import { useConfig } from '@/config/config';
+import { GraphQLService } from '@/services/graphQLService';
+import { Card, CardContent, CardTitle } from '@/components/ui/smallCard';
+import { CardHeader } from '../shared';
 import { resolveInterval } from './crosstab/plan';
 
 type KeyChartProps = {
@@ -900,6 +903,48 @@ export function Sex({
   );
 }
 
+type SequenceLengthStats = { min?: number | null; max?: number | null };
+
+/**
+ * Minimum and maximum sequence length under the filter. `settled` is true only when `value` (or a
+ * failure) answers the filter as it is now: after a change the old stats are not used for the new
+ * filter, so no request goes out with a bin width that belongs to another range.
+ */
+function useSequenceLengthStats(query: string, variables: { q?: unknown; predicate?: unknown }) {
+  const config = useConfig();
+  const { locale } = useI18n();
+  const signature = JSON.stringify(variables);
+  const [answer, setAnswer] = React.useState<{ signature: string; value?: SequenceLengthStats }>();
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const service = new GraphQLService({
+      endpoint: config.graphqlEndpoint,
+      locale: locale.cmsLocale || locale.code,
+      abortSignal: controller.signal,
+    });
+    service
+      .query<unknown, typeof variables>(query, variables)
+      .then((response) => response.json())
+      .then((body) => {
+        if (controller.signal.aborted) return;
+        const value = (body as { data?: { search?: { stats?: { length?: SequenceLengthStats } } } })
+          ?.data?.search?.stats?.length;
+        setAnswer({ signature, value });
+      })
+      .catch(() => {
+        // a failure settles too, with no stats: the chart falls back to a fixed bin width
+        if (!controller.signal.aborted) setAnswer({ signature });
+      });
+    return () => controller.abort();
+    // the signature stands for the variables
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature, query, config.graphqlEndpoint, locale.cmsLocale, locale.code]);
+
+  const settled = answer?.signature === signature;
+  return { settled, value: settled ? answer?.value : undefined };
+}
+
 type SequenceLengthData = {
   search?: {
     facet?: { results?: { interval?: number; buckets?: Array<{ key: string; count: number }> } };
@@ -914,9 +959,10 @@ export function NucleotideSequenceLength({
   predicate,
   detailsRoute,
   currentFilter = {}, // excluding root predicate
-  q,
+  q: qUntyped,
   ...props
 }: KeyChartProps) {
+  const q = qUntyped as string | undefined;
   const STATS_QUERY = `
     query sequenceLengthStats($q: String, $predicate: Predicate) {
       search: occurrenceSearch(q: $q, predicate: $predicate) {
@@ -924,18 +970,14 @@ export function NucleotideSequenceLength({
       }
     }
   `;
-  const { data: statsData, error: statsError } = useQuery<
-    { search?: { stats?: { length?: { min?: number | null; max?: number | null } } } },
-    { q?: unknown; predicate?: unknown }
-  >(STATS_QUERY, { variables: { q, predicate }, keepDataWhileLoading: true });
-  const stats = statsData?.search?.stats?.length;
+  const stats = useSequenceLengthStats(STATS_QUERY, { q, predicate });
   // Without usable stats (failed, or no values) fall back to the old fixed width of 100: a width of 1
   // over lengths that can reach tens of thousands of bp would be thousands of bars.
-  const hasRange = stats?.min != null && stats?.max != null && stats.max > stats.min;
-  const interval = hasRange ? resolveInterval(stats).interval : 100;
-  const minLength = stats?.min ?? undefined;
-  const maxLength = stats?.max ?? undefined;
-  const ready = !!statsData || !!statsError;
+  const hasRange =
+    stats.value?.min != null && stats.value?.max != null && stats.value.max > stats.value.min;
+  const interval = hasRange ? resolveInterval(stats.value).interval : 100;
+  const minLength = stats.value?.min ?? undefined;
+  const maxLength = stats.value?.max ?? undefined;
 
   const GQL_QUERY = `
     query summary($q: String, $predicate: Predicate){
@@ -955,7 +997,27 @@ export function NucleotideSequenceLength({
       }
     }
   `;
-  if (!ready) return null;
+  // The bin width depends on the stats of the current filter, so the buckets are asked for only once
+  // those have arrived. Until then the card shows what any card shows while it loads.
+  if (!stats.settled) {
+    return (
+      <Card loading>
+        <CardHeader>
+          <CardTitle>
+            <FormattedMessage
+              id="filters.nucleotideSequenceSequenceLength.name"
+              defaultMessage="Sequence length"
+            />
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="g-text-center g-text-slate-400">
+            <FormattedMessage id="dashboard.noData" defaultMessage="No data" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
   return (
     <ChartWrapper
       {...{
