@@ -255,7 +255,7 @@ export const gbifConfig: Config = {
   },
   occurrenceSearch: {
     mapSettings: {
-      userLocationEnabled: false,
+      userLocationEnabled: true,
     },
     excludedFilters: [],
     // highlightedFilters: [
