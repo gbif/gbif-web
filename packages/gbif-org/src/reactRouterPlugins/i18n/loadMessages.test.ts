@@ -32,11 +32,11 @@ describe('loadTranslationsEntry caching', () => {
     const { resolveMessagesPath } = await freshModule();
 
     expect(await resolveMessagesPath(config, locale)).toBe('/en.json?v=old');
-    vi.setSystemTime(Date.now() + 9 * 60 * 1000);
+    vi.setSystemTime(Date.now() + 30 * 1000);
     expect(await resolveMessagesPath(config, locale)).toBe('/en.json?v=old');
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    vi.setSystemTime(Date.now() + 2 * 60 * 1000);
+    vi.setSystemTime(Date.now() + 31 * 1000);
     expect(await resolveMessagesPath(config, locale)).toBe('/en.json?v=new');
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -61,6 +61,21 @@ describe('loadTranslationsEntry caching', () => {
 
     // ...but expires well before a successful load would, so recovery is quick.
     vi.setSystemTime(Date.now() + 15 * 1000);
+    expect(await resolveMessagesPath(config, locale)).toBe('/en.json?v=live');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps serving the last good entry when a refresh fails', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => entry('live') })
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { resolveMessagesPath } = await freshModule();
+
+    expect(await resolveMessagesPath(config, locale)).toBe('/en.json?v=live');
+    vi.setSystemTime(Date.now() + 61 * 1000);
     expect(await resolveMessagesPath(config, locale)).toBe('/en.json?v=live');
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
