@@ -1,17 +1,18 @@
 import config from '../config';
 
-const translationEndpoint = config.translations || 'https://react-components.gbif.org/lib/translations';
+const translationEndpoint =
+  config.translations || 'https://react-components.gbif.org/lib/translations';
 
 // Per-language in-memory cache of the bundled translations file. We cache the
 // in-flight promise so concurrent first requests for the same language share
-// one HTTP call, and once it resolves all later requests get it for free for
-// a short period (TTL_MS), after which the file is refetched so that newly published
-// translations show up without restarting the process.
+// one HTTP call. Entries expire after TTL_MS because the translation files are
+// republished independently of this service (served with max-age=60), so new
+// translations show up without a restart.
 const cache = new Map();
+// Last successfully loaded dictionary per language, served if a refresh fails.
+const lastGood = new Map();
 
-// The translation files are mutable and republished independently of this service
-// (served with max-age=60), so cached entries must expire.
-const TTL_MS = 5 * 60 * 1000;
+const TTL_MS = 60_000;
 
 // How long to wait before allowing a retry after a failed load (ms).
 const RETRY_COOLDOWN_MS = 60_000;
@@ -38,34 +39,38 @@ async function fetchWithRetry(url) {
     } catch (err) {
       lastErr = err;
       // eslint-disable-next-line no-console
-      console.warn(`Translation fetch attempt ${attempt + 1}/${MAX_RETRIES} failed for ${url}: ${err.message}`);
+      console.warn(
+        `Translation fetch attempt ${
+          attempt + 1
+        }/${MAX_RETRIES} failed for ${url}: ${err.message}`,
+      );
     }
   }
   throw lastErr;
 }
 
 function loadLanguage(lang) {
-  if (cache.has(lang)) return cache.get(lang);
+  const cached = cache.get(lang);
+  if (cached && Date.now() < cached.expiresAt) return cached.promise;
   const url = `${translationEndpoint}/${lang}.json`;
-  const promise = fetchWithRetry(url)
+  const entry = { expiresAt: Date.now() + TTL_MS };
+  entry.promise = fetchWithRetry(url)
     .then((data) => {
-      // Successful load: expire it so later publishes are picked up.
-      setTimeout(() => {
-        if (cache.get(lang) === promise) cache.delete(lang);
-      }, TTL_MS).unref?.();
+      lastGood.set(lang, data);
       return data;
     })
     .catch((err) => {
-      // All retries exhausted. Evict the cache entry so a future request can
-      // try again after the cooldown period rather than failing forever.,
-
+      // All retries exhausted. Keep serving the previous dictionary if we have
+      // one, and retry after the cooldown rather than failing forever.
       // eslint-disable-next-line no-console
-      console.warn(`Failed to load translations for "${lang}" after ${MAX_RETRIES} attempts: ${err.message}`);
-      setTimeout(() => cache.delete(lang), RETRY_COOLDOWN_MS);
-      return null;
+      console.warn(
+        `Failed to load translations for "${lang}" after ${MAX_RETRIES} attempts: ${err.message}`,
+      );
+      entry.expiresAt = Date.now() + RETRY_COOLDOWN_MS;
+      return lastGood.get(lang) ?? null;
     });
-  cache.set(lang, promise);
-  return promise;
+  cache.set(lang, entry);
+  return entry.promise;
 }
 
 /**
@@ -76,7 +81,11 @@ function loadLanguage(lang) {
  * The first call for a given language triggers a single HTTP fetch; all
  * later calls (for any key in that language) reuse the cached file.
  */
-export default async function getEnumTranslation({ enumName, value, language }) {
+export default async function getEnumTranslation({
+  enumName,
+  value,
+  language,
+}) {
   const lang = language || 'en';
   const dictionary = await loadLanguage(lang);
   if (!dictionary) return null;

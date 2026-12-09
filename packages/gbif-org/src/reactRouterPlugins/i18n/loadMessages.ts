@@ -23,6 +23,8 @@ const ENTRY_CACHE_FALLBACK_TTL_MS = 30 * 1000;
 
 type EntryCacheItem = { expiresAt: number; promise: Promise<TranslationsEntry> };
 const entryCache = new Map<string, EntryCacheItem>();
+// Last successfully fetched entry per URL; preferred over the bundled snapshot when a refresh fails.
+const lastGoodEntry = new Map<string, TranslationsEntry>();
 
 function loadTranslationsEntry(config: Config): Promise<TranslationsEntry> {
   const url = `${config.translationsEntryEndpoint}/translations.json`;
@@ -36,12 +38,16 @@ function loadTranslationsEntry(config: Config): Promise<TranslationsEntry> {
       if (!r.ok) throw new Error(`Unexpected status ${r.status}`);
       return r.json();
     })
+    .then((entry) => {
+      lastGoodEntry.set(url, entry);
+      return entry as TranslationsEntry;
+    })
     .catch((err) => {
       // The site must still render even when the translations endpoint is down,
-      // so fall back to the bundled snapshot instead of failing the whole app.
+      // so fall back to the last good entry (or the bundled snapshot) instead of failing the whole app.
       console.error('Failed to load translations entry file, using bundled fallback', err);
       item.expiresAt = Date.now() + ENTRY_CACHE_FALLBACK_TTL_MS;
-      return fallbackTranslationsEntry as TranslationsEntry;
+      return lastGoodEntry.get(url) ?? (fallbackTranslationsEntry as TranslationsEntry);
     });
 
   entryCache.set(url, item);
