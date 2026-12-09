@@ -929,8 +929,11 @@ export function NucleotideSequenceLength({
     { q?: unknown; predicate?: unknown }
   >(STATS_QUERY, { variables: { q, predicate }, keepDataWhileLoading: true });
   const stats = statsData?.search?.stats?.length;
-  // Before the stats arrive (or if they fail) fall back to the stats-less default of width 1.
-  const interval = resolveInterval(stats).interval;
+  // Without usable stats (failed, or no values) fall back to the old fixed width of 100: a width of 1
+  // over lengths that can reach tens of thousands of bp would be thousands of bars.
+  const hasRange = stats?.min != null && stats?.max != null && stats.max > stats.min;
+  const interval = hasRange ? resolveInterval(stats).interval : 100;
+  const maxLength = stats?.max ?? undefined;
   const ready = !!statsData || !!statsError;
 
   const GQL_QUERY = `
@@ -975,12 +978,17 @@ export function NucleotideSequenceLength({
         defaultOption: 'COLUMN',
         options: ['COLUMN', 'TABLE'],
         transform: (data: unknown): FacetResultRow[] | undefined => {
-          const buckets = (data as SequenceLengthData)?.search?.facet?.results?.buckets;
-          return buckets?.map((x) => {
+          const results = (data as SequenceLengthData)?.search?.facet?.results;
+          // The width the data was fetched with, not this render's: while a new request is on its way
+          // the old buckets are still shown, and must keep their own labels and ranges.
+          const width = Number(results?.interval) > 0 ? Number(results?.interval) : interval;
+          return results?.buckets?.map((x) => {
             const from = Number(x.key);
             // whole numbers: a bin runs from its key to just below the next one, both ends included
-            const to = interval > 1 ? from + interval - 1 : from;
-            const title = interval > 1 ? `${from}–${to}` : String(from);
+            const to = width > 1 ? from + width - 1 : from;
+            // the last bin is labelled up to the longest sequence, not the end of its width
+            const shownTo = maxLength != null && maxLength >= from ? Math.min(to, maxLength) : to;
+            const title = width > 1 && shownTo > from ? `${from}–${shownTo}` : String(from);
             return {
               key: x.key,
               title,
