@@ -424,7 +424,8 @@ export function OneDimensionalChart({
                 interactive={interactive}
               />
             )}
-            {renderedView !== 'TIME' && <Pagging facetResults={facetResults} />}
+            {/* a histogram has no pages: all its buckets come in one request */}
+            {renderedView !== 'TIME' && !histogram && <Pagging facetResults={facetResults} />}
 
             <ChartMessages messages={messages} />
           </>
