@@ -933,6 +933,7 @@ export function NucleotideSequenceLength({
   // over lengths that can reach tens of thousands of bp would be thousands of bars.
   const hasRange = stats?.min != null && stats?.max != null && stats.max > stats.min;
   const interval = hasRange ? resolveInterval(stats).interval : 100;
+  const minLength = stats?.min ?? undefined;
   const maxLength = stats?.max ?? undefined;
   const ready = !!statsData || !!statsError;
 
@@ -988,7 +989,10 @@ export function NucleotideSequenceLength({
             const to = width > 1 ? from + width - 1 : from;
             // the last bin is labelled up to the longest sequence, not the end of its width
             const shownTo = maxLength != null && maxLength >= from ? Math.min(to, maxLength) : to;
-            const title = width > 1 && shownTo > from ? `${from}–${shownTo}` : String(from);
+            // and the first from the shortest: bins are aligned to round numbers, so it may start below
+            const shownFrom = minLength != null && minLength > from && minLength <= to ? minLength : from;
+            const title =
+              width > 1 && shownTo > shownFrom ? `${shownFrom}–${shownTo}` : String(shownFrom);
             return {
               key: x.key,
               title,
