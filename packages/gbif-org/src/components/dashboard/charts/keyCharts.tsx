@@ -990,7 +990,8 @@ export function NucleotideSequenceLength({
             // the last bin is labelled up to the longest sequence, not the end of its width
             const shownTo = maxLength != null && maxLength >= from ? Math.min(to, maxLength) : to;
             // and the first from the shortest: bins are aligned to round numbers, so it may start below
-            const shownFrom = minLength != null && minLength > from && minLength <= to ? minLength : from;
+            const shownFrom =
+              minLength != null && minLength > from && minLength <= to ? minLength : from;
             const title =
               width > 1 && shownTo > shownFrom ? `${shownFrom}–${shownTo}` : String(shownFrom);
             return {
