@@ -183,6 +183,12 @@ const statsReducer = (dictionary, statsName) => {
   return dictionary;
 };
 const OccurrenceStats = statsFields.reduce(statsReducer, {});
+// Stats on a nested-object sub-field (see the histogram of the same field below): the dotted
+// es-api key makes metric2aggs wrap the aggregation in a nested aggregation.
+OccurrenceStats.nucleotideSequenceSequenceLength = getStats(
+  'nucleotideSequence.sequenceLength',
+  getSourceSearch,
+);
 
 // there are also many fields that support cardinality. Generate them all.
 const cardinalityReducer = (dictionary, fieldName) => {

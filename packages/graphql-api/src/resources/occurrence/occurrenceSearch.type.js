@@ -144,6 +144,7 @@ const typeDef = gql`
     organismQuantity: Stats!
     relativeOrganismQuantity: Stats!
     sampleSizeValue: Stats!
+    nucleotideSequenceSequenceLength: Stats!
   }
 
   type OccurrenceCardinality {

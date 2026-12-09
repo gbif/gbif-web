@@ -103,6 +103,8 @@ type OneDimensionalChartProps = {
   /** The field is a list, so a record can be counted under several values: say so. */
   multiValued?: boolean;
   value2colorMap?: Record<string, string>;
+  /** Numeric buckets drawn as a histogram: bars touch, and the tooltip names the range. */
+  histogram?: boolean;
   [key: string]: unknown;
 };
 
@@ -129,6 +131,7 @@ export function OneDimensionalChart({
   hierarchical,
   multiValued,
   value2colorMap,
+  histogram,
   ...props
 }: OneDimensionalChartProps) {
   const { locale } = useI18n();
@@ -211,6 +214,15 @@ export function OneDimensionalChart({
     innerSize: '25%',
     name: intl.formatMessage({ id: 'dashboard.occurrences' }),
     data,
+    ...(histogram
+      ? {
+          pointPadding: 0,
+          groupPadding: 0,
+          borderWidth: 0.5,
+          borderColor: 'rgba(255,255,255,0.5)',
+          minPointLength: 2,
+        }
+      : {}),
   };
 
   const pieOptions = getPieOptions({

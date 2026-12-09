@@ -8,6 +8,8 @@ import { conceptWithParents, ConceptWithParents } from './conceptNames';
 import { conceptPath } from './conceptPath';
 import { KeyChartGenerator, VocabularyChartGenerator } from './KeyChartGenerator';
 import { FacetResultRow } from './GroupByTable';
+import useQuery from '@/hooks/useQuery';
+import { resolveInterval } from './crosstab/plan';
 
 type KeyChartProps = {
   predicate?: unknown;
@@ -898,15 +900,39 @@ export function Sex({
   );
 }
 
+type SequenceLengthData = {
+  search?: {
+    facet?: { results?: { interval?: number; buckets?: Array<{ key: string; count: number }> } };
+  };
+};
+
+// Histogram of nucleotide sequence length in base pairs. The bin width is not fixed: the minimum and
+// maximum under the current filter are fetched first and the width is chosen from them (about ten
+// bins, a round width), so a dataset of 150-400 bp sequences is not one coarse bar. Lengths are whole
+// numbers, so a bin of width 100 starting at 100 is 100-199, and a click filters to exactly that.
 export function NucleotideSequenceLength({
   predicate,
   detailsRoute,
   currentFilter = {}, // excluding root predicate
+  q,
   ...props
 }: KeyChartProps) {
-  // Histogram of nucleotide sequence length in base pairs. The `histogram` field is
-  // aliased to `facet` so useFacets extracts its buckets (it accepts either an array or
-  // a {buckets} object), and the bins render as a column chart. Bin width is 100 bp.
+  const STATS_QUERY = `
+    query sequenceLengthStats($q: String, $predicate: Predicate) {
+      search: occurrenceSearch(q: $q, predicate: $predicate) {
+        stats { length: nucleotideSequenceSequenceLength { min max } }
+      }
+    }
+  `;
+  const { data: statsData, error: statsError } = useQuery<
+    { search?: { stats?: { length?: { min?: number | null; max?: number | null } } } },
+    { q?: unknown; predicate?: unknown }
+  >(STATS_QUERY, { variables: { q, predicate }, keepDataWhileLoading: true });
+  const stats = statsData?.search?.stats?.length;
+  // Before the stats arrive (or if they fail) fall back to the stats-less default of width 1.
+  const interval = resolveInterval(stats).interval;
+  const ready = !!statsData || !!statsError;
+
   const GQL_QUERY = `
     query summary($q: String, $predicate: Predicate){
       search: occurrenceSearch(q: $q, predicate: $predicate) {
@@ -914,7 +940,7 @@ export function NucleotideSequenceLength({
           total
         }
         facet: histogram {
-          results: nucleotideSequenceSequenceLength(interval: 100) {
+          results: nucleotideSequenceSequenceLength(interval: ${interval}) {
             interval
             buckets {
               key
@@ -925,10 +951,12 @@ export function NucleotideSequenceLength({
       }
     }
   `;
+  if (!ready) return null;
   return (
     <ChartWrapper
       {...{
         predicate,
+        q,
         detailsRoute,
         currentFilter,
         gqlQuery: GQL_QUERY,
@@ -936,6 +964,7 @@ export function NucleotideSequenceLength({
         multiValued: true,
         disableUnknown: true,
         disableOther: true,
+        histogram: true,
         title: (
           <FormattedMessage
             id="filters.nucleotideSequenceSequenceLength.name"
@@ -945,8 +974,28 @@ export function NucleotideSequenceLength({
         subtitleKey: 'dashboard.numberOfOccurrences',
         defaultOption: 'COLUMN',
         options: ['COLUMN', 'TABLE'],
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          const buckets = (data as SequenceLengthData)?.search?.facet?.results?.buckets;
+          return buckets?.map((x) => {
+            const from = Number(x.key);
+            // whole numbers: a bin runs from its key to just below the next one, both ends included
+            const to = interval > 1 ? from + interval - 1 : from;
+            const title = interval > 1 ? `${from}–${to}` : String(from);
+            return {
+              key: x.key,
+              title,
+              plainTextTitle: title,
+              count: x.count,
+              filter: {
+                nucleotideSequenceSequenceLength: [
+                  { type: 'range', value: { gte: from, lte: to } },
+                ],
+              },
+            };
+          });
+        },
+        ...props,
       }}
-      {...props}
     />
   );
 }
