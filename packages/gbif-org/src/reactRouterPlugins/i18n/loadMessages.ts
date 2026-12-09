@@ -16,7 +16,8 @@ const messageCache = new Map<string, Promise<Record<string, string>>>();
 
 // translations.json is mutable and published separately from gbif-org, so it must not be pinned for
 // the process lifetime - a server started before the translation deploy would serve the old hashes.
-const ENTRY_CACHE_TTL_MS = 10 * 60 * 1000;
+// Kept in line with the file's own `Cache-Control: max-age=60`, so new translations appear within ~a minute.
+const ENTRY_CACHE_TTL_MS = 60 * 1000;
 // A failed load serves the bundled snapshot, held briefly so an outage doesn't refetch per request.
 const ENTRY_CACHE_FALLBACK_TTL_MS = 30 * 1000;
 
