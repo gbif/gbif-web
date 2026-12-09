@@ -39,13 +39,17 @@ export type SequenceTreeData = {
   /** true when there are more matched sequences than we will align. */
   capped: boolean;
   maxSequences: number;
+  /** true when the set is large enough that aligning in the browser may take a while. */
+  large: boolean;
 };
 
-// Aligning + NJ is done client-side; keep the set small. vsearch usually returns < 250.
-const MAX_SEQUENCES = 250;
-// Occurrences scanned to collect one sequence per matched ID. Only needs to cover the (<= 250)
-// unique IDs, and common IDs appear early, so this is comfortably enough in practice.
-const TREE_FETCH_SIZE = 500;
+// Aligning + NJ is done client-side. vsearch returns at most 1000 hits, so this covers a full
+// result set; above LARGE_SEQUENCE_COUNT we warn that building the tree may be slow.
+const MAX_SEQUENCES = 1000;
+const LARGE_SEQUENCE_COUNT = 250;
+// Occurrences scanned to collect one sequence per matched ID. Only needs to cover the (<= 1000)
+// unique IDs, and common IDs appear early, so 2x headroom is comfortably enough in practice.
+const TREE_FETCH_SIZE = 2000;
 // Occurrences plotted as dots. Records here are lightweight (id + coordinates, no sequence
 // strings), so this can be larger than the tree query. It is an explicit cap on the dot count.
 const MAP_FETCH_SIZE = 3000;
@@ -266,5 +270,6 @@ export function useSequenceTreeData(predicate: unknown): SequenceTreeData {
     mapCapped: total > MAP_FETCH_SIZE,
     capped,
     maxSequences: MAX_SEQUENCES,
+    large: matchedIds.length > LARGE_SEQUENCE_COUNT,
   };
 }

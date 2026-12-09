@@ -15,12 +15,8 @@ import {
 } from 'react-icons/lu';
 import { ColoredPointMap, MapPoint } from './ColoredPointMap';
 import { PhyloTreeView } from './PhyloTreeView';
-import {
-  buildTreeFromDistance,
-  computeAlignment,
-  filterByCoverage,
-  type DistanceResult,
-} from './compute';
+import { computeAlignment, filterByCoverage, type SequenceTree } from './compute';
+import { TreeWorkerClient } from './compute/treeWorkerClient';
 import { consensusForMembers } from './compute/consensus';
 import { buildFasta } from './compute/fasta';
 import { useSequenceTreeData } from './useSequenceTreeData';
@@ -162,7 +158,7 @@ function Hint({ children }: { children: React.ReactNode }) {
  * tips and dots are linked on hover/selection.
  */
 export function SequencePhylogeny({ predicate }: { predicate?: unknown }) {
-  const { seqById, pointsById, namesById, matchedIds, loading, error, total, capped, mapCapped, maxSequences } =
+  const { seqById, pointsById, namesById, matchedIds, loading, error, total, capped, mapCapped, maxSequences, large } =
     useSequenceTreeData(predicate);
 
   const seqKey = useMemo(() => Object.keys(seqById).sort().join(','), [seqById]);
@@ -197,7 +193,22 @@ export function SequencePhylogeny({ predicate }: { predicate?: unknown }) {
   );
   const treeSeqKey = useMemo(() => Object.keys(seqForTree).sort().join(','), [seqForTree]);
 
-  const [fullDist, setFullDist] = useState<DistanceResult | null>(null);
+  // Web worker that computes the distance matrix and builds the tree off the main thread. One per
+  // chart instance; it caches the matrix so slider moves only send a threshold.
+  const workerRef = useRef<TreeWorkerClient | null>(null);
+  useEffect(() => {
+    const client = new TreeWorkerClient();
+    workerRef.current = client;
+    return () => {
+      client.terminate();
+      workerRef.current = null;
+    };
+  }, []);
+  // Bumped each time the worker holds a new distance matrix; tree builds key off it, and results
+  // from an older matrix are discarded.
+  const [distGeneration, setDistGeneration] = useState(0);
+  const distGenerationRef = useRef(0);
+  const [built, setBuilt] = useState<SequenceTree | null>(null);
   // Alignment column count, kept so the tree build can size the polytomy-collapse epsilon.
   const [alignLen, setAlignLen] = useState(0);
   // The MSA rows (id -> gapped sequence), kept so the user can download the alignment.
@@ -220,7 +231,9 @@ export function SequencePhylogeny({ predicate }: { predicate?: unknown }) {
   useEffect(() => {
     const ids = treeSeqKey ? treeSeqKey.split(',') : [];
     if (ids.length < 2) {
-      setFullDist(null);
+      distGenerationRef.current += 1;
+      setDistGeneration(0);
+      setBuilt(null);
       setAlignLen(0);
       setAligned(null);
       setAligning(false);
@@ -229,14 +242,21 @@ export function SequencePhylogeny({ predicate }: { predicate?: unknown }) {
     let cancelled = false;
     setAligning(true);
     setComputeError(null);
-    setFullDist(null);
+    setDistGeneration(0);
+    setBuilt(null);
     setAligned(null);
+    // Invalidate any in-flight build from the previous sequence set.
+    const generation = ++distGenerationRef.current;
     computeAlignment(seqForTree)
-      .then((res) => {
+      .then(async (res) => {
+        if (cancelled) return;
+        const worker = workerRef.current;
+        if (!worker) return;
+        await worker.setAlignment(res.aligned);
         if (!cancelled) {
-          setFullDist(res.fullDist);
           setAlignLen(res.alignmentLength);
           setAligned(res.aligned);
+          setDistGeneration(generation);
         }
       })
       .catch((e) => {
@@ -251,20 +271,25 @@ export function SequencePhylogeny({ predicate }: { predicate?: unknown }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [treeSeqKey]);
 
-  // Cheap step: collapse at the current threshold + build the tree. The query is pinned so it is
-  // never collapsed into a matched representative. Recomputes instantly when the slider moves.
-  const built = useMemo(
-    () =>
-      fullDist
-        ? buildTreeFromDistance(
-            fullDist,
-            threshold,
-            querySequence ? new Set([QUERY_ID]) : undefined,
-            alignLen
-          )
-        : null,
-    [fullDist, threshold, querySequence, alignLen]
-  );
+  // Collapse at the current threshold + build the tree, in the worker. The query is pinned so it is
+  // never collapsed into a matched representative. The previous tree stays on screen until the new
+  // one arrives, and the worker client drops superseded slider positions.
+  useEffect(() => {
+    const worker = workerRef.current;
+    if (!distGeneration || !worker) return;
+    let cancelled = false;
+    worker
+      .build({ threshold, pinnedIds: querySequence ? [QUERY_ID] : [], alignmentLength: alignLen })
+      .then((tree) => {
+        if (!cancelled && tree && distGeneration === distGenerationRef.current) setBuilt(tree);
+      })
+      .catch((e) => {
+        if (!cancelled) setComputeError(e);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [distGeneration, threshold, querySequence, alignLen]);
   const newick = built?.newick ?? null;
   const groups = built?.groups ?? EMPTY_GROUPS;
 
@@ -532,14 +557,27 @@ export function SequencePhylogeny({ predicate }: { predicate?: unknown }) {
         />
       </Hint>
     );
-  } else if (loading || aligning) {
+  } else if (loading || aligning || (distGeneration > 0 && !built && !computeError)) {
     body = (
       <Hint>
-        <Loader className="g-animate-spin g-text-slate-400" />
-        <FormattedMessage
-          id="dashboard.sequencePhylogeny.building"
-          defaultMessage="Aligning sequences and building the tree…"
-        />
+        <div className="g-flex g-flex-col g-items-center g-gap-1">
+          <div className="g-flex g-items-center g-gap-2">
+            <Loader className="g-animate-spin g-text-slate-400" />
+            <FormattedMessage
+              id="dashboard.sequencePhylogeny.building"
+              defaultMessage="Aligning sequences and building the tree…"
+            />
+          </div>
+          {large && (
+            <div className="g-text-xs g-text-amber-700">
+              <FormattedMessage
+                id="dashboard.sequencePhylogeny.largeSetWarning"
+                defaultMessage="{count} sequences to align. This could take some time."
+                values={{ count: matchedIds.length }}
+              />
+            </div>
+          )}
+        </div>
       </Hint>
     );
   } else if (error || computeError) {

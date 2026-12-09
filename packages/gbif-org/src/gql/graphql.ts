@@ -5661,6 +5661,7 @@ export type OccurrenceCardinality = {
   mediaType: Scalars['Long']['output'];
   month: Scalars['Long']['output'];
   networkKey: Scalars['Long']['output'];
+  nucleotideSequenceNucleotideSequenceID: Scalars['Long']['output'];
   nucleotideSequenceTargetGene: Scalars['Long']['output'];
   occurrenceId: Scalars['Long']['output'];
   occurrenceStatus: Scalars['Long']['output'];
