@@ -2,6 +2,10 @@ import { getDefaultAgent } from '@/requestAgents';
 import { RESTDataSource } from '@/RESTDataSource';
 import { stringify } from 'qs';
 
+// The API answers no-cache, which the shared HTTP cache obeys. Released vocabularies change rarely
+// and facets look up a concept per bucket, so keep them for an hour.
+const CACHE_OPTIONS = { cacheOptions: { ttl: 60 * 60 } };
+
 class VocabularyAPI extends RESTDataSource {
   constructor(config) {
     super();
@@ -24,13 +28,14 @@ class VocabularyAPI extends RESTDataSource {
   // }
 
   async getVocabulary({ key }) {
-    return this.get(`/vocabularies/${key}`);
+    return this.get(`/vocabularies/${key}`, undefined, CACHE_OPTIONS);
   }
 
   async searchConcepts({ vocabulary, query }) {
     return this.get(
       `/vocabularies/${vocabulary}/concepts/latestRelease?includeParents=true`,
       stringify(query, { indices: false }),
+      CACHE_OPTIONS,
     ).then((response) => {
       response.results.forEach((concept) => {
         concept.vocabularyName = vocabulary;
@@ -43,6 +48,7 @@ class VocabularyAPI extends RESTDataSource {
     return this.get(
       `/vocabularies/${vocabulary}/concepts/latestRelease/${concept}?includeParents=true`,
       stringify(query, { indices: false }),
+      CACHE_OPTIONS,
     ).then((response) => {
       response.vocabularyName = vocabulary;
       return response;
