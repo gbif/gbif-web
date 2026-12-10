@@ -455,7 +455,7 @@ const typeDef = gql`
   type OccurrenceFacetResult_establishmentMeans {
     key: String!
     count: Long!
-    concept: VocabularyConcept!
+    concept: VocabularyConcept
     """
     Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
     """

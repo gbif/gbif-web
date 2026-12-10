@@ -96,13 +96,35 @@ const entityLabel =
     return entity?.[field] ?? null;
   };
 
+// Vocabulary lookups for facet buckets must never fail the facet: on a missing concept, an outage or a
+// timeout the bucket resolves without a concept and clients fall back to the raw key.
+const lookupConcept = (vocabulary, key, dataSources) =>
+  dataSources.vocabularyAPI.getConcept({ vocabulary, concept: key }).catch((err) => {
+    // eslint-disable-next-line no-console
+    console.warn(`Vocabulary concept lookup failed for ${vocabulary}/${key}: ${err?.message}`);
+    return null;
+  });
+
+const facetConcept =
+  (vocabulary) =>
+  ({ key }, _args, { dataSources }) => {
+    if (!key) return null;
+    return lookupConcept(vocabulary, key, dataSources);
+  };
+
 const conceptLabel =
   (vocabulary) =>
   async ({ key }, { language }, { dataSources }) => {
     if (!key) return null;
-    const concept = await dataSources.vocabularyAPI.getConcept({ vocabulary, concept: key }).catch(ignore404);
+    const concept = await lookupConcept(vocabulary, key, dataSources);
     if (!concept) return null;
-    return translateConceptLabel(concept, { language });
+    try {
+      return await translateConceptLabel(concept, { language });
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn(`Vocabulary label failed for ${vocabulary}/${key}: ${err?.message}`);
+      return null;
+    }
   };
 
 const DEFAULT_CHECKLIST_KEY = config.defaultChecklist ?? 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c'; // Backbone key for classification
@@ -653,13 +675,7 @@ export default {
     },
   },
   OccurrenceFacetResult_establishmentMeans: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (typeof key === 'undefined') return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'establishmentMeans',
-        concept: key,
-      });
-    },
+    concept: facetConcept('establishmentMeans'),
     label: conceptLabel('establishmentMeans'),
     occurrences: facetOccurrenceSearch,
   },
@@ -758,76 +774,37 @@ export default {
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_typeStatus: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'typeStatus',
-        concept: key,
-      });
-    },
+    concept: facetConcept('typeStatus'),
     label: conceptLabel('typeStatus'),
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_sex: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'Sex',
-        concept: key,
-      });
-    },
+    concept: facetConcept('Sex'),
     label: conceptLabel('Sex'),
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_targetGene: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI
-        .getConcept({ vocabulary: 'target_gene', concept: key })
-        .catch(ignore404);
-    },
+    concept: facetConcept('target_gene'),
     label: conceptLabel('target_gene'),
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_lifeStage: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI
-        .getConcept({ vocabulary: 'LifeStage', concept: key })
-        .catch(ignore404);
-    },
+    concept: facetConcept('LifeStage'),
     label: conceptLabel('LifeStage'),
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_datasetCategory: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI
-        .getConcept({ vocabulary: 'DatasetCategory', concept: key })
-        .catch(ignore404);
-    },
+    concept: facetConcept('DatasetCategory'),
     label: conceptLabel('DatasetCategory'),
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_pathway: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'Pathway',
-        concept: key,
-      });
-    },
+    concept: facetConcept('Pathway'),
     label: conceptLabel('Pathway'),
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_degreeOfEstablishment: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'DegreeOfEstablishment',
-        concept: key,
-      });
-    },
+    concept: facetConcept('DegreeOfEstablishment'),
     label: conceptLabel('DegreeOfEstablishment'),
     occurrences: facetOccurrenceSearch,
   },
