@@ -129,13 +129,7 @@ const facetConceptLabel = async ({ key, _field }, { language }, { dataSources })
   if (!key || !vocabulary) return key ?? null;
   const concept = await lookupConcept(vocabulary, key, dataSources);
   if (!concept) return null;
-  try {
-    return await translateConceptLabel(concept, { language });
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.warn(`Vocabulary label failed for ${vocabulary}/${key}: ${err?.message}`);
-    return null;
-  }
+  return translateConceptLabel(concept, { language });
 };
 
 const DEFAULT_CHECKLIST_KEY = config.defaultChecklist ?? 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c'; // Backbone key for classification
