@@ -649,6 +649,93 @@ export function LifeStage({
   );
 }
 
+type TargetGeneData = FacetQueryData & {
+  concepts?: { results?: Array<{ name: string; title: string }> };
+};
+
+// The target gene facet returns concept names (SSU_rRNA_12S_mitochondrial), so the query fetches the
+// target_gene vocabulary alongside it to show the (translated) labels. A record can have several
+// sequences, so the counts can sum to more than the records with a value, and an Other slice would
+// be wrong.
+export function NucleotideSequenceTargetGene({
+  predicate,
+  detailsRoute,
+  currentFilter = {}, //excluding root predicate
+  ...props
+}: KeyChartProps) {
+  const GQL_QUERY = `
+    query summary($q: String, $predicate: Predicate, $hasPredicate: Predicate, $vocabularyLocale: String, $size: Int, $from: Int) {
+      search: occurrenceSearch(q: $q, predicate: $predicate) {
+        documents(size: 0) {
+          total
+        }
+        cardinality {
+          total: nucleotideSequenceTargetGene
+        }
+        facet {
+          results: nucleotideSequenceTargetGene(size: $size, from: $from) {
+            key
+            count
+            occurrences {
+              metaPredicate
+              _meta
+            }
+          }
+        }
+      }
+      isNotNull: occurrenceSearch(q: $q, predicate: $hasPredicate) {
+        documents(size: 0) {
+          total
+        }
+      }
+      concepts: vocabularyConceptSearch(vocabulary: "target_gene", limit: 1000) {
+        results {
+          name
+          title: uiLabel(language: $vocabularyLocale)
+        }
+      }
+    }
+  `;
+
+  return (
+    <ChartWrapper
+      {...{
+        predicate,
+        detailsRoute,
+        currentFilter,
+        gqlQuery: GQL_QUERY,
+        predicateKey: 'nucleotideSequenceTargetGene',
+        multiValued: true,
+        facetSize: 10,
+        disableOther: true,
+        options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+        title: (
+          <FormattedMessage
+            id="filters.nucleotideSequenceTargetGene.name"
+            defaultMessage="Target gene"
+          />
+        ),
+        subtitleKey: 'dashboard.numberOfOccurrences',
+        transform: (data: unknown): FacetResultRow[] | undefined => {
+          const { search, concepts } = (data ?? {}) as TargetGeneData;
+          return search?.facet?.results?.map((x) => {
+            const title = concepts?.results?.find((c) => c.name === x.key)?.title ?? x.key;
+            return {
+              key: x.key,
+              title,
+              plainTextTitle: title,
+              count: x.count,
+              occurrences: x.occurrences,
+              filter: { nucleotideSequenceTargetGene: [x.key] },
+            };
+          });
+        },
+        ...props,
+      }}
+    />
+  );
+}
+
 // There is no installation filter in occurrence search, so rows only link to the installation page.
 export function Installations({
   predicate,
