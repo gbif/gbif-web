@@ -34,7 +34,7 @@ import { FaChevronLeft } from 'react-icons/fa';
 import { MdLink } from 'react-icons/md';
 import { FormattedMessage, FormattedNumber } from 'react-intl';
 import { EVENT_INSIGHTS_QUERY } from '../eventInsightsQuery';
-import { GenericEventExtension } from './eventExtensions';
+import { GenericEventExtension, eventExtensionOverwrites } from './eventExtensions';
 import { HumboldtSection } from './humboldtSection';
 import { SamplingEventChildList } from './samplingEventChildList';
 import { SamplingEventExperimentalAlert } from './samplingEventDatasetEvents';
@@ -891,6 +891,7 @@ export const SamplingEventDetail = ({
                   event={event}
                   label={`occurrenceDetails.extensions.${ext}.name`}
                   extensionName={ext}
+                  overwrites={eventExtensionOverwrites[ext]}
                   id={ext}
                   updateToc={updateExtToc}
                 />

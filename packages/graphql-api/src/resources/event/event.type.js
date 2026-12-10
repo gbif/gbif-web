@@ -344,6 +344,10 @@ export default gql`
     permit: [JSON]
     preparation: [JSON]
     releve: [JSON]
+    materialSample: [JSON]
+    preservation: [JSON]
+    loan: [JSON]
+    resourceRelationship: [JSON]
   }
 
   type Humboldt {

@@ -95,6 +95,10 @@ export const EVENT_KEY_QUERY = /* GraphQL */ `
         permit
         preparation
         releve
+        materialSample
+        preservation
+        loan
+        resourceRelationship
       }
       humboldt {
         abundanceCap
