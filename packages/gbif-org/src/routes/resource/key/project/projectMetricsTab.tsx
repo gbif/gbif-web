@@ -60,7 +60,8 @@ export function ProjectMetricsTab() {
           </DynamicLink>
         </div>
         <ClientSideOnly>
-          <MapWidget className="g-mb-4" capabilitiesParams={{ projectId }} mapStyle="CLASSIC_HEX" />
+          {/* We need an ad hoc map as projectID are not preprocessed */}
+          {/* <MapWidget className="g-mb-4" capabilitiesParams={{ projectId }} mapStyle="CLASSIC_HEX" /> */}
           <DashBoardLayout>
             <charts.OccurrenceSummary predicate={predicate} className="g-mb-2" />
             <charts.DataQuality predicate={predicate} className="g-mb-2" />
