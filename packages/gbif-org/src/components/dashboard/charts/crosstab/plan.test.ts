@@ -679,24 +679,20 @@ describe('review findings', () => {
 
 describe('vocabulary rows and columns', () => {
   const lifeStage = { dim: getDimension('lifeStage', 'lifeStage') };
-  const pathway = { dim: getDimension('pathway', 'pathway') };
+  const larva = { title: 'Larva', parents: null };
+  const caterpillar = { title: 'Caterpillar', parents: [{ name: 'Larva', title: 'Larva' }] };
 
-  test('the query fetches the vocabulary of each axis, once when both have the same', () => {
-    expect(buildQuery(lifeStage, { dim: basis })).toContain(
-      'rowConcepts: vocabularyConceptSearch(vocabulary: "LifeStage"'
-    );
-    expect(buildQuery({ dim: basis }, lifeStage)).toContain(
-      'colConcepts: vocabularyConceptSearch(vocabulary: "LifeStage"'
-    );
-    expect(buildQuery({ dim: basis }, { dim: year })).not.toContain('vocabularyConceptSearch');
-    expect(buildQuery(pathway, lifeStage)).toContain('colConcepts');
-    expect(buildQuery(lifeStage, lifeStage)).not.toContain('colConcepts');
+  test("the query asks for each vocabulary value's concept, not the whole vocabulary", () => {
+    const query = buildQuery(lifeStage, { dim: basis });
+    expect(query).toContain('concept { title: uiLabel');
+    expect(query).not.toContain('vocabularyConceptSearch');
+    expect(buildQuery({ dim: basis }, { dim: year })).not.toContain('concept {');
   });
 
   test('columns carry their broader concepts, in both layouts', () => {
     const cols = [
-      { key: 'Larva', count: 6, label: 'Larva' },
-      { key: 'Caterpillar', count: 4, label: 'Caterpillar' },
+      { key: 'Larva', count: 6, label: 'Larva', concept: larva },
+      { key: 'Caterpillar', count: 4, label: 'Caterpillar', concept: caterpillar },
     ];
     const data: CrosstabData = {
       search: {
@@ -713,16 +709,6 @@ describe('vocabulary rows and columns', () => {
           ],
         },
       },
-      colConcepts: {
-        results: [
-          { name: 'Larva', title: 'Larva', parents: null },
-          {
-            name: 'Caterpillar',
-            title: 'Caterpillar',
-            parents: [{ name: 'Larva', title: 'Larva' }],
-          },
-        ],
-      },
     };
     const table = shapeTable(data, { dim: basis }, lifeStage);
     expect(table.cols.map(pathLabel)).toEqual(['Larva', 'Larva ❯ Caterpillar']);
@@ -736,21 +722,11 @@ describe('vocabulary rows and columns', () => {
         documents: { total: 10 },
         facet: {
           rows: [
-            { key: 'Larva', count: 6, label: 'Larva' },
-            { key: 'Caterpillar', count: 4, label: 'Caterpillar' },
+            { key: 'Larva', count: 6, label: 'Larva', concept: larva },
+            { key: 'Caterpillar', count: 4, label: 'Caterpillar', concept: caterpillar },
             { key: 'Unlisted', count: 1, label: 'Unlisted' },
           ],
         },
-      },
-      rowConcepts: {
-        results: [
-          { name: 'Larva', title: 'Larva', parents: null },
-          {
-            name: 'Caterpillar',
-            title: 'Caterpillar',
-            parents: [{ name: 'Larva', title: 'Larva' }],
-          },
-        ],
       },
     };
     const rows = shapeTable(data, lifeStage, { dim: basis }).rows;

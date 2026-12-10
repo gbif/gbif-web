@@ -481,73 +481,35 @@ export function DegreeOfEstablishment({
   );
 }
 
-type DatasetCategoryData = FacetQueryData & {
-  labels?: { results?: Array<{ name: string; title: string }> };
-};
-
-// The datasetCategory facet has no concept to resolve labels from, so the query fetches the
-// vocabulary's labels alongside it. A record can be in several categories, so the counts can sum
-// to more than the records with a value, and an Other slice would be wrong.
+// The datasetCategory facet resolves each bucket to its vocabulary concept, which gives the label. A
+// record can be in several categories, so the counts can sum to more than the records with a value,
+// and an Other slice would be wrong.
 export function DatasetCategory({
   predicate,
   detailsRoute,
   currentFilter = {}, //excluding root predicate
   ...props
 }: KeyChartProps) {
-  const GQL_QUERY = `
-    query summary($q: String, $predicate: Predicate, $hasPredicate: Predicate, $vocabularyLocale: String, $size: Int, $from: Int) {
-      search: occurrenceSearch(q: $q, predicate: $predicate) {
-        documents(size: 0) {
-          total
-        }
-        cardinality {
-          total: datasetCategory
-        }
-        facet {
-          results: datasetCategory(size: $size, from: $from) {
-            key
-            count
-            occurrences {
-              metaPredicate
-              _meta
-            }
-          }
-        }
-      }
-      isNotNull: occurrenceSearch(q: $q, predicate: $hasPredicate) {
-        documents(size: 0) {
-          total
-        }
-      }
-      labels: vocabularyConceptSearch(vocabulary: "DatasetCategory", limit: 100) {
-        results {
-          name
-          title: uiLabel(language: $vocabularyLocale)
-        }
-      }
-    }
-  `;
-
   return (
-    <ChartWrapper
+    <VocabularyChartGenerator
       {...{
         predicate,
         detailsRoute,
         currentFilter,
-        gqlQuery: GQL_QUERY,
-        predicateKey: 'datasetCategory',
+        fieldName: 'datasetCategory',
         multiValued: true,
-        facetSize: 10,
         disableOther: true,
+        facetSize: 10,
         options: ['TABLE', 'PIE', 'COLUMN', 'MAP'],
+        includeMapPredicate: true,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: (
           <FormattedMessage id="filters.datasetCategory.name" defaultMessage="Dataset category" />
         ),
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
-          const { search, labels } = (data ?? {}) as DatasetCategoryData;
-          return search?.facet?.results?.map((x) => {
-            const title = labels?.results?.find((l) => l.name === x.key)?.title ?? x.key;
+          return (data as FacetQueryData)?.search?.facet?.results?.map((x) => {
+            const title = x.entity?.title ?? x.key;
             return {
               key: x.key,
               title,
@@ -558,93 +520,47 @@ export function DatasetCategory({
             };
           });
         },
-        ...props,
       }}
+      {...props}
     />
   );
 }
 
-type LifeStageData = FacetQueryData & {
-  concepts?: { results?: Array<{ name: string } & ConceptWithParents> };
-};
-
-// The lifeStage facet has no concept to resolve labels from, so the query fetches the vocabulary
-// alongside it, as for dataset category. Facets count by lineage, so a record is counted under its
-// concept and every broader one: the slices overlap and an Other slice would be wrong.
+// Facets count by lineage, so a record is counted under its concept and every broader one: the
+// slices overlap and an Other slice would be wrong.
 export function LifeStage({
   predicate,
   detailsRoute,
   currentFilter = {}, //excluding root predicate
   ...props
 }: KeyChartProps) {
-  const GQL_QUERY = `
-    query summary($q: String, $predicate: Predicate, $hasPredicate: Predicate, $vocabularyLocale: String, $size: Int, $from: Int) {
-      search: occurrenceSearch(q: $q, predicate: $predicate) {
-        documents(size: 0) {
-          total
-        }
-        cardinality {
-          total: lifeStage
-        }
-        facet {
-          results: lifeStage(size: $size, from: $from) {
-            key
-            count
-            occurrences {
-              metaPredicate
-              _meta
-            }
-          }
-        }
-      }
-      isNotNull: occurrenceSearch(q: $q, predicate: $hasPredicate) {
-        documents(size: 0) {
-          total
-        }
-      }
-      concepts: vocabularyConceptSearch(vocabulary: "LifeStage", limit: 1000) {
-        results {
-          name
-          title: uiLabel(language: $vocabularyLocale)
-          parents {
-            name
-            title: uiLabel(language: $vocabularyLocale)
-          }
-        }
-      }
-    }
-  `;
-
   return (
-    <ChartWrapper
+    <VocabularyChartGenerator
       {...{
         predicate,
         detailsRoute,
         currentFilter,
-        gqlQuery: GQL_QUERY,
-        predicateKey: 'lifeStage',
-        facetSize: 10,
+        fieldName: 'lifeStage',
         disableOther: true,
         // Higher concepts include the lower ones (facets count by lineage): the card says so.
         hierarchical: true,
+        facetSize: 10,
         options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+        includeMapPredicate: true,
+        gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: <FormattedMessage id="filters.lifeStage.name" defaultMessage="Life stage" />,
         subtitleKey: 'dashboard.numberOfOccurrences',
         transform: (data: unknown): FacetResultRow[] | undefined => {
-          const { search, concepts } = (data ?? {}) as LifeStageData;
-          return search?.facet?.results?.map((x) => ({
+          return (data as FacetQueryData)?.search?.facet?.results?.map((x) => ({
             key: x.key,
-            ...conceptPath(
-              x.key,
-              concepts?.results?.find((c) => c.name === x.key)
-            ),
+            ...conceptPath(x.key, x.entity),
             count: x.count,
             occurrences: x.occurrences,
             filter: { lifeStage: [x.key] },
           }));
         },
-        ...props,
       }}
+      {...props}
     />
   );
 }

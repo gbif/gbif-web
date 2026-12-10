@@ -789,6 +789,26 @@ export default {
     label: conceptLabel('target_gene'),
     occurrences: facetOccurrenceSearch,
   },
+  OccurrenceFacetResult_lifeStage: {
+    concept: ({ key }, _args, { dataSources }) => {
+      if (!key) return null;
+      return dataSources.vocabularyAPI
+        .getConcept({ vocabulary: 'LifeStage', concept: key })
+        .catch(ignore404);
+    },
+    label: conceptLabel('LifeStage'),
+    occurrences: facetOccurrenceSearch,
+  },
+  OccurrenceFacetResult_datasetCategory: {
+    concept: ({ key }, _args, { dataSources }) => {
+      if (!key) return null;
+      return dataSources.vocabularyAPI
+        .getConcept({ vocabulary: 'DatasetCategory', concept: key })
+        .catch(ignore404);
+    },
+    label: conceptLabel('DatasetCategory'),
+    occurrences: facetOccurrenceSearch,
+  },
   OccurrenceFacetResult_pathway: {
     concept: ({ key }, _args, { dataSources }) => {
       if (!key) return null;
