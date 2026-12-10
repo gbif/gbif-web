@@ -46,7 +46,7 @@ export function ProjectMetricsTab() {
   };
 
   return (
-    <ArticleContainer className="g-bg-slate-100">
+    <ArticleContainer className="">
       <ArticleTextContainer className="g-max-w-screen-xl">
         <div className="g-mb-2 g-text-slate-500 g-flex g-flex-wrap g-justify-between g-gap-2">
           <FormattedMessage id="dashboard.metricsFromGbifData" />
