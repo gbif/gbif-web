@@ -585,7 +585,7 @@ export function NucleotideSequenceTargetGene({
         multiValued: true,
         disableOther: true,
         facetSize: 10,
-        options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
+        options: ['TABLE', 'COLUMN', 'MAP'],
         includeMapPredicate: true,
         gqlEntity: conceptWithParents('$vocabularyLocale'),
         title: (
