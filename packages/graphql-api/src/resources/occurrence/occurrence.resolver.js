@@ -779,6 +779,16 @@ export default {
     label: conceptLabel('Sex'),
     occurrences: facetOccurrenceSearch,
   },
+  OccurrenceFacetResult_targetGene: {
+    concept: ({ key }, _args, { dataSources }) => {
+      if (!key) return null;
+      return dataSources.vocabularyAPI
+        .getConcept({ vocabulary: 'target_gene', concept: key })
+        .catch(ignore404);
+    },
+    label: conceptLabel('target_gene'),
+    occurrences: facetOccurrenceSearch,
+  },
   OccurrenceFacetResult_pathway: {
     concept: ({ key }, _args, { dataSources }) => {
       if (!key) return null;

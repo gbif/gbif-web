@@ -389,7 +389,7 @@ const typeDef = gql`
       genes rather than every gene present on the matched occurrences.
       """
       sequenceIds: [String]
-    ): [OccurrenceFacetResult_string]
+    ): [OccurrenceFacetResult_targetGene]
     """
     Facet on whether attached nucleotide sequences were flagged invalid. Counts are the
     number of matching occurrences.
@@ -516,6 +516,18 @@ const typeDef = gql`
     concept: VocabularyConcept
     """
     Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
+    """
+    label(language: String): String
+    occurrences(size: Int, from: Int): OccurrenceSearchResult!
+    _predicate: JSON
+  }
+
+  type OccurrenceFacetResult_targetGene {
+    key: String!
+    count: Long!
+    concept: VocabularyConcept
+    """
+    Display label for this facet bucket. Returns the target_gene vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
     """
     label(language: String): String
     occurrences(size: Int, from: Int): OccurrenceSearchResult!
