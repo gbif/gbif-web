@@ -105,27 +105,38 @@ const lookupConcept = (vocabulary, key, dataSources) =>
     return null;
   });
 
-const facetConcept =
-  (vocabulary) =>
-  ({ key }, _args, { dataSources }) => {
-    if (!key) return null;
-    return lookupConcept(vocabulary, key, dataSources);
-  };
+// The vocabulary behind each facet whose keys are concept names, by the field a bucket came from
+// (`_field`, see getMetrics.js; a nested field is its dotted key).
+const FACET_VOCABULARIES = {
+  establishmentMeans: 'establishmentMeans',
+  typeStatus: 'typeStatus',
+  sex: 'Sex',
+  lifeStage: 'LifeStage',
+  datasetCategory: 'DatasetCategory',
+  pathway: 'Pathway',
+  degreeOfEstablishment: 'DegreeOfEstablishment',
+  'nucleotideSequence.targetGene': 'target_gene',
+};
 
-const conceptLabel =
-  (vocabulary) =>
-  async ({ key }, { language }, { dataSources }) => {
-    if (!key) return null;
-    const concept = await lookupConcept(vocabulary, key, dataSources);
-    if (!concept) return null;
-    try {
-      return await translateConceptLabel(concept, { language });
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.warn(`Vocabulary label failed for ${vocabulary}/${key}: ${err?.message}`);
-      return null;
-    }
-  };
+const facetConcept = ({ key, _field }, _args, { dataSources }) => {
+  const vocabulary = FACET_VOCABULARIES[_field];
+  if (!key || !vocabulary) return null;
+  return lookupConcept(vocabulary, key, dataSources);
+};
+
+const facetConceptLabel = async ({ key, _field }, { language }, { dataSources }) => {
+  const vocabulary = FACET_VOCABULARIES[_field];
+  if (!key || !vocabulary) return key ?? null;
+  const concept = await lookupConcept(vocabulary, key, dataSources);
+  if (!concept) return null;
+  try {
+    return await translateConceptLabel(concept, { language });
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn(`Vocabulary label failed for ${vocabulary}/${key}: ${err?.message}`);
+    return null;
+  }
+};
 
 const DEFAULT_CHECKLIST_KEY = config.defaultChecklist ?? 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c'; // Backbone key for classification
 
@@ -674,9 +685,9 @@ export default {
       return dataSources.organizationAPI.getOrganizationByKey({ key });
     },
   },
-  OccurrenceFacetResult_establishmentMeans: {
-    concept: facetConcept('establishmentMeans'),
-    label: conceptLabel('establishmentMeans'),
+  OccurrenceFacetResult_vocabulary: {
+    concept: facetConcept,
+    label: facetConceptLabel,
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_gadm: {
@@ -771,41 +782,6 @@ export default {
       return dataSources.collectionAPI.getCollectionByKey({ key });
     },
     label: entityLabel('collectionAPI', 'getCollectionByKey', 'name'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_typeStatus: {
-    concept: facetConcept('typeStatus'),
-    label: conceptLabel('typeStatus'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_sex: {
-    concept: facetConcept('Sex'),
-    label: conceptLabel('Sex'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_targetGene: {
-    concept: facetConcept('target_gene'),
-    label: conceptLabel('target_gene'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_lifeStage: {
-    concept: facetConcept('LifeStage'),
-    label: conceptLabel('LifeStage'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_datasetCategory: {
-    concept: facetConcept('DatasetCategory'),
-    label: conceptLabel('DatasetCategory'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_pathway: {
-    concept: facetConcept('Pathway'),
-    label: conceptLabel('Pathway'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_degreeOfEstablishment: {
-    concept: facetConcept('DegreeOfEstablishment'),
-    label: conceptLabel('DegreeOfEstablishment'),
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_recordedBy: {
