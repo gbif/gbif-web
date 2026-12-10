@@ -46,7 +46,7 @@ export function ProjectMetricsTab() {
   };
 
   return (
-    <ArticleContainer className="g-bg-slate-100">
+    <ArticleContainer className="">
       <ArticleTextContainer className="g-max-w-screen-xl">
         <div className="g-mb-2 g-text-slate-500 g-flex g-flex-wrap g-justify-between g-gap-2">
           <FormattedMessage id="dashboard.metricsFromGbifData" />
@@ -60,7 +60,8 @@ export function ProjectMetricsTab() {
           </DynamicLink>
         </div>
         <ClientSideOnly>
-          <MapWidget className="g-mb-4" capabilitiesParams={{ projectId }} mapStyle="CLASSIC_HEX" />
+          {/* We need an ad hoc map as projectID are not preprocessed */}
+          {/* <MapWidget className="g-mb-4" capabilitiesParams={{ projectId }} mapStyle="CLASSIC_HEX" /> */}
           <DashBoardLayout>
             <charts.OccurrenceSummary predicate={predicate} className="g-mb-2" />
             <charts.DataQuality predicate={predicate} className="g-mb-2" />
