@@ -246,7 +246,7 @@
     "description": ""
   },
   "publisherKey": {
-    "name": "발행기관",
+    "name": "게시자",
     "description": ""
   },
   "gbifPublisherKey": {
