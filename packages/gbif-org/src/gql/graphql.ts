@@ -5822,7 +5822,7 @@ export type OccurrenceFacet = {
   coordinateUncertaintyInMeters?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   countryCode?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   crawlId?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
-  datasetCategory?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
+  datasetCategory?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   datasetId?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   datasetKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Dataset>>>;
   datasetName?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
@@ -5830,7 +5830,7 @@ export type OccurrenceFacet = {
   day?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   decimalLatitude?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   decimalLongitude?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
-  degreeOfEstablishment?: Maybe<Array<Maybe<OccurrenceFacetResult_DegreeOfEstablishment>>>;
+  degreeOfEstablishment?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   depth?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   depthAccuracy?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   dwcaExtension?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
@@ -5838,7 +5838,7 @@ export type OccurrenceFacet = {
   elevationAccuracy?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   endDayOfYear?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   endorsingNodeKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Node>>>;
-  establishmentMeans?: Maybe<Array<Maybe<OccurrenceFacetResult_EstablishmentMeans>>>;
+  establishmentMeans?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   eventId?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   familyKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Taxon>>>;
   fieldNumber?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
@@ -5869,7 +5869,7 @@ export type OccurrenceFacet = {
   iucnRedListCategory?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   kingdomKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Taxon>>>;
   license?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
-  lifeStage?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
+  lifeStage?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   lithostratigraphy?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   locality?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   maximumDepthInMeters?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
@@ -5903,7 +5903,7 @@ export type OccurrenceFacet = {
    * Facet on the target gene of nucleotide sequences attached to the occurrence
    * (e.g. COI, ITS_region). Counts are the number of matching occurrences.
    */
-  nucleotideSequenceTargetGene?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
+  nucleotideSequenceTargetGene?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   occurrenceId?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   occurrenceStatus?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   orderKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Taxon>>>;
@@ -5911,7 +5911,7 @@ export type OccurrenceFacet = {
   organismQuantity?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   organismQuantityType?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   parentEventId?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
-  pathway?: Maybe<Array<Maybe<OccurrenceFacetResult_Pathway>>>;
+  pathway?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   phylumKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Taxon>>>;
   preparations?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   programme?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
@@ -5927,14 +5927,14 @@ export type OccurrenceFacet = {
   sampleSizeUnit?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   sampleSizeValue?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   samplingProtocol?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
-  sex?: Maybe<Array<Maybe<OccurrenceFacetResult_Sex>>>;
+  sex?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   speciesKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Taxon>>>;
   startDayOfYear?: Maybe<Array<Maybe<OccurrenceFacetResult_Float>>>;
   stateProvince?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   taxonID?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   taxonKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Taxon>>>;
   taxonomicIssue?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
-  typeStatus?: Maybe<Array<Maybe<OccurrenceFacetResult_TypeStatus>>>;
+  typeStatus?: Maybe<Array<Maybe<OccurrenceFacetResult_Vocabulary>>>;
   typifiedName?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
   usageKey?: Maybe<Array<Maybe<OccurrenceFacetResult_Taxon>>>;
   verbatimScientificName?: Maybe<Array<Maybe<OccurrenceFacetResult_String>>>;
@@ -6706,50 +6706,6 @@ export type OccurrenceFacetResult_DatasetOccurrencesArgs = {
   size?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type OccurrenceFacetResult_DegreeOfEstablishment = {
-  __typename?: 'OccurrenceFacetResult_degreeOfEstablishment';
-  _predicate?: Maybe<Scalars['JSON']['output']>;
-  concept?: Maybe<VocabularyConcept>;
-  count: Scalars['Long']['output'];
-  key: Scalars['String']['output'];
-  /** Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The `language` argument selects the translation (defaults to `en`). */
-  label?: Maybe<Scalars['String']['output']>;
-  occurrences: OccurrenceSearchResult;
-};
-
-
-export type OccurrenceFacetResult_DegreeOfEstablishmentLabelArgs = {
-  language?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type OccurrenceFacetResult_DegreeOfEstablishmentOccurrencesArgs = {
-  from?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type OccurrenceFacetResult_EstablishmentMeans = {
-  __typename?: 'OccurrenceFacetResult_establishmentMeans';
-  _predicate?: Maybe<Scalars['JSON']['output']>;
-  concept: VocabularyConcept;
-  count: Scalars['Long']['output'];
-  key: Scalars['String']['output'];
-  /** Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The `language` argument selects the translation (defaults to `en`). */
-  label?: Maybe<Scalars['String']['output']>;
-  occurrences: OccurrenceSearchResult;
-};
-
-
-export type OccurrenceFacetResult_EstablishmentMeansLabelArgs = {
-  language?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type OccurrenceFacetResult_EstablishmentMeansOccurrencesArgs = {
-  from?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-};
-
 export type OccurrenceFacetResult_Float = {
   __typename?: 'OccurrenceFacetResult_float';
   _predicate?: Maybe<Scalars['JSON']['output']>;
@@ -6931,28 +6887,6 @@ export type OccurrenceFacetResult_OrganizationOccurrencesArgs = {
   size?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type OccurrenceFacetResult_Pathway = {
-  __typename?: 'OccurrenceFacetResult_pathway';
-  _predicate?: Maybe<Scalars['JSON']['output']>;
-  concept?: Maybe<VocabularyConcept>;
-  count: Scalars['Long']['output'];
-  key: Scalars['String']['output'];
-  /** Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The `language` argument selects the translation (defaults to `en`). */
-  label?: Maybe<Scalars['String']['output']>;
-  occurrences: OccurrenceSearchResult;
-};
-
-
-export type OccurrenceFacetResult_PathwayLabelArgs = {
-  language?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type OccurrenceFacetResult_PathwayOccurrencesArgs = {
-  from?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-};
-
 export type OccurrenceFacetResult_RecordedBy = {
   __typename?: 'OccurrenceFacetResult_recordedBy';
   _predicate?: Maybe<Scalars['JSON']['output']>;
@@ -6977,28 +6911,6 @@ export type OccurrenceFacetResult_RecordedByOccurrencesArgs = {
 
 
 export type OccurrenceFacetResult_RecordedByOccurrencesIdentifiedByArgs = {
-  from?: InputMaybe<Scalars['Int']['input']>;
-  size?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type OccurrenceFacetResult_Sex = {
-  __typename?: 'OccurrenceFacetResult_sex';
-  _predicate?: Maybe<Scalars['JSON']['output']>;
-  concept?: Maybe<VocabularyConcept>;
-  count: Scalars['Long']['output'];
-  key: Scalars['String']['output'];
-  /** Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The `language` argument selects the translation (defaults to `en`). */
-  label?: Maybe<Scalars['String']['output']>;
-  occurrences: OccurrenceSearchResult;
-};
-
-
-export type OccurrenceFacetResult_SexLabelArgs = {
-  language?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type OccurrenceFacetResult_SexOccurrencesArgs = {
   from?: InputMaybe<Scalars['Int']['input']>;
   size?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -7054,9 +6966,17 @@ export type OccurrenceFacetResult_TaxonTaxonMatchArgs = {
   checklistKey?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type OccurrenceFacetResult_TypeStatus = {
-  __typename?: 'OccurrenceFacetResult_typeStatus';
+/**
+ * A facet bucket whose key is the name of a vocabulary concept (sex, lifeStage, typeStatus, ...).
+ * The vocabulary is decided by the facet field the bucket came from.
+ */
+export type OccurrenceFacetResult_Vocabulary = {
+  __typename?: 'OccurrenceFacetResult_vocabulary';
   _predicate?: Maybe<Scalars['JSON']['output']>;
+  /**
+   * The vocabulary concept for the key. Null if the key is not a concept or the vocabulary service
+   * could not be reached: clients should fall back to the key.
+   */
   concept?: Maybe<VocabularyConcept>;
   count: Scalars['Long']['output'];
   key: Scalars['String']['output'];
@@ -7066,12 +6986,20 @@ export type OccurrenceFacetResult_TypeStatus = {
 };
 
 
-export type OccurrenceFacetResult_TypeStatusLabelArgs = {
+/**
+ * A facet bucket whose key is the name of a vocabulary concept (sex, lifeStage, typeStatus, ...).
+ * The vocabulary is decided by the facet field the bucket came from.
+ */
+export type OccurrenceFacetResult_VocabularyLabelArgs = {
   language?: InputMaybe<Scalars['String']['input']>;
 };
 
 
-export type OccurrenceFacetResult_TypeStatusOccurrencesArgs = {
+/**
+ * A facet bucket whose key is the name of a vocabulary concept (sex, lifeStage, typeStatus, ...).
+ * The vocabulary is decided by the facet field the bucket came from.
+ */
+export type OccurrenceFacetResult_VocabularyOccurrencesArgs = {
   from?: InputMaybe<Scalars['Int']['input']>;
   size?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -11305,7 +11233,7 @@ export type OccurrenceTypeStatusFacetQueryVariables = Exact<{
 }>;
 
 
-export type OccurrenceTypeStatusFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_typeStatus', count: any, name: string } | null> | null } | null } | null };
+export type OccurrenceTypeStatusFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_vocabulary', count: any, name: string } | null> | null } | null } | null };
 
 export type OccurrenceProjectIdFacetQueryVariables = Exact<{
   q?: InputMaybe<Scalars['String']['input']>;
@@ -11380,7 +11308,7 @@ export type OccurrenceTargetGeneFacetQueryVariables = Exact<{
 }>;
 
 
-export type OccurrenceTargetGeneFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_string', count: any, name: string } | null> | null } | null } | null };
+export type OccurrenceTargetGeneFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_vocabulary', count: any, name: string } | null> | null } | null } | null };
 
 export type OccurrencePathwayFacetQueryVariables = Exact<{
   q?: InputMaybe<Scalars['String']['input']>;
@@ -11388,7 +11316,7 @@ export type OccurrencePathwayFacetQueryVariables = Exact<{
 }>;
 
 
-export type OccurrencePathwayFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_pathway', count: any, name: string } | null> | null } | null } | null };
+export type OccurrencePathwayFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_vocabulary', count: any, name: string } | null> | null } | null } | null };
 
 export type OccurrenceDatasetCategoryFacetQueryVariables = Exact<{
   q?: InputMaybe<Scalars['String']['input']>;
@@ -11396,7 +11324,7 @@ export type OccurrenceDatasetCategoryFacetQueryVariables = Exact<{
 }>;
 
 
-export type OccurrenceDatasetCategoryFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_string', count: any, name: string } | null> | null } | null } | null };
+export type OccurrenceDatasetCategoryFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_vocabulary', count: any, name: string } | null> | null } | null } | null };
 
 export type OccurrenceDegreeOfEstablishmentFacetQueryVariables = Exact<{
   q?: InputMaybe<Scalars['String']['input']>;
@@ -11404,7 +11332,7 @@ export type OccurrenceDegreeOfEstablishmentFacetQueryVariables = Exact<{
 }>;
 
 
-export type OccurrenceDegreeOfEstablishmentFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_degreeOfEstablishment', count: any, name: string } | null> | null } | null } | null };
+export type OccurrenceDegreeOfEstablishmentFacetQuery = { __typename?: 'Query', search?: { __typename?: 'OccurrenceSearchResult', facet?: { __typename?: 'OccurrenceFacet', field?: Array<{ __typename?: 'OccurrenceFacetResult_vocabulary', count: any, name: string } | null> | null } | null } | null };
 
 export type ExtensionCountsQueryVariables = Exact<{
   predicate?: InputMaybe<Predicate>;
