@@ -58,7 +58,7 @@
     "predatesDoi": "이 다운로드는 저희가 DOI 사용 전에 발생하였습니다. 이 다운로드를 인용하고자 하는 경우 저희에게 연락해주세요.",
     "file": "파일",
     "constituentDatasets": "포함된 데이터셋",
-    "constituentOrganizations": "포함된 발행기관",
+    "constituentOrganizations": "포함된 게시자",
     "constituentPublishingCountries": "포함된 발행국가",
     "noFiltersApplied": "필터 사용되지 않음",
     "apiUsageDescription": "현재 데이터에 대한 다운로드를 반복하고자 할 경우, 아래 쿼리를 API와 함께 이용하시면 됩니다.",
@@ -380,7 +380,7 @@
       "noSequencesDescription": "이 형식은 DNA 서열이 포함된 검색에만 사용할 수 있습니다.",
       "someSequencesTitle": "DNA 서열 정보가 포함된 기록만 포함됩니다.",
       "someSequencesDescription": "{total}개 검색 결과 중 {included}개 에 해당하는 기록에 DNA 서열이 포함되어 있습니다. 나머지 {discarded}개 기록은 다운로드 대상에서 제외됩니다.",
-      "recordsIncluded": ""
+      "recordsIncluded": "포함된 기록"
     }
   },
   "customSqlDownload": {

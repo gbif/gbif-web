@@ -1,6 +1,6 @@
 {
   "dwcaExtension": {
-    "name": "",
+    "name": "DwC-A-udvidelse",
     "description": ""
   },
   "category": {
@@ -74,15 +74,15 @@
     "description": ""
   },
   "biostratigraphy": {
-    "name": "",
+    "name": "Biostratigrafi",
     "description": ""
   },
   "lithostratigraphy": {
-    "name": "",
+    "name": "Litostratigrafi",
     "description": ""
   },
   "geologicalTime": {
-    "name": "",
+    "name": "Geologisk tid",
     "description": ""
   },
   "purposes": {

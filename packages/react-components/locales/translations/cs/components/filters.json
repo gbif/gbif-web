@@ -4,7 +4,7 @@
     "description": "Zde by měl být uveden krátký popis součásti."
   },
   "category": {
-    "name": "",
+    "name": "Kategorie",
     "description": ""
   },
   "locationId": {
@@ -20,12 +20,12 @@
     "description": "Rovná se {from}"
   },
   "collectionKey": {
-    "name": "",
+    "name": "Kolekce GRSciColl",
     "description": "Sbírka v GrSciColl, ke které byl tento záznam přiřazen"
   },
   "predicate": {
-    "name": "",
-    "description": ""
+    "name": "Složitý dotaz",
+    "description": "Složitý dotaz pro filtrování záznamů."
   },
   "taxonomicStatus": {
     "name": "Stav",
@@ -75,15 +75,15 @@
   },
   "biostratigraphy": {
     "name": "Biostratigrafie",
-    "description": ""
+    "description": "Biostratigrafický kontext záznamu."
   },
   "lithostratigraphy": {
     "name": "Lithostratigrafie",
-    "description": ""
+    "description": "Litostratigrafický kontext záznamu."
   },
   "geologicalTime": {
     "name": "Geologický čas",
-    "description": ""
+    "description": "Geologický časový kontext záznamu."
   },
   "purposes": {
     "name": "Téma",
@@ -95,43 +95,43 @@
   },
   "gbifId": {
     "name": "GBIF ID",
-    "description": ""
+    "description": "Jedinečný identifikátor záznamu v databázi GBIF."
   },
   "organismQuantityType": {
     "name": "Typ množství organismu",
-    "description": ""
+    "description": "Typ měření pro \"množství organismu\"."
   },
   "datasetCategory": {
-    "name": "",
-    "description": ""
+    "name": "Kategorie datové sady",
+    "description": "Kategorie datové sady, do které záznam o výskytu patří, založená na slovní zásobě DatasetCategory. Příklady jsou občanská věda, eDNA a referenční knihovna DNA."
   },
   "pathway": {
     "name": "Cesta",
-    "description": ""
+    "description": "Cesta, kterou byl organismus zaveden."
   },
   "associatedSequences": {
     "name": "Související sekvence",
-    "description": ""
+    "description": "Identifikátor jakýchkoli sekvencí spojených se záznamem. Obvykle URL."
   },
   "degreeOfEstablishment": {
     "name": "Stupeň zavedení",
-    "description": ""
+    "description": "Do jaké míry je organismus v daném prostředí usazen."
   },
   "endDayOfYear": {
     "name": "Konečný den roku",
-    "description": ""
+    "description": "Den v roce, kdy událost skončila."
   },
   "startDayOfYear": {
     "name": "Počáteční den roku",
-    "description": ""
+    "description": "Den v roce, kdy událost začala."
   },
   "previousIdentifications": {
     "name": "Předchozí identifikace",
-    "description": ""
+    "description": "Dřívější určení taxonů související s tímto záznamem."
   },
   "lastInterpreted": {
     "name": "Poslední interpretace",
-    "description": ""
+    "description": "Čas poslední interpretace záznamu."
   },
   "alternativeCode": {
     "name": "Alternativní kód",

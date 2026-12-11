@@ -5,7 +5,10 @@
   "HETEROTYPIC_SYNONYM": "Heterotypické synonymum",
   "HOMOTYPIC_SYNONYM": "Homotypické synonymum",
   "PROPARTE_SYNONYM": "Proparte synonymum",
+  "AMBIGUOUS_SYNONYM": "Nejednoznačné synonymum",
+  "PROVISIONALLY_ACCEPTED": "Předběžně přijato",
   "MISAPPLIED": "Nesprávné použití",
+  "BARE_NAME": "Samotný název",
   "INTERMEDIATE_RANK_SYNONYM": "Synonymum mezistupně",
   "DETERMINATION_SYNONYM": "Synonymum určení"
 }

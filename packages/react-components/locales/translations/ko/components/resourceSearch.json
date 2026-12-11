@@ -37,7 +37,7 @@
       "language": "언어",
       "year": "출판연도",
       "gbifDatasetKey": "데이터셋",
-      "publishingOrganizationKey": "발행기관",
+      "publishingOrganizationKey": "게시자",
       "networkKey": "네트워크",
       "peerReview": "동료 평가",
       "openAccess": "오픈 액세스",
