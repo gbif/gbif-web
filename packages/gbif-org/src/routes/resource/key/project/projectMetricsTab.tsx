@@ -2,7 +2,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ClientSideOnly } from '@/components/clientSideOnly';
 import * as charts from '@/components/dashboard';
 import DashBoardLayout from '@/components/dashboard/DashboardLayout';
-import { MapWidget } from '@/components/maps/mapWidget';
 import { DynamicLink } from '@/reactRouterPlugins';
 import { FormattedMessage } from 'react-intl';
 import { useOutletContext } from 'react-router-dom';
