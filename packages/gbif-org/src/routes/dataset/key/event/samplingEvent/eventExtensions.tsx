@@ -4,10 +4,20 @@ import { EventQuery } from '@/gql/graphql';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Group } from '@/routes/occurrence/key/About/groups';
-import { GenericExtensionContent } from '@/routes/occurrence/key/About/extensions';
+import { DNASequence, GenericExtensionContent } from '@/routes/occurrence/key/About/extensions';
 
 const INITIAL_LIMIT = 5;
 const MAX_LIMIT = 100;
+
+type Overwrites = { [key: string]: (props: { item: any }) => React.ReactNode };
+
+// Extension-specific field renderers shared with the occurrence page. The occurrence-only parts
+// (sequence validation, issue tags) are skipped as they depend on interpreted occurrence data.
+export const eventExtensionOverwrites: Record<string, Overwrites> = {
+  dnaDerivedData: {
+    dna_sequence: ({ item }) => <DNASequence sequence={item['dna_sequence']} />,
+  },
+};
 
 function ListCard(props: React.ComponentProps<typeof Card>) {
   return <Card className="g-mb-2 g-p-4 " {...props} />;

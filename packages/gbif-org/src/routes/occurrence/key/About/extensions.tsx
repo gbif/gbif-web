@@ -446,7 +446,7 @@ export function DNADerivedData({
   );
 }
 
-function DNASequence({
+export function DNASequence({
   sequence,
   sanitized,
   sanitizing,

@@ -88,6 +88,19 @@ export default {
         identifier:
           event?.extensions?.['http://rs.gbif.org/terms/1.0/Identifier'],
         releve: event?.extensions?.['http://rs.gbif.org/terms/1.0/Releve'],
+        materialSample:
+          event?.extensions?.[
+            'http://data.ggbn.org/schemas/ggbn/terms/MaterialSample'
+          ],
+        preservation:
+          event?.extensions?.[
+            'http://data.ggbn.org/schemas/ggbn/terms/Preservation'
+          ],
+        loan: event?.extensions?.['http://data.ggbn.org/schemas/ggbn/terms/Loan'],
+        resourceRelationship:
+          event?.extensions?.[
+            'http://rs.tdwg.org/dwc/terms/ResourceRelationship'
+          ],
       };
       Object.keys(extensions).forEach((key) => {
         const extension = extensions[key];

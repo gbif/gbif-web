@@ -824,6 +824,9 @@
         "samplingEffortValue": "Sampling Effort Value",
         "samplingEffortUnit": "Sampling Effort Unit"
       }
+    },
+    "releve": {
+      "name": "Releve"
     }
   }
 }
