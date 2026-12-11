@@ -3,13 +3,12 @@ import assert from 'assert';
 import getEnumTranslation from './translations';
 
 const realFetch = global.fetch;
-const realNow = Date.now;
-let now;
+const realSetInterval = global.setInterval;
 let calls;
+let timers;
 
-// Install a fetch stub; `handler(lang)` returns the Response-like object (or a promise of one).
+// Stub fetch; `handler(lang)` returns a Response-like object (or a promise of one).
 function stubFetch(handler) {
-  calls = [];
   global.fetch = (url) => {
     const lang = url.split('/').pop().replace('.json', '');
     calls.push(lang);
@@ -20,15 +19,21 @@ const ok = (dict) => ({ ok: true, json: async () => dict });
 const get = (language) =>
   getEnumTranslation({ enumName: 'x', value: 'A', language });
 const tick = () => new Promise((r) => setImmediate(r));
+// Fire every registered refresh timer once.
+const fireTimers = () => timers.forEach((fn) => fn());
 
-describe('translations cache (stale-while-revalidate)', () => {
+describe('translations cache (background refresh)', () => {
   beforeEach(() => {
-    now = 1_000_000;
-    Date.now = () => now;
+    calls = [];
+    timers = [];
+    global.setInterval = (fn) => {
+      timers.push(fn);
+      return { unref() {} };
+    };
   });
   afterEach(() => {
     global.fetch = realFetch;
-    Date.now = realNow;
+    global.setInterval = realSetInterval;
   });
 
   it('shares one fetch between concurrent first requests and then caches', async () => {
@@ -40,11 +45,10 @@ describe('translations cache (stale-while-revalidate)', () => {
     assert.strictEqual(calls.length, 1);
   });
 
-  it('serves the stale copy immediately while refreshing in the background', async () => {
+  it('serves the old copy while a slow refresh is running, then the new one', async () => {
     stubFetch(() => ok({ 'enums.x.A': 'old' }));
     assert.strictEqual(await get('t2'), 'old');
 
-    // Entry goes stale; the refresh is slow and must not block callers.
     let release;
     global.fetch = () => {
       calls.push('t2');
@@ -52,9 +56,9 @@ describe('translations cache (stale-while-revalidate)', () => {
         release = () => resolve(ok({ 'enums.x.A': 'new' }));
       });
     };
-    now += 61_000;
-    assert.strictEqual(await get('t2'), 'old'); // returned without waiting
-    assert.strictEqual(await get('t2'), 'old'); // still one refresh in flight
+    fireTimers();
+    fireTimers(); // a second tick while one refresh is in flight does not start another
+    assert.strictEqual(await get('t2'), 'old'); // not blocked by the refresh
     assert.strictEqual(calls.length, 2);
 
     release();
@@ -62,21 +66,34 @@ describe('translations cache (stale-while-revalidate)', () => {
     assert.strictEqual(await get('t2'), 'new');
   });
 
-  it('keeps the old dictionary and waits for the cooldown when a refresh fails', async function () {
+  it('keeps the old copy when a refresh fails, and recovers on a later tick', async function () {
     this.timeout(10000);
     stubFetch(() => ok({ 'enums.x.A': 'old' }));
     await get('t3');
 
     stubFetch(() => ({ ok: false, status: 500 }));
-    now += 61_000;
+    fireTimers();
+    await new Promise((r) => setTimeout(r, 3500)); // retries back off 1s + 2s
     assert.strictEqual(await get('t3'), 'old');
-    // let the background retries (1s + 2s backoff) finish
-    await new Promise((r) => setTimeout(r, 3500));
-    const afterFailure = calls.length;
-    assert.strictEqual(afterFailure, 3);
 
-    // Within the cooldown there is no new fetch and the old copy is still served.
-    assert.strictEqual(await get('t3'), 'old');
-    assert.strictEqual(calls.length, afterFailure);
+    stubFetch(() => ok({ 'enums.x.A': 'new' }));
+    fireTimers();
+    await tick();
+    assert.strictEqual(await get('t3'), 'new');
+  });
+
+  it('does not refetch on every request after a failed first load', async function () {
+    this.timeout(10000);
+    stubFetch(() => ({ ok: false, status: 500 }));
+    assert.strictEqual(await get('t4'), null);
+    const afterFirst = calls.length;
+    assert.strictEqual(afterFirst, 3);
+    assert.strictEqual(await get('t4'), null);
+    assert.strictEqual(calls.length, afterFirst); // only the timer retries
+
+    stubFetch(() => ok({ 'enums.x.A': 'ok' }));
+    fireTimers();
+    await tick();
+    assert.strictEqual(await get('t4'), 'ok');
   });
 });

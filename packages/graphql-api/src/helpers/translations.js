@@ -4,21 +4,16 @@ const translationEndpoint =
   config.translations || 'https://react-components.gbif.org/lib/translations';
 
 // Per-language in-memory cache of the bundled translations file, stored as
-// { data, expiresAt, inflight }. Entries go stale after TTL_MS because the
-// translation files are republished independently of this service (served with
-// max-age=60), so new translations show up without a restart.
-//
-// Stale-while-revalidate: once an entry is stale, callers keep getting the
-// previous dictionary immediately while a single background refresh runs, so no
-// request ever waits on a refresh (or its retries). Only the very first load of
-// a language has to wait. `inflight` is shared so concurrent callers trigger one
-// HTTP call.
+// { data, inflight }. Each language is loaded on first use and then refreshed
+// in the background every REFRESH_MS, because the translation files are
+// republished independently of this service (served with max-age=60). Requests
+// always get the last good dictionary immediately; only the very first load of
+// a language waits. A failed refresh keeps the old dictionary and the next tick
+// simply tries again.
 const cache = new Map();
 
-const TTL_MS = 60_000;
+const REFRESH_MS = 60_000;
 
-// How long to wait before allowing a retry after a failed load (ms).
-const RETRY_COOLDOWN_MS = 60_000;
 // How many times to retry within a single load attempt before giving up.
 const MAX_RETRIES = 3;
 
@@ -53,20 +48,18 @@ async function fetchWithRetry(url) {
 }
 
 // Fetch a fresh dictionary into the entry. Never rejects: on failure the
-// previous dictionary (if any) is kept and the next attempt waits for the cooldown.
+// previous dictionary (if any) is kept.
 function refresh(lang, entry) {
   const url = `${translationEndpoint}/${lang}.json`;
   entry.inflight = fetchWithRetry(url)
     .then((data) => {
       entry.data = data;
-      entry.expiresAt = Date.now() + TTL_MS;
     })
     .catch((err) => {
       // eslint-disable-next-line no-console
       console.warn(
         `Failed to load translations for "${lang}" after ${MAX_RETRIES} attempts: ${err.message}`,
       );
-      entry.expiresAt = Date.now() + RETRY_COOLDOWN_MS;
     })
     .finally(() => {
       entry.inflight = null;
@@ -77,22 +70,18 @@ function refresh(lang, entry) {
 async function loadLanguage(lang) {
   let entry = cache.get(lang);
   if (!entry) {
-    entry = { data: null, expiresAt: 0, inflight: null };
+    entry = { data: null, inflight: null };
     cache.set(lang, entry);
+    refresh(lang, entry);
+    // unref so the timer never keeps the process alive.
+    setInterval(() => {
+      if (!entry.inflight) refresh(lang, entry);
+    }, REFRESH_MS).unref();
   }
-  if (entry.data) {
-    // Stale: serve what we have and refresh in the background.
-    if (Date.now() >= entry.expiresAt && !entry.inflight) refresh(lang, entry);
-    return entry.data;
-  }
-  // Nothing to serve yet: join a load in progress, or start one unless a recent
-  // attempt failed and we are still cooling down.
-  if (entry.inflight) {
-    await entry.inflight;
-    return entry.data;
-  }
-  if (Date.now() < entry.expiresAt) return null;
-  await refresh(lang, entry);
+  if (entry.data) return entry.data;
+  // First load still in progress: wait for it. If it failed, there is nothing
+  // to serve until a later refresh succeeds, so callers fall back to raw keys.
+  if (entry.inflight) await entry.inflight;
   return entry.data;
 }
 
@@ -102,9 +91,7 @@ async function loadLanguage(lang) {
  * can fall back to the raw key.
  *
  * The first call for a given language triggers a single HTTP fetch; all
- * later calls (for any key in that language) reuse the cached file. When the
- * cached file goes stale it is refreshed in the background while the old copy
- * is still served.
+ * later calls (for any key in that language) reuse the cached file.
  */
 export default async function getEnumTranslation({
   enumName,
