@@ -1,30 +1,30 @@
 {
   "dwcaExtension": {
     "name": "DwC-A-udvidelse",
-    "description": ""
+    "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "category": {
-    "name": "",
-    "description": ""
+    "name": "Kategori",
+    "description": "Datasættets kategori, baseret på Datasætkategori-ordforrådet."
   },
   "locationId": {
     "name": "Lokalitets-ID",
-    "description": ""
+    "description": "Udgivere kan vælge at tildele ID'er til lokaliteten. Dette felt er ikke normaliseret, hvilket betyder, at du søger i data som angivet af udgiveren."
   },
   "hasCoordinate": {
-    "name": "",
-    "description": ""
+    "name": "Har koordinat",
+    "description": "Om optegnelsen har koordinater."
   },
   "hasGeospatialIssues": {
-    "name": "",
-    "description": ""
+    "name": "Har geospatiale problemer",
+    "description": "Om registreringen har geospatiale problemer."
   },
   "collectionKey": {
-    "name": "",
-    "description": ""
+    "name": "GRSciColl-samlingen",
+    "description": "Samlingen i GrSciColl, som denne plade blev matchet med"
   },
   "predicate": {
-    "name": "",
+    "name": "Kompleks forespørgsel",
     "description": ""
   },
   "taxonomicStatus": {
@@ -139,7 +139,7 @@
   },
   "identifier": {
     "name": "Identifikator",
-    "description": ""
+    "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "institutionType": {
     "name": "Type",
@@ -283,30 +283,30 @@
   },
   "sampleSizeUnit": {
     "name": "Enhed for prøvestørrelse",
-    "description": ""
+    "description": "Måleenheden for \"prøvestørrelsesværdien\"."
   },
   "coordinateUncertainty": {
     "name": "Koordinat usikkerhed",
-    "description": ""
+    "description": "Et mål for den minimale afstand i meter fra en koordinat, inden for hvilken en lokalitet kan fortolkes at befinde sig."
   },
   "distanceFromCentroidInMeters": {
-    "name": "",
-    "description": ""
+    "name": "Afstand fra centroid i meter",
+    "description": "Afstanden i meter fra landets centrum."
   },
   "depth": {
     "name": "Dybde",
-    "description": ""
+    "description": "Afstanden under en lokal overflade, i meter."
   },
   "organismQuantity": {
     "name": "Organismemængde",
-    "description": ""
+    "description": "Værdien for mængden af organismer, hvor måletypen er angivet i \"Organismemængdetype\"."
   },
   "sampleSizeValue": {
     "name": "Værdi for prøvestørrelse",
-    "description": ""
+    "description": "Værdien for størrelsen af en prøve, hvor måleenhederne er angivet i \"Sample size-enheden\"."
   },
   "relativeOrganismQuantity": {
-    "name": "",
+    "name": "Relativ organismemængde",
     "description": ""
   },
   "month": {
@@ -327,14 +327,14 @@
   },
   "sex": {
     "name": "Køn",
-    "description": ""
+    "description": "Organismens køn."
   },
   "lifeStage": {
     "name": "Livsstadie",
-    "description": ""
+    "description": "Organismens livsstadie."
   },
   "nucleotideSequenceTargetGene": {
-    "name": "",
+    "name": "Målgen",
     "description": ""
   },
   "nucleotideSequenceSequenceLength": {
@@ -529,11 +529,11 @@
   },
   "datasetType": {
     "name": "",
-    "description": ""
+    "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "datasetSubtype": {
     "name": "",
-    "description": ""
+    "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "institutionKey": {
     "name": "",
@@ -558,7 +558,7 @@
   },
   "networkKey": {
     "name": "",
-    "description": ""
+    "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "literatureType": {
     "name": "Litteraturtype",
