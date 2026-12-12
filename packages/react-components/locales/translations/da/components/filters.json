@@ -25,93 +25,93 @@
   },
   "predicate": {
     "name": "Kompleks forespørgsel",
-    "description": ""
+    "description": "En kompleks forespørgsel til filtrering af optegnelser."
   },
   "taxonomicStatus": {
     "name": "Status",
-    "description": ""
+    "description": "Antallet af opbevarede eksemplarer angivet i beskrivelsen. Dette tal afspejler ikke, hvor mange optegnelser der er blevet digitaliseret og delt."
   },
   "taxonRank": {
     "name": "Rang",
-    "description": ""
+    "description": "Antallet af opbevarede eksemplarer angivet i beskrivelsen. Dette tal afspejler ikke, hvor mange optegnelser der er blevet digitaliseret og delt."
   },
   "numberSpecimens": {
-    "name": "",
-    "description": ""
+    "name": "Antal eksemplarer",
+    "description": "Antallet af opbevarede eksemplarer angivet i beskrivelsen. Dette tal afspejler ikke, hvor mange optegnelser der er blevet digitaliseret og delt."
   },
   "specimensInGbif": {
-    "name": "",
-    "description": ""
+    "name": "Eksemplarer i GBIF",
+    "description": "Antal eksemplaroptegnelser offentliggjort på GBIF og knyttet til institutionens indgang."
   },
   "iucnRedListCategory": {
-    "name": "",
-    "description": ""
+    "name": "Kategori på IUCN’s globale rødliste",
+    "description": "IUCN's Rødliste over truede arter grupperer taxa efter, hvor truede de er."
   },
   "geoDistance": {
-    "name": "",
-    "description": "",
+    "name": "Afstand fra koordinater",
+    "description": "Filtrer på optegnelser inden for en given afstand fra et punkt",
     "placeholderLat": "Breddegrad",
     "placeholderLon": "Længdegrad",
     "placeholderDist": "Afstand"
   },
   "geometry": {
     "name": "Lokalitet",
-    "description": "",
+    "description": "Filtrer optegnelser inden for et givet geometrisk område. Arealet kan være et punkt, en linje, en polygon eller en afgrænsende boks.",
     "placeholderLat": "Breddegrad",
     "placeholderLon": "Længdegrad",
     "placeholderDist": "Afstand"
   },
   "relevance": {
     "name": "Relevans",
-    "description": ""
+    "description": "Hvordan GBIF anvendes litteraturen."
   },
   "topics": {
     "name": "Emne",
-    "description": ""
+    "description": "Hvad er emnerne i optegnelsen."
   },
   "audiences": {
     "name": "Publikum",
-    "description": ""
+    "description": "Hvem er målgrupperne for ressourcen."
   },
   "biostratigraphy": {
     "name": "Biostratigrafi",
-    "description": ""
+    "description": "Den biostratigrafiske kontekst for optegnelsen."
   },
   "lithostratigraphy": {
     "name": "Litostratigrafi",
-    "description": ""
+    "description": "Den litostratigrafiske kontekst for optegnelsen."
   },
   "geologicalTime": {
     "name": "Geologisk tid",
-    "description": ""
+    "description": "Den geologiske tidskontekst for optegnelsen."
   },
   "purposes": {
     "name": "Emne",
-    "description": ""
+    "description": "Hvad er formålet med ressourcen."
   },
   "eventDate": {
     "name": "Begivenhedsdato",
-    "description": ""
+    "description": "Hvornår blev optegnelsen indsamlet eller observeret."
   },
   "gbifId": {
     "name": "GBIF-ID",
-    "description": ""
+    "description": "Den unikke identifikator for optegnelsen i GBIF-databasen."
   },
   "organismQuantityType": {
-    "name": "",
-    "description": ""
+    "name": "Organismemængdetype",
+    "description": "Typen af måling for \"organismemængden\"."
   },
   "datasetCategory": {
-    "name": "",
-    "description": ""
+    "name": "Datasætkategori",
+    "description": "Kategorien af datasættet, som forekomstoptegenelse tilhører, baseret på DatasetCategory-vokabularet. Eksempler er borgervidenskab, eDNA og DNA-referencebibliotek."
   },
   "pathway": {
-    "name": "",
-    "description": ""
+    "name": "Vej",
+    "description": "Den vej, hvorigennem organismen blev introduceret."
   },
   "associatedSequences": {
-    "name": "",
-    "description": ""
+    "name": "Tilknyttede sekvenser",
+    "description": "En identifikator for alle sekvenser knyttet til optegnelsen. Typisk en URL."
   },
   "degreeOfEstablishment": {
     "name": "",
