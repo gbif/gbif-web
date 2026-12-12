@@ -353,15 +353,15 @@
       },
       "SQL_TSV_ZIP": {
         "title": "SQL",
-        "description": ""
+        "description": "Brugerdefineret SQL-forespørgsel til at udtrække specifikke data eller aggregater. Velegnet til avancerede brugere med kendskab til SQL."
       },
       "features": {
-        "singleCsv": "",
-        "multipleCsv": "",
-        "interpretedData": "",
-        "rawAndInterpreted": "",
-        "coordinates": "",
-        "coordinatesIfSelected": "",
+        "singleCsv": "Én tab-afgrænset CSV-fil",
+        "multipleCsv": "Flere CSV-filer",
+        "interpretedData": "Udelukkende tolkede data",
+        "rawAndInterpreted": "Rådata + bearbejdede data",
+        "coordinates": "Koordinater (hvis tilgængelige)",
+        "coordinatesIfSelected": "Koordinater (hvis valgt)",
         "individualOccurrences": "",
         "multimediaLinks": "",
         "occurrenceCounts": "",
