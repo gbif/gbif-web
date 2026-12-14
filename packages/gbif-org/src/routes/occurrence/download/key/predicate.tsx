@@ -491,13 +491,14 @@ export const PredicateDisplay = ({ predicate: predicateRaw }: { predicate: any }
         <div className="leaf">
           <span dir="auto" className="node">
             {getTranslation(
-              `downloadKey.predicate.keys.${constantCase(predicate.parameter)}`,
-              `"${predicate.parameter}"`
+              `downloadKey.predicate.keys.${constantCase(predicate.key ?? predicate.parameter ?? '')}`,
+              `"${predicate.key ?? predicate.parameter}"`
             )}
           </span>
           <span dir="auto" className="node-value discreet--very">
             {getTranslation(`downloadKey.predicate.${predicate.type}`, `"${predicate.type}"`)}
           </span>
+          <ChecklistLabel predicate={predicate} defaultChecklistKey={defaultChecklistKey} />
         </div>
       );
     case 'within':
