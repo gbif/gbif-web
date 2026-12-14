@@ -40,7 +40,13 @@ describe('a click narrows the filter', () => {
     const decade = { type: 'range', value: { gte: 1990, lte: 1994 } };
     const years = applyClick({ year: ['1993,2024'] }, { year: [decade] }, options);
     expect(years.year).toEqual(['1993,2024']);
-    expect(predicateOf(years)).toMatchObject({ key: 'year', value: { gte: 1990, lte: 1994 } });
+    expect(predicateOf(years)).toEqual({
+      type: 'and',
+      predicates: [
+        { type: 'greaterThanOrEquals', key: 'YEAR', value: '1990' },
+        { type: 'lessThanOrEquals', key: 'YEAR', value: '1994' },
+      ],
+    });
     // no range on the field: the bucket is the field's filter
     expect(applyClick({}, { year: [decade] }, options)).toEqual({ year: [decade] });
   });
@@ -50,10 +56,22 @@ describe('a click narrows the filter', () => {
     const bucket = { type: 'range', value: { gte: 500, lt: 1000 } };
     const next = applyClick({ elevation: ['0,2000'] }, { elevation: [bucket] }, options);
     expect(next.elevation).toEqual(['0,2000']);
-    expect(predicateOf(next)).toMatchObject({ key: 'elevation', value: { gte: 500, lt: 1000 } });
+    expect(predicateOf(next)).toEqual({
+      type: 'and',
+      predicates: [
+        { type: 'greaterThanOrEquals', key: 'ELEVATION', value: '500' },
+        { type: 'lessThan', key: 'ELEVATION', value: '1000' },
+      ],
+    });
     const alone = applyClick({}, { elevation: [bucket] }, options);
     expect(alone.elevation).toBeUndefined();
-    expect(predicateOf(alone)).toMatchObject({ key: 'elevation', value: { gte: 500, lt: 1000 } });
+    expect(predicateOf(alone)).toEqual({
+      type: 'and',
+      predicates: [
+        { type: 'greaterThanOrEquals', key: 'ELEVATION', value: '500' },
+        { type: 'lessThan', key: 'ELEVATION', value: '1000' },
+      ],
+    });
   });
 
   test('a taxonomic issue is read against the checklist', () => {

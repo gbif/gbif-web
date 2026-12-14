@@ -1,5 +1,5 @@
 import { PredicateType } from '@/gql/graphql';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { filter2predicate } from './filter2predicate';
 
 test('is handles basic arrays', () => {
@@ -463,3 +463,23 @@ test('negations on nested fields check that no nested value exists', () => {
 // TODO: we need tests (and code) for isNull, isNotNull, geometry, ranges, booleans, negations.
 // But it doens't make sense to write them until we have migrated the search to use the
 // predicate structure we have in the official API
+
+describe('range values', () => {
+  test('splits a range into v1 comparison predicates joined by and, without a checklistKey', () => {
+    const p = filter2predicate(
+      { must: { year: [{ type: 'range', value: { gte: 1770, lte: 1775 } }] }, checklistKey: 'abc' },
+      { fields: { year: {} } }
+    );
+    expect(p).toEqual({
+      type: 'and',
+      predicates: [
+        { type: 'greaterThanOrEquals', key: 'YEAR', value: '1770' },
+        { type: 'lessThanOrEquals', key: 'YEAR', value: '1775' },
+      ],
+    });
+  });
+  test('uses a single predicate for a one-sided range', () => {
+    const p = filter2predicate({ must: { elevation: [{ type: 'range', value: { lt: 1000 } }] } });
+    expect(p).toEqual({ type: 'lessThan', key: 'ELEVATION', value: '1000' });
+  });
+});

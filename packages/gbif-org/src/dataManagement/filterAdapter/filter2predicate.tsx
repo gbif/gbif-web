@@ -211,6 +211,41 @@ function getPredicate({
   }
 }
 
+const RANGE_OPERATORS: [string, PredicateType][] = [
+  ['gte', PredicateType.GreaterThanOrEquals],
+  ['gt', PredicateType.GreaterThan],
+  ['lte', PredicateType.LessThanOrEquals],
+  ['lt', PredicateType.LessThan],
+];
+
+// The v1 predicate API uses upper snake case keys, e.g. elevation -> ELEVATION, eventDate -> EVENT_DATE
+const toPredicateKey = (key: string) =>
+  key.includes('.') ? key : key.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
+
+function rangeToPredicate({
+  key,
+  range,
+  checklistKey,
+}: {
+  key: string;
+  range: Record<string, unknown> | undefined;
+  checklistKey?: string;
+}): Predicate | null {
+  const predicates = RANGE_OPERATORS.filter(
+    ([op]) => range?.[op] !== undefined && range?.[op] !== null && range?.[op] !== ''
+  ).map(
+    ([op, type]): Predicate => ({
+      type,
+      key: toPredicateKey(key),
+      value: String(range?.[op]),
+      ...(checklistKey ? { checklistKey } : {}),
+    })
+  );
+  if (predicates.length === 0) return null;
+  if (predicates.length === 1) return predicates[0];
+  return { type: PredicateType.And, predicates };
+}
+
 function getPredicateFromSingleValue({
   filterName,
   value,
@@ -230,17 +265,26 @@ function getPredicateFromSingleValue({
       //if no default key is provided, then fall back to the filterName as a key
       key: config?.defaultKey || filterName,
       value: value,
-      ...(checklistKey ? { checklistKey } : {}),
+      ...(config?.takesChecklistKey && checklistKey ? { checklistKey } : {}),
     };
   } else if (typeof value === 'object' && value !== null) {
     if (value.type === 'geoDistance') {
       return value;
     }
+    // `range` is not a predicate type in the official (v1) predicate API. Split it into
+    // comparison predicates joined by an AND.
+    if (value.type === 'range') {
+      return rangeToPredicate({
+        key: value.key || config?.defaultKey || filterName,
+        range: value.value,
+        checklistKey: config?.takesChecklistKey ? checklistKey : undefined,
+      });
+    }
     return {
       type: config?.defaultType || PredicateType.Equals,
       key: config?.defaultKey || filterName,
       ...value, // overwrite type and key if it is defined in the value object
-      ...(checklistKey ? { checklistKey } : {}),
+      ...(config?.takesChecklistKey && checklistKey ? { checklistKey } : {}),
     };
   } else {
     console.warn('Invalid filter provided. It will be ignored. Provided: ', value);
