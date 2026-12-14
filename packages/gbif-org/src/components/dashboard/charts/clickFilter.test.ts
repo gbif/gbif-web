@@ -106,4 +106,14 @@ describe('a click narrows the filter', () => {
     const again = applyClick(anded, { predicate: [notNull] }, options);
     expect(predicateOf(again)).toEqual({ type: 'and', predicates: [other, notNull] });
   });
+
+  test('new predicates join an existing top-level and instead of nesting', () => {
+    const genus = { type: 'isNotNull', parameter: 'GENUS_KEY' };
+    const order = { type: 'isNotNull', parameter: 'ORDER_KEY' };
+    const family = { type: 'isNotNull', parameter: 'FAMILY_KEY' };
+    let must = applyClick({}, { predicate: [genus] }, options);
+    must = applyClick(must, { predicate: [order] }, options);
+    must = applyClick(must, { predicate: [family] }, options);
+    expect(predicateOf(must)).toEqual({ type: 'and', predicates: [genus, order, family] });
+  });
 });

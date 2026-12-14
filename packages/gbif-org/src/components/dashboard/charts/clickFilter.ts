@@ -99,7 +99,9 @@ export function applyClick(
       );
     });
     if (!fresh.length) return next;
-    const all = [...(existing ? [existing] : []), ...fresh];
+    // `present` is the existing predicate's own list when it is an `and`, so new ones join it
+    // instead of nesting an `and` inside an `and`.
+    const all = [...present, ...fresh];
     next.predicate = [JSON.stringify(all.length === 1 ? all[0] : { type: 'and', predicates: all })];
   }
   return next;
