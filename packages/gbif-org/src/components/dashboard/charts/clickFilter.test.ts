@@ -93,4 +93,17 @@ describe('a click narrows the filter', () => {
     expect(all.predicates.slice(0, 2)).toEqual([existing, bucket]);
     expect(all.predicates[2]).toMatchObject({ type: 'in', key: 'issue', values: ['B'] });
   });
+
+  test('a predicate that is already in the filter is not added again', () => {
+    const notNull = { type: 'isNotNull', parameter: 'FAMILY_KEY' };
+    const once = applyClick({}, { predicate: [notNull] }, options);
+    expect(predicateOf(once)).toEqual(notNull);
+    const twice = applyClick(once, { predicate: [notNull] }, options);
+    expect(predicateOf(twice)).toEqual(notNull);
+
+    const other = { type: 'equals', key: 'basisOfRecord', value: 'PRESERVED_SPECIMEN' };
+    const anded = applyClick({ predicate: [JSON.stringify(other)] }, { predicate: [notNull] }, options);
+    const again = applyClick(anded, { predicate: [notNull] }, options);
+    expect(predicateOf(again)).toEqual({ type: 'and', predicates: [other, notNull] });
+  });
 });
