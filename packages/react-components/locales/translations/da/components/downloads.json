@@ -362,17 +362,17 @@
         "rawAndInterpreted": "Rådata + bearbejdede data",
         "coordinates": "Koordinater (hvis tilgængelige)",
         "coordinatesIfSelected": "Koordinater (hvis valgt)",
-        "individualOccurrences": "",
-        "multimediaLinks": "",
-        "occurrenceCounts": "",
+        "individualOccurrences": "Enkelte forekomster",
+        "multimediaLinks": "Multimedielinks",
+        "occurrenceCounts": "Forekomstantal",
         "dnaSequences": "DNA-sekvenser (FASTA)",
         "sequencedRecordsOnly": "Kun sekventerede poster"
       }
     },
     "taxonomySelector": {
-      "title": "",
-      "description": "",
-      "defaultRecommended": "",
+      "title": "Taksonomisk reference",
+      "description": "Vælg den taksonomi, der skal bruges til at udfylde de taksonomiske kolonner i downloadet",
+      "defaultRecommended": "Standard og anbefalet for de fleste brugere",
       "version": "Version"
     },
     "sequences": {
@@ -384,10 +384,10 @@
     }
   },
   "customSqlDownload": {
-    "cubeConfiguration": "",
-    "invalidSQL": "",
-    "title": "",
-    "notification": "",
+    "cubeConfiguration": "Kubekonfiguration",
+    "invalidSQL": "Ugyldig SQL",
+    "title": "Opret ny SQL-download",
+    "notification": "Den nemmeste måde at downloade og udforske data på er via brugergrænsefladen til forekomst-søgning. Men til komplekse forespørgsler og sammenfatninger giver SQL-editoren større frihed.",
     "occurrenceSearch": "Søg i observationer",
     "taxon": {
       "KINGDOM": "Rige",
@@ -397,25 +397,25 @@
       "FAMILY": "Familie",
       "GENUS": "Slægt",
       "SPECIES": "Art",
-      "ACCEPTED_TAXON": "",
-      "EXACT_TAXON": ""
+      "ACCEPTED_TAXON": "Accepteret taxon",
+      "EXACT_TAXON": "Præcis taxon"
     },
-    "cubeTitle": "",
-    "cubeDescription": "",
+    "cubeTitle": "Download terning",
+    "cubeDescription": "Konfigurer den rumlige, tidsmæssige og taksonomiske opløsning.",
     "readMore": "Læs mere",
     "time": {
       "YEAR": "År",
-      "YEARMONTH": "",
+      "YEARMONTH": "År og måned",
       "DATE": "Dato"
     },
     "boolean": {
-      "YES": "",
-      "NO": ""
+      "YES": "Ja",
+      "NO": "Nej"
     },
-    "sqlMachineDescriptionIntro": "",
-    "occurrenceMeasurements": "",
+    "sqlMachineDescriptionIntro": "SQL-downloadet blev genereret baseret på følgende parametre, som brugeren har oplyst:",
+    "occurrenceMeasurements": "Antal forekomster (altid medtaget)",
     "grid": {
-      "EEA_REFERENCE_GRID": "",
+      "EEA_REFERENCE_GRID": "EØS-referencenet – kun Europa",
       "EXTENDED_QUARTER_DEGREE_GRID": "Udvidet kvartgradsgitter (QDGC)",
       "ISEA3H_GRID": "ISEA3H-gitter",
       "MILITARY_GRID_REFERENCE_SYSTEM": "Militære gitterreferencesystemer (MGRS)"
@@ -427,17 +427,17 @@
         "250": "250 m",
         "1000": "1 km",
         "10000": "10 km",
-        "50000": "",
-        "100000": ""
+        "50000": "50 km",
+        "100000": "100 km"
       },
       "EXTENDED_QUARTER_DEGREE_GRID": {
-        "0": "",
-        "1": "",
-        "2": "",
-        "3": "",
-        "4": "",
-        "5": "",
-        "6": ""
+        "0": "Niveau 0",
+        "1": "Niveau 1",
+        "2": "Niveau 2",
+        "3": "Niveau 3",
+        "4": "Niveau 4",
+        "5": "Niveau 5",
+        "6": "Niveau 6"
       },
       "ISEA3H_GRID": {
         "1": "Niveau 1 (32 celler på 17.002.187 km²)",
@@ -454,22 +454,22 @@
         "12": "Niveau 12 (5 314 412 celler på 96,0 km²)",
         "13": "Niveau 13 (15.943.232 celler på 32,0 km²)",
         "14": "Niveau 14 (47.829.692 celler på 10,7 km²)",
-        "15": "",
-        "16": "",
-        "17": "",
-        "18": "",
-        "19": "",
-        "20": "",
-        "21": "",
-        "22": ""
+        "15": "Niveau 15 (143.489.072 celler på 3,55 km²)",
+        "16": "Niveau 16 (430 467 212 celler på 1,18 km²)",
+        "17": "Niveau 17 (1 291 401 632 celler på 0,394 km²)",
+        "18": "Niveau 18 (3 874 204 892 celler på 0,131 km²)",
+        "19": "Niveau 19 (11 622 614 672 celler på 0,043 9 km²)",
+        "20": "Niveau 20 (34 867 844 012 celler på 0,014 6 km²)",
+        "21": "Niveau 21 (104 603 532 032 celler på 0,004 88 km²)",
+        "22": "Niveau 22 (313 810 596 092 celler på 0,001 63 km²)"
       },
       "MILITARY_GRID_REFERENCE_SYSTEM": {
-        "0": "",
-        "1": "",
-        "10": "",
-        "100": "",
-        "1000": "",
-        "10000": "",
+        "0": "Kun GZJ, 6° × 8°",
+        "1": "1 m",
+        "10": "10 m",
+        "100": "100 m",
+        "1000": "1 km",
+        "10000": "10 km",
         "100000": ""
       }
     },
