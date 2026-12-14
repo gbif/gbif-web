@@ -491,8 +491,8 @@ export const PredicateDisplay = ({ predicate: predicateRaw }: { predicate: any }
         <div className="leaf">
           <span dir="auto" className="node">
             {getTranslation(
-              `downloadKey.predicate.keys.${constantCase(predicate.key ?? predicate.parameter ?? '')}`,
-              `"${predicate.key ?? predicate.parameter}"`
+              `downloadKey.predicate.keys.${constantCase(predicate.parameter)}`,
+              `"${predicate.parameter}"`
             )}
           </span>
           <span dir="auto" className="node-value discreet--very">

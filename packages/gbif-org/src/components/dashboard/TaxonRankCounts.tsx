@@ -59,13 +59,14 @@ function TaxonRankCountsChart({
   const cardinality = data?.occurrenceSearch?.cardinality;
   const filterByRank = (rank: string) => {
     if (!interactive || !handleRedirect) return;
-    // "has a value at this rank" can only be expressed as a predicate
+    // "has a value at this rank" can only be expressed as a predicate. The complex filter takes
+    // the API v1 predicate format, which names the field `parameter`.
     handleRedirect({
       filter: {
         predicate: [
           JSON.stringify({
             type: 'isNotNull',
-            key: `${rank}Key`,
+            parameter: `${rank}Key`,
             checklistKey: checklistKey ?? defaultChecklistKey,
           }),
         ],
