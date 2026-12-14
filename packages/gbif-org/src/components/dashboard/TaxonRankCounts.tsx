@@ -60,13 +60,13 @@ function TaxonRankCountsChart({
   const filterByRank = (rank: string) => {
     if (!interactive || !handleRedirect) return;
     // "has a value at this rank" can only be expressed as a predicate. The complex filter takes
-    // the API v1 predicate format, which names the field `parameter`.
+    // the API v1 predicate format, which names the field `parameter` in constant case (FAMILY_KEY).
     handleRedirect({
       filter: {
         predicate: [
           JSON.stringify({
             type: 'isNotNull',
-            parameter: `${rank}Key`,
+            parameter: `${rank.toUpperCase()}_KEY`,
             checklistKey: checklistKey ?? defaultChecklistKey,
           }),
         ],
