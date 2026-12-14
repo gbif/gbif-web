@@ -390,7 +390,7 @@ const preconfiguredCharts = {
   taxonRankCounts: {
     translation: 'dashboard.taxonRankCounts',
     component: ({ predicate, ...props }) => {
-      return <charts.TaxonRankCounts predicate={predicate} {...props} />;
+      return <charts.TaxonRankCounts predicate={predicate} interactive {...props} />;
     },
   },
   TaxonomicBreakdown: {

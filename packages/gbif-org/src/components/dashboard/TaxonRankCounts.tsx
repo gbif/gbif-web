@@ -6,6 +6,7 @@ import HighchartsReact from 'highcharts-react-official';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useDeepCompareEffectNoCheck as useDeepCompareEffect } from 'use-deep-compare-effect';
 import { ErrorBoundary } from '../ErrorBoundary';
+import ChartClickWrapper from './charts/ChartClickWrapper';
 import Highcharts from './charts/highcharts';
 import { CardHeader } from './shared';
 
@@ -17,6 +18,8 @@ type RankCountsResponse = {
 
 type TaxonRankCountsProps = {
   predicate?: unknown;
+  interactive?: boolean;
+  handleRedirect?: (args: { filter?: Record<string, unknown[]> }) => void;
   q?: string;
   checklistKey?: string;
   [key: string]: unknown;
@@ -25,7 +28,14 @@ type TaxonRankCountsProps = {
 /**
  * Number of distinct taxa (kingdoms, phyla, ... species) found in the matching occurrences.
  */
-export function TaxonRankCounts({ predicate, q, checklistKey, ...props }: TaxonRankCountsProps) {
+function TaxonRankCountsChart({
+  predicate,
+  q,
+  checklistKey,
+  interactive,
+  handleRedirect,
+  ...props
+}: TaxonRankCountsProps) {
   const intl = useIntl();
   const defaultChecklistKey = useChecklistKey();
   const { data, error, load } = useQuery<RankCountsResponse, Record<string, unknown>>(QUERY, {
@@ -55,7 +65,32 @@ export function TaxonRankCounts({ predicate, q, checklistKey, ...props }: TaxonR
     yAxis: { title: { text: undefined }, min: 0 },
     tooltip: { pointFormat: '<b>{point.y}</b>' },
     plotOptions: {
-      column: { animation: false, borderWidth: 0, dataLabels: { enabled: true } },
+      column: {
+        animation: false,
+        borderWidth: 0,
+        dataLabels: { enabled: true },
+        cursor: interactive ? 'pointer' : 'default',
+        point: {
+          events: {
+            click: function () {
+              if (!interactive || !handleRedirect) return;
+              const rank = majorRanks[this.x];
+              // "has a value at this rank" can only be expressed as a predicate
+              handleRedirect({
+                filter: {
+                  predicate: [
+                    JSON.stringify({
+                      type: 'isNotNull',
+                      key: `${rank}Key`,
+                      checklistKey: checklistKey ?? defaultChecklistKey,
+                    }),
+                  ],
+                },
+              });
+            },
+          },
+        },
+      },
     },
     series: [
       {
@@ -80,6 +115,14 @@ export function TaxonRankCounts({ predicate, q, checklistKey, ...props }: TaxonR
         </CardContent>
       </ErrorBoundary>
     </Card>
+  );
+}
+
+export function TaxonRankCounts(props: Record<string, unknown>) {
+  return (
+    <ChartClickWrapper {...props}>
+      <TaxonRankCountsChart />
+    </ChartClickWrapper>
   );
 }
 
