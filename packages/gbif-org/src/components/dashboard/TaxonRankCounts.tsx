@@ -8,7 +8,9 @@ import { useDeepCompareEffectNoCheck as useDeepCompareEffect } from 'use-deep-co
 import { ErrorBoundary } from '../ErrorBoundary';
 import ChartClickWrapper from './charts/ChartClickWrapper';
 import Highcharts from './charts/highcharts';
-import { CardHeader } from './shared';
+import { ChartView, ChartViewOptions } from './charts/OneDimensionalChart';
+import { CardHeader, FormattedNumber, Table } from './shared';
+import { useUncontrolledProp } from 'uncontrollable';
 
 const majorRanks = ['kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'] as const;
 
@@ -19,6 +21,8 @@ type RankCountsResponse = {
 type TaxonRankCountsProps = {
   predicate?: unknown;
   interactive?: boolean;
+  view?: ChartView;
+  setView?: (view: ChartView) => void;
   handleRedirect?: (args: { filter?: Record<string, unknown[]> }) => void;
   q?: string;
   checklistKey?: string;
@@ -34,8 +38,11 @@ function TaxonRankCountsChart({
   checklistKey,
   interactive,
   handleRedirect,
+  view: userView,
+  setView: setUserView,
   ...props
 }: TaxonRankCountsProps) {
+  const [view, setView] = useUncontrolledProp<ChartView>(userView, 'TABLE', setUserView);
   const intl = useIntl();
   const defaultChecklistKey = useChecklistKey();
   const { data, error, load } = useQuery<RankCountsResponse, Record<string, unknown>>(QUERY, {
@@ -50,6 +57,21 @@ function TaxonRankCountsChart({
   }, [predicate, q, load, checklistKey, defaultChecklistKey]);
 
   const cardinality = data?.occurrenceSearch?.cardinality;
+  const filterByRank = (rank: string) => {
+    if (!interactive || !handleRedirect) return;
+    // "has a value at this rank" can only be expressed as a predicate
+    handleRedirect({
+      filter: {
+        predicate: [
+          JSON.stringify({
+            type: 'isNotNull',
+            key: `${rank}Key`,
+            checklistKey: checklistKey ?? defaultChecklistKey,
+          }),
+        ],
+      },
+    });
+  };
   const categories = majorRanks.map((rank) =>
     intl.formatMessage({
       id: `taxon.rankPlural.${rank.toUpperCase()}`,
@@ -73,20 +95,7 @@ function TaxonRankCountsChart({
         point: {
           events: {
             click: function () {
-              if (!interactive || !handleRedirect) return;
-              const rank = majorRanks[this.x];
-              // "has a value at this rank" can only be expressed as a predicate
-              handleRedirect({
-                filter: {
-                  predicate: [
-                    JSON.stringify({
-                      type: 'isNotNull',
-                      key: `${rank}Key`,
-                      checklistKey: checklistKey ?? defaultChecklistKey,
-                    }),
-                  ],
-                },
-              });
+              filterByRank(majorRanks[this.x]);
             },
           },
         },
@@ -105,13 +114,35 @@ function TaxonRankCountsChart({
   return (
     <Card {...props} loading={!cardinality} error={!!error}>
       <ErrorBoundary debugTitle="TaxonRankCounts" showReportButton={false} type="BLOCK">
-        <CardHeader>
+        <CardHeader
+          options={<ChartViewOptions options={['TABLE', 'COLUMN']} view={view} setView={setView} />}
+        >
           <CardTitle>
             <FormattedMessage id="dashboard.taxonRankCounts" defaultMessage="Counts by rank" />
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {cardinality && <HighchartsReact highcharts={Highcharts} options={options} />}
+          {cardinality && view === 'COLUMN' && (
+            <HighchartsReact highcharts={Highcharts} options={options} />
+          )}
+          {cardinality && view !== 'COLUMN' && (
+            <Table>
+              <tbody>
+                {majorRanks.map((rank, i) => (
+                  <tr
+                    key={rank}
+                    className={interactive ? 'g-cursor-pointer hover:g-bg-slate-50' : undefined}
+                    onClick={() => filterByRank(rank)}
+                  >
+                    <td>{categories[i]}</td>
+                    <td>
+                      <FormattedNumber value={cardinality[`${rank}Key`] ?? 0} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
         </CardContent>
       </ErrorBoundary>
     </Card>
