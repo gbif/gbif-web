@@ -198,7 +198,13 @@ function OccurrenceViewTabs({
   view?: string;
   tabs?: string[];
 }) {
-  const { getParams } = useUpdateViewParams(['from', 'sort', 'limit', 'offset']); // Removes 'from' and 'sort'
+  const { getParams: getViewParams } = useUpdateViewParams(['from', 'sort', 'limit', 'offset']); // Removes 'from' and 'sort'
+  const getParams = (tab?: string, defaultValue?: string) => {
+    const params = getViewParams(tab, defaultValue);
+    // the dashboard layout is only relevant on the dashboard tab
+    if (tab !== 'dashboard') params.delete('layout');
+    return params;
+  };
 
   return (
     <Tabs
