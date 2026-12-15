@@ -31,7 +31,7 @@ import { boundingBoxToWKT } from '@/utils/boundingBoxToWKT';
 import { pixelRatio } from '@/utils/pixelRatio';
 import { cn } from '@/utils/shadcn';
 import { notNull } from '@/utils/notNull';
-import { useI18n } from '@/reactRouterPlugins';
+import { DynamicLink, useI18n } from '@/reactRouterPlugins';
 import MapComponentML from './MapLibreMap';
 import MapComponentOL from './OpenlayersMap';
 import { getMapStyles, MapStyleConfig } from './standardMapStyles';
@@ -101,6 +101,13 @@ export interface AdHocMapProps {
   onFeaturesChange?: (params: { features: string[] }) => void;
   /** Bounding box (EPSG:4326) of the current result set, used for "zoom to data extent" */
   dataBBox?: BoundingBox | null;
+  /** Clicking a point opens a list of occurrences. Defaults to true. Set to false for a plain map. */
+  pointSelection?: boolean;
+  /**
+   * When provided, an "Explore area" link is shown that opens occurrence search with these
+   * search params plus the current viewport as a geometry filter.
+   */
+  exploreSearchParams?: Record<string, string | number | boolean>;
   tools:
     | boolean
     | {
@@ -140,6 +147,8 @@ export default function AdHocMap({
   features,
   onFeaturesChange,
   dataBBox,
+  pointSelection = true,
+  exploreSearchParams,
   tools,
   loading,
 }: AdHocMapProps) {
@@ -390,6 +399,10 @@ export default function AdHocMap({
 
   const notPolarProjection = ['PLATE_CAREE', 'MERCATOR'].indexOf(projection) >= 0;
 
+  // Only filter by the viewport when it is a sensible, non-polar, non-global extent
+  const exploreAreaEnabled =
+    notPolarProjection && !!viewportBBox && viewportBBox.right - viewportBBox.left < 180;
+
   // Suggest zooming to the data when the current viewport has little/no overlap
   // with the data extent. The overlap heuristic relies on lat/lng bounding
   // boxes, which are only meaningful in the non-polar projections.
@@ -402,7 +415,7 @@ export default function AdHocMap({
 
   return (
     <div className={cn(`g-flex-auto g-h-96 g-relative g-z-10`, className)} style={style} ref={ref}>
-      {listVisible && (
+      {pointSelection && listVisible && (
         <div className="gbif-resultList g-z-20 g-absolute g-start-0 g-top-0 g-m-2 g-w-96 g-max-w-full g-max-h-[calc(100%-2rem)] g-h-full">
           <ErrorBoundary type="CARD">
             <ListBox
@@ -464,6 +477,24 @@ export default function AdHocMap({
       <div className="g-z-10 g-absolute g-start-0 g-top-0 g-end-0">
         <StripeLoader active={mapLoading || loading} className="g-w-full" />
       </div>
+      {exploreSearchParams && (
+        <div className="g-z-10 g-absolute g-start-0 g-bottom-0 g-m-2 g-bg-white/90 g-rounded g-px-2 g-py-1">
+          <DynamicLink
+            className="g-underline-offset-4 g-text-gray-600 hover:g-text-gray-800 g-underline g-text-sm"
+            pageId="occurrenceSearch"
+            searchParams={
+              exploreAreaEnabled && viewportBBox
+                ? { ...exploreSearchParams, geometry: boundingBoxToWKT(viewportBBox) }
+                : exploreSearchParams
+            }
+          >
+            <FormattedMessage
+              id={exploreAreaEnabled ? 'map.exploreArea' : 'map.explore'}
+              defaultMessage={exploreAreaEnabled ? 'Explore area' : 'Explore'}
+            />
+          </DynamicLink>
+        </div>
+      )}
       {toolVisibility && (
         <div className="mapControls g-flex g-absolute g-bg-white g-z-10 g-border g-border-solid g-m-2 g-end-0 g-items-center">
           {toolVisibility.zoom && (
@@ -597,10 +628,14 @@ export default function AdHocMap({
         onLoading={updateLoading}
         onTileError={failedTileHandler}
         onViewportChange={setViewportBBox}
-        onMapClick={() => showList(false)}
-        onPointClick={(data: PointClickData) => {
-          loadPointData(data);
-        }}
+        onMapClick={pointSelection ? () => showList(false) : undefined}
+        onPointClick={
+          pointSelection
+            ? (data: PointClickData) => {
+                loadPointData(data);
+              }
+            : undefined
+        }
         listener={eventListener}
         registerPredicate={onOverlayTileError}
         containerHeight={height}
