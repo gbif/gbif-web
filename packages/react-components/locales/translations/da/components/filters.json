@@ -517,56 +517,56 @@
   },
   "activeCollection": {
     "name": "Aktiv",
-    "description": ""
+    "description": "Om indlægget svarer til en aktiv samling eller en historisk liste, der ikke længere eksisterer."
   },
   "publicationDate": {
-    "name": "",
-    "description": ""
+    "name": "Udgivelsesdato",
+    "description": "Hvornår blev optegnelsen offentliggjort"
   },
   "personalCollection": {
-    "name": "",
-    "description": ""
+    "name": "Personlig samling",
+    "description": "Vælger private eller personlige samlinger"
   },
   "datasetType": {
-    "name": "",
+    "name": "Datasættype",
     "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "datasetSubtype": {
-    "name": "",
+    "name": "Datasæt-undertype",
     "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "institutionKey": {
-    "name": "",
-    "description": ""
+    "name": "GRSciColl-institution",
+    "description": "Navnet på den institution, der opbevarer de genstande eller oplysninger, der er nævnt i optegnelsen."
   },
   "name": {
     "name": "Navn",
-    "description": "",
-    "searchPlaceholder": ""
+    "description": "Entitetens navn",
+    "searchPlaceholder": "Søg efter titel/navn"
   },
   "city": {
-    "name": "",
+    "name": "By",
     "description": ""
   },
   "code": {
-    "name": "",
-    "description": ""
+    "name": "Kode",
+    "description": "Den primære kode, der identificerer posten som en helhed. Hvis du ikke får noget resultat, så prøv det alternative kodefilter."
   },
   "verbatimScientificName": {
-    "name": "",
-    "description": ""
+    "name": "Ordret videnskabeligt navn",
+    "description": "Det videnskabelige navn som angivet af dataudgiveren uden nogen normalisering."
   },
   "networkKey": {
-    "name": "",
+    "name": "Netværk",
     "description": "En kort beskrivelse af komponenten bør placeres her"
   },
   "literatureType": {
     "name": "Litteraturtype",
-    "description": ""
+    "description": "Hvilken type litteratur stammer citatet fra."
   },
   "higherTaxonKey": {
     "name": "Højere takson",
-    "description": ""
+    "description": "En højere taxon at filtrere efter."
   },
   "issueEnum": {
     "name": "",
