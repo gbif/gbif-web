@@ -27,7 +27,7 @@ const mapStyles: Record<string, any> = {
 };
 
 function Map(props: AdHocMapCoreProps) {
-  const mapPosition = useMapPosition(props.defaultMapSettings);
+  const mapPosition = useMapPosition(props.defaultMapSettings, props.onPositionChange);
   const config = useConfig();
 
   return (

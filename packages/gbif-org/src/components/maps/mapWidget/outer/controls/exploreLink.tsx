@@ -29,10 +29,13 @@ export function ExploreLink({
     boundingBox.right - boundingBox.left < 180;
 
   const searchParams = { ...filterParams };
-  if (typeof sessionStorage !== 'undefined') {
-    sessionStorage.setItem('defaultOccurrenceProjection', basemaps?.[projection]?.name);
-  }
-  if (view) setStoredMapPosition(view);
+  // hand the current projection and position over to occurrence search when the link is followed
+  const handleClick = () => {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem('defaultOccurrenceProjection', basemaps?.[projection]?.name);
+    }
+    if (view) setStoredMapPosition(view);
+  };
   if (exploreAreaEnabled) {
     searchParams.geometry = boundingBoxToWKT(boundingBox);
   }
@@ -45,6 +48,7 @@ export function ExploreLink({
       )}
       pageId="occurrenceSearch"
       searchParams={searchParams}
+      onClick={handleClick}
     >
       <FormattedMessage id={exploreAreaEnabled ? 'map.exploreArea' : 'map.explore'} />
     </DynamicLink>

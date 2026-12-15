@@ -103,6 +103,11 @@ export interface AdHocMapProps {
   dataBBox?: BoundingBox | null;
   /** Clicking a point opens a list of occurrences. Defaults to true. Set to false for a plain map. */
   pointSelection?: boolean;
+  /**
+   * Detaches the map from the state shared with other maps: it ignores the remembered position,
+   * projection and style, and does not save its own. The position is reported here instead.
+   */
+  onPositionChange?: (position: { lat: number; lng: number; zoom: number }) => void;
   /** Initial projection. Takes precedence over the user's last choice and the site config. */
   defaultProjection?: ProjectionName;
   /** Initial basemap style, e.g. BRIGHT. Takes precedence over the user's last choice and the site config. */
@@ -156,6 +161,7 @@ export default function AdHocMap({
   pointSelection = true,
   onViewportChange,
   zoomToDataOnLoad,
+  onPositionChange,
   defaultProjection: defaultProjectionProp,
   defaultStyle: defaultStyleProp,
   tools,
@@ -193,7 +199,7 @@ export default function AdHocMap({
 
   let defaultProjection =
     defaultProjectionProp ||
-    (sessionStorage.getItem('defaultOccurrenceProjection') as ProjectionName) ||
+    (!onPositionChange && (sessionStorage.getItem('defaultOccurrenceProjection') as ProjectionName)) ||
     config?.maps?.mapStyles?.defaultProjection ||
     supportedProjections[0];
   if (!supportedProjections.includes(defaultProjection)) {
@@ -203,7 +209,7 @@ export default function AdHocMap({
 
   let defaultStyle =
     defaultStyleProp ||
-    sessionStorage.getItem('defaultOccurrenceLayer') ||
+    (!onPositionChange && sessionStorage.getItem('defaultOccurrenceLayer')) ||
     config?.maps?.mapStyles?.defaultMapStyle ||
     'BRIGHT';
   if (!mapStyles?.[defaultProjection]?.includes(defaultStyle)) {
@@ -383,7 +389,7 @@ export default function AdHocMap({
         key={currentLayerId}
         onSelect={(event) => {
           setLayerId(currentLayerId);
-          sessionStorage.setItem('defaultOccurrenceLayer', currentLayerId);
+          if (!onPositionChange) sessionStorage.setItem('defaultOccurrenceLayer', currentLayerId);
           event.preventDefault();
         }}
       >
@@ -402,7 +408,7 @@ export default function AdHocMap({
         key={proj}
         onSelect={(event) => {
           setProjection(proj);
-          sessionStorage.setItem('defaultOccurrenceProjection', proj);
+          if (!onPositionChange) sessionStorage.setItem('defaultOccurrenceProjection', proj);
           event.preventDefault();
         }}
       >
@@ -632,6 +638,7 @@ export default function AdHocMap({
         mapConfig={mapConfiguration.mapConfig}
         latestEvent={latestEvent}
         defaultMapSettings={defaultMapSettings}
+        onPositionChange={onPositionChange}
         overlays={overlays}
         className="mapComponent g-relative [&>canvas:focus]:g-outline-none g-border g-border-solid g-border-slate-200 g-rounded g-flex g-flex-col g-h-full g-flex-auto g-z-0"
         onLoading={updateLoading}

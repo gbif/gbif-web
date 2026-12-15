@@ -76,6 +76,9 @@ export function OccurrenceMap({
     { lazyLoad: true }
   );
   const [view, setView] = useState<{ bbox: BoundingBox; projection: ProjectionName } | null>(null);
+  const [position, setPosition] = useState<{ lat: number; lng: number; zoom: number } | null>(
+    null
+  );
 
   useDeepCompareEffect(() => {
     load({
@@ -137,6 +140,7 @@ export function OccurrenceMap({
                   dataBBox={dataBBox}
                   pointSelection={false}
                   zoomToDataOnLoad
+                  onPositionChange={setPosition}
                   defaultProjection="PLATE_CAREE"
                   defaultStyle="BRIGHT"
                   onViewportChange={handleViewportChange}
@@ -165,6 +169,11 @@ export function OccurrenceMap({
               <ExploreLink
                 projection={PROJECTION_MAP[view.projection]}
                 boundingBox={view.bbox}
+                view={
+                  position
+                    ? { center: [position.lng, position.lat], zoom: position.zoom }
+                    : undefined
+                }
                 filterParams={{ ...exploreParams, view: 'map' }}
               />
             )}
