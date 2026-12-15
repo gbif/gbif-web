@@ -201,85 +201,85 @@
     "name": "Taksonomiske problemstillinger og flag",
     "isNotNull": "Har taksonomiske problemer",
     "isNull": "Har ingen taksonomiske problemer",
-    "description": ""
+    "description": "Typer af taksonomiske problemstillinger eller flag af potentiel interesse, der opdages under databehandlingen."
   },
   "occurrenceCountry": {
     "name": "Land",
-    "description": ""
+    "description": "Det land eller territorium, hvor begivenheden fandt sted"
   },
   "grsciCollCountry": {
-    "description": ""
+    "description": "Land eller territorium i optegnelsens adresse"
   },
   "preparations": {
     "name": "Forberedelser",
-    "description": ""
+    "description": "Hvordan prøven er blevet forberedt (f.eks. tørret)"
   },
   "repatriated": {
     "name": "Hjemsendt",
-    "description": ""
+    "description": "Om registreringen er blevet hjemsendt til oprindelseslandet."
   },
   "publishingCountryCode": {
     "name": "Udgivende land eller område",
-    "description": ""
+    "description": "ISO-koden for det land eller territorium, hvor dataudgiveren er placeret"
   },
   "q": {
-    "name": "",
-    "description": ""
+    "name": "Fuldtekstsøgning",
+    "description": "Fuldtekstsøgning på tværs af flere felter"
   },
   "coordinates": {
     "name": "Koordinater"
   },
   "elevation": {
     "name": "Højde",
-    "description": ""
+    "description": "Afstanden over et vertikalt referencepunkt (normalt gennemsnitligt havniveau eller en geoid) i meter."
   },
   "license": {
     "name": "Licens",
-    "description": ""
+    "description": "Den juridiske licens eller fraskrivelse, under hvilken optegnelsen deles."
   },
   "datasetKey": {
     "name": "Datasæt",
-    "description": ""
+    "description": "Titlen på datasættet, under hvilket optegenelsen deles."
   },
   "datasetId": {
-    "name": "",
-    "description": ""
+    "name": "dwc:datasætID",
+    "description": "Udgiverens interne ID for datasættet, som optegnelsen er knyttet til. Bemærk, at dette adskiller sig fra datasætnøglen, der bruges på GBIF for datasættet."
   },
   "publisherKey": {
     "name": "Forlægger",
-    "description": ""
+    "description": "Navnet på den organisation, der er ansvarlig for at dele datasættet, som optegnelsen er inkluderet i."
   },
   "gbifPublisherKey": {
-    "name": "",
-    "description": ""
+    "name": "GBIF-udgiver",
+    "description": "Navnet på den organisation, der er ansvarlig for at dele datasættet, som optegnelsen er inkluderet i."
   },
   "hostingOrganizationKey": {
-    "name": "",
-    "description": ""
+    "name": "Værtsorganisation",
+    "description": "Navnet på organisationen, der hoster datasættet, hvor optegnelsen er offentliggjort."
   },
   "country": {
     "name": "Land"
   },
   "countriesOfCoverage": {
     "name": "Land eller område der diskuteres",
-    "description": ""
+    "description": "Hvilke lande er dækket af optegnelsen."
   },
   "collectionDescriptorCountry": {
     "name": "Land eller område der diskuteres",
-    "description": ""
+    "description": "Hvilke lande har samlingen prøver fra. Bemærk, at ikke alle samlinger har disse oplysninger udfyldt."
   },
   "countriesOfResearcher": {
     "name": "Forskers land eller område"
   },
   "typeStatus": {
     "name": "Typestatus",
-    "isNotNull": "",
-    "isNull": "",
-    "description": ""
+    "isNotNull": "Har en typestatus",
+    "isNull": "Typestatus",
+    "description": "Typebetegnelsen for et eksemplar."
   },
   "year": {
     "name": "År",
-    "description": ""
+    "description": "Det år, hvor begivenheden fandt sted."
   },
   "sampleSizeUnit": {
     "name": "Enhed for prøvestørrelse",
@@ -307,23 +307,23 @@
   },
   "relativeOrganismQuantity": {
     "name": "Relativ organismemængde",
-    "description": ""
+    "description": "Mængden af biologisk materiale i forhold til størrelsen af en prøve, beregnet som organismekvantitet per prøvestørrelsen, når organismekvantitettype og prøvestørrelseenhed er entydige."
   },
   "month": {
     "name": "Måned",
-    "description": ""
+    "description": "Den heltalsmåned, hvor begivenheden fandt sted."
   },
   "continent": {
     "name": "Kontinent",
-    "description": ""
+    "description": "Navnet på det kontinent, hvor placeringen forekommer. Dette felt udledes ikke, men udfyldes kun, hvis det leveres af datasætsudgiveren. Anvendelse af dette filter kan udelukke relevante poster."
   },
   "protocol": {
-    "name": "",
-    "description": ""
+    "name": "Publiceringsprotokol",
+    "description": "Den tekniske protokol, gennem hvilken datasættet deles."
   },
   "establishmentMeans": {
     "name": "Etableringsmåde",
-    "description": ""
+    "description": "Den måde, hvorpå organismen blev introduceret til et givent sted på et givet tidspunkt."
   },
   "sex": {
     "name": "Køn",
@@ -335,188 +335,188 @@
   },
   "nucleotideSequenceTargetGene": {
     "name": "Målgen",
-    "description": ""
+    "description": "Genet eller genregionen målrettet af en nukleotidsekvens, der er knyttet til forekomsten (f.eks. COI, ITS2)."
   },
   "nucleotideSequenceSequenceLength": {
-    "name": "",
+    "name": "Sekvenslængde",
     "description": "Længden, angivet i basepar, af den nukleotidsekvens, der er knyttet til forekomsten."
   },
   "nucleotideSequenceId": {
-    "name": "",
+    "name": "Sekvenslighed",
     "description": "Indtast en nukleotidsekvens (DNA eller RNA) for at finde forekomster med tilknyttede sekvenser, der ligner den. Resultaterne vises grupperet efter procentvis overensstemmelse.",
-    "search": "",
-    "similarityHeader": "",
-    "distinctSequencesHeader": "",
-    "similarityRange": "",
-    "similarityExact": "",
-    "invalid": "",
-    "tooLong": "",
-    "error": "",
-    "noMatches": "",
+    "search": "Find lignende",
+    "similarityHeader": "Identitet",
+    "distinctSequencesHeader": "Særlige sekvenser",
+    "similarityRange": "{from} til {to} %",
+    "similarityExact": "{value} %",
+    "invalid": "Inputtet ser ikke ud til at være en gyldig nukleotidsekvens.",
+    "tooLong": "Sekvensen er for lang. Maksimum er {max} baser.",
+    "error": "Kunne ikke søge efter lignende sekvenser. Prøv venligst igen.",
+    "noMatches": "Ingen lignende sekvenser fundet.",
     "bin": {
       "100": "100%",
-      "99.5": "",
-      "99": "",
-      "98": "",
-      "97": "",
-      "96": "",
-      "95": ""
+      "99.5": "99,5–100%",
+      "99": "99–99,5%",
+      "98": "98–99%",
+      "97": "97–98%",
+      "96": "96–97%",
+      "95": "95–96%"
     }
   },
   "nucleotideSequenceNucleotideSequenceID": {
-    "name": "",
-    "description": ""
+    "name": "Nukleotidsekvens-ID",
+    "description": "Identifikatoren for en nukleotidsekvens knyttet til posten (nucleotideSequence.nucleotideSequenceID)."
   },
   "recordedBy": {
     "name": "Optegnet af",
-    "description": ""
+    "description": "Navnene på den person, personer, grupper eller organisationer, der er ansvarlige for at registrere den oprindelige hændelse."
   },
   "fieldNumber": {
     "name": "Feltnummer",
-    "description": ""
+    "description": "Den identifikator, der er tildelt placeringen af samleren."
   },
   "verbatimTaxonId": {
-    "name": "",
-    "description": ""
+    "name": "Ordret taxon-ID",
+    "description": "Taxon-identifikatoren som angivet af udgiveren."
   },
   "islandGroup": {
     "name": "Øgruppe",
-    "description": ""
+    "description": "Navnet på øgruppen på stedet."
   },
   "island": {
     "name": "Ø",
-    "description": ""
+    "description": "Navnet på øen på stedet."
   },
   "georeferencedBy": {
     "name": "Georefereret af",
-    "description": ""
+    "description": "Navnene på de personer, grupper eller organisationer, der er ansvarlige for georeferering af den oprindelige forekomst."
   },
   "datasetName": {
-    "name": "",
-    "description": ""
+    "name": "dwc:datasetNavn",
+    "description": "Navnet på datasættet, som udgiveren bruger. Optegnelser i et datasæt kan komme fra flere andre datasæt."
   },
   "programme": {
     "name": "Program",
-    "description": ""
+    "description": "Navnet på det program, som optegnelsen er knyttet til."
   },
   "recordNumber": {
     "name": "Optegnelsesnummer",
-    "description": ""
+    "description": "En identifikator givet til begivenheden på det tidspunkt, hvor den blev registreret."
   },
   "collectionCode": {
     "name": "Samlingskode",
-    "description": ""
+    "description": "Hvilken samlingskode er tildelt optegnelsen."
   },
   "projectId": {
     "name": "Projekt-ID",
-    "description": ""
+    "description": "Hvilket projekt-ID der er knyttet til optegnelsen."
   },
   "recordedById": {
-    "name": "",
-    "description": ""
+    "name": "Registreret af ID",
+    "description": "Identifikator på den person, personer, grupper eller organisationer, der er ansvarlige for at registrere den oprindelige forekomst."
   },
   "identifiedById": {
-    "name": "",
-    "description": ""
+    "name": "Identificeret af ID",
+    "description": "Identifikatoren for den person, personer, grupper eller organisationer, der er ansvarlige for at fastlægge organismens videnskabelige navn."
   },
   "occurrenceId": {
     "name": "Observations-ID",
-    "description": ""
+    "description": "Den unikke identifikator for forekomstoptegnelsen."
   },
   "organismId": {
     "name": "Organisme-ID",
-    "description": ""
+    "description": "Den unikke identifikator for organismen i optegnelsen."
   },
   "locality": {
     "name": "Lokalitet",
-    "description": ""
+    "description": "Den specifikke del af beskrivelsen af stedet."
   },
   "waterBody": {
     "name": "Vandmasse",
-    "description": ""
+    "description": "Navnet på den vandmasse, hvor stedet forekommer."
   },
   "higherGeography": {
     "name": "Højere geografi",
-    "description": ""
+    "description": "Højere geografi, hvor optegnelsen befinder sig. Dette er ikke et fortolket felt, men de oprindelige data som angivet af udgiveren. Flere værdier kan angives."
   },
   "stateProvince": {
     "name": "Delstats provins",
-    "description": ""
+    "description": "Navnet på den næste administrative region, der er mindre end landet, hvor lokaliteten er."
   },
   "gbifRegion": {
     "name": "GBIF-region",
-    "description": ""
+    "description": "GBIF-regionen på stedet."
   },
   "publishedByGbifRegion": {
-    "name": "",
-    "description": ""
+    "name": "Udgivet efter GBIF-region",
+    "description": "GBIF-regionen, hvor datasættet er offentliggjort."
   },
   "eventId": {
     "name": "Begivenheds-ID",
-    "description": ""
+    "description": "Den unikke identifikator for begivenheden i optegnelsen."
   },
   "eventID": {
     "name": "Begivenheds-ID",
-    "description": ""
+    "description": "Den unikke identifikator for begivenheden i optegnelsen."
   },
   "parentEventId": {
-    "name": "",
-    "description": ""
+    "name": "Forældrebegivenheds-ID",
+    "description": "Den unikke identifikator for forældrebegivenhed i optegnelsen."
   },
   "locationID": {
     "name": "Lokalitets-ID",
-    "description": ""
+    "description": "Den unikke identifikator for stedet i optegenelsen."
   },
   "measurementOrFactTypes": {
-    "name": "",
-    "description": ""
+    "name": "Måletyper",
+    "description": "Typen af mål"
   },
   "measurementOrFactCount": {
-    "name": "",
-    "description": ""
+    "name": "Antal målinger",
+    "description": "Antallet af en given måletype."
   },
   "occurrenceCount": {
     "name": "Antal observationer",
-    "description": ""
+    "description": "Antal forekomster for begivenheden"
   },
   "eventType": {
-    "name": "",
-    "description": ""
+    "name": "Begivenhedstype",
+    "description": "Typen af indsamlingsbegivenhed."
   },
   "dataStructure": {
-    "name": "",
-    "description": ""
+    "name": "Struktur",
+    "description": "Datastrukturen for indsamlingsbegivenheden."
   },
   "samplingProtocol": {
     "name": "Prøvetagningsprotokol",
-    "description": ""
+    "description": "Navnet på, referencen til eller beskrivelsen af den metode eller protokol, der anvendes under en begivenhed."
   },
   "occurrenceStatus": {
     "name": "Forekomststatus",
-    "description": ""
+    "description": "Om nogen organismer i den pågældende taxon blev påvist eller ej."
   },
   "gadmGid": {
-    "name": "",
-    "description": ""
+    "name": "Administrativt område",
+    "description": "Navnet på ethvert administrativt område fra GADM.org fastlagt under behandlingen af optegnelser."
   },
   "isInCluster": {
-    "name": "",
-    "description": ""
+    "name": "Har relaterede optegnelser",
+    "description": "Denne eksperimentelle funktion fremhæver mulige dubletter og/eller relaterede forekomster."
   },
   "isSequenced": {
-    "name": "",
-    "description": ""
+    "name": "Er sekventeret",
+    "description": "Om posten har sekvensinformation (enten i en DNA-afledt dataudvidelse og/eller associerede sekvenser)"
   },
   "active": {
-    "name": "",
-    "description": ""
+    "name": "Aktiv",
+    "description": "Om indlægget svarer til en aktiv samling/institution eller en historisk liste, der ikke længere eksisterer."
   },
   "activeInstitution": {
-    "name": "",
-    "description": ""
+    "name": "Aktiv",
+    "description": "Om indlægget svarer til en aktiv institution eller en historisk opførsel, der ikke længere eksisterer."
   },
   "activeCollection": {
-    "name": "",
+    "name": "Aktiv",
     "description": ""
   },
   "publicationDate": {
