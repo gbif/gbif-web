@@ -20,7 +20,7 @@
     "description": "等於 {is}"
   },
   "collectionKey": {
-    "name": "蒐藏集",
+    "name": "",
     "description": "這個紀錄與在 GrSciColl 中的蒐藏相符合"
   },
   "predicate": {
@@ -101,6 +101,10 @@
     "name": "生物數量類型",
     "description": "“生物體數量”的測量形式。"
   },
+  "datasetCategory": {
+    "name": "",
+    "description": ""
+  },
   "pathway": {
     "name": "路徑",
     "description": "該生物體被引入的路徑。"
@@ -163,7 +167,7 @@
   },
   "taxonKey": {
     "name": "學名",
-    "description": "GBIF 骨幹分類中出現的學名。這些名稱經過標準化以方便跨資料集的搜尋。最初提供的名稱可能會被誤解或未知。若要搜尋所提供的名稱，請使用「逐字學名」篩選。"
+    "description": ""
   },
   "taxonKeyGrSciColl": {
     "name": "學名",
@@ -489,7 +493,7 @@
   },
   "occurrenceStatus": {
     "name": "出現紀錄狀態",
-    "description": "給定分類群中的任何生物體的存在或不存在。"
+    "description": ""
   },
   "gadmGid": {
     "name": "行政區域",
@@ -532,7 +536,7 @@
     "description": "在此輸入此項目的簡短敘述"
   },
   "institutionKey": {
-    "name": "機構",
+    "name": "",
     "description": "對於紀錄的物件或資訊擁有保管權的機構識別碼"
   },
   "name": {

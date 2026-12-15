@@ -3,28 +3,35 @@ import { useToast } from '@/components/ui/use-toast';
 import { NotFoundLoaderResponse } from '@/errors';
 import { QueryError } from '@/hooks/useQuery';
 import { NotFoundPage } from '@/notFoundPage';
+import { reportClientError } from '@/utils/clientErrorReporting';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useLocation, useRouteError } from 'react-router-dom';
 
 export function RootErrorPage(): React.ReactElement {
   const error = useRouteError();
+  const notFound =
+    (error instanceof Error && error.message === '404') ||
+    (typeof error === 'object' && error != null && 'status' in error && error.status === 404);
 
-  if (error instanceof Error && error.message === '404') {
-    return <NotFoundPage />;
-  }
+  // Errors from loaders and rendering that the router caught, e.g. failed queries or a chunk that
+  // could not be loaded. Not found is not an error.
+  useEffect(() => {
+    if (!notFound) reportClientError(error, 'route');
+  }, [error, notFound]);
 
-  if (typeof error === 'object' && error != null && 'status' in error && error.status === 404) {
+  if (notFound) {
     return <NotFoundPage />;
   }
 
   return (
     <ErrorComponent
-      error={error}
+      // useRouteError is untyped; ErrorComponent copes with non-Error values
+      error={error as Error}
       type={'PAGE'}
       // title={this.props.title}
       showReportButton={true}
-      reload={true}
+      reload={() => window.location.reload()}
     />
   );
 }
@@ -105,7 +112,8 @@ export function usePartialDataNotification() {
       toast({
         title: formatMessage({ id: 'error.partialData' }),
         variant: 'destructive',
-        'data-cy': 'partial-data-error',
+        // data-* attributes reach the Radix root but are not part of its prop type
+        ...{ 'data-testid': 'partial-data-error' },
       });
     }
   }, [location.pathname, toast, formatMessage, hasNotified, setHasNotified]);

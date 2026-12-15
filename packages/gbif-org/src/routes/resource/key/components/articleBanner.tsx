@@ -1,4 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { Html } from '@/components/html';
+import { CAPTION_SANITIZE_OPTIONS } from '@/utils/sanitizeHtml';
 import { ArticleBannerFragment } from '@/gql/graphql';
 import { fragmentManager } from '@/services/fragmentManager';
 import { cn } from '@/utils/shadcn';
@@ -40,7 +42,7 @@ export function ArticleBanner({ className, image, testId }: Props) {
       <div className={cn('g-max-w-6xl g-m-auto', className)}>
         <figure className="g-flex g-flex-col g-items-center">
           <img
-            data-cy={testId}
+            data-testid={testId}
             src={url}
             alt={image?.description ?? 'No image description provided'}
             className="g-rounded-md g-bg-slate-200 g-max-h-[400px] md:g-max-h-[500px]"
@@ -49,8 +51,9 @@ export function ArticleBanner({ className, image, testId }: Props) {
             <figcaption
               dir="auto"
               className="g-text-sm g-text-slate-500 dark:g-text-slate-400 underlineLinks g-mt-0.5"
-              dangerouslySetInnerHTML={{ __html: image.description }}
-            />
+            >
+              <Html html={image.description} sanitizeOptions={CAPTION_SANITIZE_OPTIONS} />
+            </figcaption>
           )}
         </figure>
       </div>
@@ -62,7 +65,7 @@ export function ArticleBanner({ className, image, testId }: Props) {
         <picture className="g-rounded-md">
           <source srcSet={normal} media="(min-width: 800px)" width="1200" height="500" />
           <img
-            data-cy={testId}
+            data-testid={testId}
             src={mobile}
             alt={image?.description ?? 'No image description provided'}
             className="g-rounded-md g-bg-slate-200 g-border g-border-solid g-border-slate-100"
@@ -74,8 +77,9 @@ export function ArticleBanner({ className, image, testId }: Props) {
           <figcaption
             dir="auto"
             className="g-text-sm g-text-slate-500 dark:g-text-slate-400 underlineLinks g-mt-0.5"
-            dangerouslySetInnerHTML={{ __html: image.description }}
-          />
+          >
+            <Html html={image.description} sanitizeOptions={CAPTION_SANITIZE_OPTIONS} />
+          </figcaption>
         )}
       </figure>
     </div>

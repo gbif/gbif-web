@@ -15,6 +15,7 @@ import { Hostname } from './headerComponents';
 import { IIIFLogoIcon } from './icons/icons';
 import { Skeleton } from './ui/skeleton';
 import { LuClock4 } from 'react-icons/lu';
+import { safeHref } from '@/utils/safeHref';
 export { IoPinSharp as OccurrenceIcon } from 'react-icons/io5';
 export { PiTreeViewBold as TaxonomyIcon } from 'react-icons/pi';
 export {
@@ -49,7 +50,7 @@ export function GenericFeature({
         'g-my-0.5 g-me-12 [&>svg]:g-me-2 [&>svg]:g-leading-2 [&>svg]:g-h-6 [&>svg]:g-flex-none g-inline-flex g-items-start',
         className
       )}
-      data-cy={testId}
+      data-testid={testId}
       {...props}
     >
       {children}
@@ -181,13 +182,7 @@ export function GeologicalContext({
   );
 }
 
-export function Coordinates({
-  str,
-  children,
-}: {
-  str?: string | null;
-  children?: React.ReactNode;
-}) {
+export function Coordinates({ str }: { str?: string | null; children?: React.ReactNode }) {
   if (!str) return null;
   return (
     <GenericFeature>
@@ -220,7 +215,6 @@ export function GadmClassification({
   gadm,
   className,
   children,
-  ...props
 }: {
   gadm: {
     level1: { name: string };
@@ -290,9 +284,11 @@ export function TypeStatus({ types, className }: { className?: string; types?: s
 }
 
 export function IIIF({ url }: { url: string }) {
+  const href = safeHref(url);
+  if (!href) return null;
   return (
     <GenericFeature>
-      <a href={url} target="_blank" rel="noopener noreferrer">
+      <a href={href} target="_blank" rel="noopener noreferrer">
         <IIIFLogoIcon />
       </a>
     </GenericFeature>

@@ -1,38 +1,11 @@
 import { gql } from 'graphql-tag';
 
+// Each list has its own types with only the fields the website shows.
 const typeDef = gql`
   extend type Query {
-    directoryTranslators(
-      limit: Int
-      offset: Int
-    ): DirectoryPersonRoleSearchResults
-    directoryAmbassadors(
-      limit: Int
-      offset: Int
-    ): DirectoryContactRoleSearchResults
-    directoryMentors(limit: Int, offset: Int): DirectoryContactRoleSearchResults
-    directoryAwardWinners(award: [String]): [DirectoryPerson]!
+    directoryVolunteers(role: DirectoryVolunteerRoleType!, limit: Int, offset: Int): DirectoryVolunteerSearchResults
+    directoryAwardWinners(award: [String]): [DirectoryAwardWinner]!
     directoryContact(id: ID!): DirectoryContact
-  }
-
-  type DirectoryPersonRole {
-    relationshipId: Int
-    personId: Int
-    role: String
-    programme: String
-    award: String
-    term: DirectoryTerm
-    Person: DirectoryPerson
-  }
-
-  type DirectoryContactRole {
-    relationshipId: Int
-    personId: Int
-    role: String
-    programme: String
-    award: String
-    term: DirectoryTerm
-    Person: DirectoryContact
   }
 
   type DirectoryTerm {
@@ -40,88 +13,82 @@ const typeDef = gql`
     end: String
   }
 
-  type DirectoryPersonRoleSearchResults {
-    results: [DirectoryPersonRole]!
+  # The only roles that can be listed as volunteers. Keep in sync with VOLUNTEER_ROLES (a test checks it).
+  enum DirectoryVolunteerRoleType {
+    AMBASSADOR
+    MENTOR
+    TRAINER
+    TRANSLATOR
+    REVIEWER
+    GRSCICOLL_EDITOR
+  }
+
+  type DirectoryVolunteerSearchResults {
+    results: [DirectoryVolunteerRole]!
     limit: Int!
     offset: Int!
     count: Int!
     endOfRecords: Boolean!
   }
 
-  type DirectoryContactRoleSearchResults {
-    results: [DirectoryContactRole]!
-    limit: Int!
-    offset: Int!
-    count: Int!
-    endOfRecords: Boolean!
+  type DirectoryVolunteerRole {
+    personId: Int
+    term: DirectoryTerm
+    Person: DirectoryVolunteer
   }
 
-  type DirectoryPerson {
-    id: ID!
+  type DirectoryVolunteer {
     firstName: String
     surname: String
-    title: String
+    email: String
     orcidId: String
-    jobTitle: String
     institutionName: String
     countryCode: String
-    createdBy: String
-    modifiedBy: String
-    created: DateTime
-    modified: DateTime
-    roles: [DirectoryPersonRole]
-    certifications: [Certification]
     languages: [String]
-    areasExpertise: [String]
-    profileDescriptions: [ProfileDescription]
-    profilePicture: String
+    badges: [DirectoryBadge]
+  }
+
+  type DirectoryBadge {
+    title: String
+    year: Int
+  }
+
+  type DirectoryAwardWinner {
+    firstName: String
+    surname: String
+    countryCode: String
+    orcidId: String
+    roles: [DirectoryAward]
+  }
+
+  type DirectoryAward {
+    award: String
+    term: DirectoryTerm
   }
 
   type DirectoryContact {
     id: ID!
     firstName: String
     surname: String
-    title: String
     orcidId: String
     jobTitle: String
     institutionName: String
     email: String
-    secondaryEmail: String
     phone: String
-    skype: String
     address: String
     countryCode: String
-    fax: String
-    createdBy: String
-    modifiedBy: String
-    created: DateTime
-    modified: DateTime
-    roles: [DirectoryPersonRole]
-    certifications: [Certification]
     languages: [String]
-    areasExpertise: [String]
-    profileDescriptions: [ProfileDescription]
+    dataExpertise: [String]
+    thematicExpertise: [String]
+    badges: [DirectoryBadge]
+    roles: [DirectoryRole]
     profilePicture: String
     participants: [Participant]
   }
 
-  type Certification {
-    key: Int
-    title: String
-    level: String
-    year: Int
-    createdBy: String
-    created: String
-  }
-
-  type ProfileDescription {
-    key: Int
-    language: String
-    description: String
-    createdBy: String
-    created: String
-    modifiedBy: String
-    modified: String
+  type DirectoryRole {
+    role: String
+    term: DirectoryTerm
   }
 `;
 

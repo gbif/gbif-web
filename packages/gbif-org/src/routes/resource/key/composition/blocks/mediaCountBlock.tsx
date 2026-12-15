@@ -86,9 +86,11 @@ function MediaCountBlockContent({
       )}
       <div className="g-flex-1">
         {insideCarousel && (
-          <h4 dir="auto" className="g-text-xl g-font-medium">
-            {resource.mediaTitle}
-          </h4>
+          <h4
+            dir="auto"
+            className="g-text-xl g-font-medium"
+            dangerouslySetInnerHTML={{ __html: resource.mediaTitle }}
+          />
         )}
         <span className="g-text-xl g-font-medium">
           <CountResolver
@@ -96,7 +98,9 @@ function MediaCountBlockContent({
             placeholder={<Skeleton className="g-inline-block g-w-20 g-h-4" />}
           />
         </span>
-        <p className="g-text-sm">{resource.subtitle}</p>
+        {resource.subtitle && (
+          <p className="g-text-sm" dangerouslySetInnerHTML={{ __html: resource.subtitle }} />
+        )}
         {resource.body && (
           <ArticleBody className="g-mt-4" dangerouslySetBody={{ __html: resource.body }} />
         )}

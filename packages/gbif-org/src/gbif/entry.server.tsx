@@ -4,6 +4,7 @@ import { createGbifRoutes } from '@/gbif/routes';
 import { extractLocaleFromPathname } from '@/reactRouterPlugins/i18n/extractLocaleFromURL';
 import { getMessagesForLocale, resolveMessagesPath } from '@/reactRouterPlugins/i18n/loadMessages';
 import { MessagesProvider } from '@/reactRouterPlugins/i18n/messagesContext';
+import { toLocalPath } from '@/utils/localPath';
 import type { Request as ExpressRequest } from 'express';
 import ReactDOMServer from 'react-dom/server';
 import { FilledContext, HelmetServerState } from 'react-helmet-async';
@@ -19,7 +20,7 @@ const defaultLanguage = gbifConfig.languages.find((l) => l.default) ?? gbifConfi
 const routes = createGbifRoutes(gbifConfig);
 const { query, dataRoutes } = createStaticHandler(routes);
 
-export async function render(req: ExpressRequest) {
+export async function render(req: ExpressRequest, { nonce }: { nonce?: string } = {}) {
   // Convert the Express request to a Fetch request
   // This is necessary because the query function expects a Fetch request
   const fetchRequest = createFetchRequest(req);
@@ -68,7 +69,7 @@ export async function render(req: ExpressRequest) {
   const appHtml = ReactDOMServer.renderToString(
     <Root config={gbifConfig} helmetContext={helmetContext}>
       <MessagesProvider messages={messages}>
-        <StaticRouterProvider router={router} context={context} nonce="the-nonce" />
+        <StaticRouterProvider router={router} context={context} nonce={nonce} />
       </MessagesProvider>
     </Root>
   );
@@ -104,8 +105,11 @@ function createHeadHtml(helmet: HelmetServerState) {
 
 function createFetchRequest(req: ExpressRequest): Request {
   const origin = `${req.protocol}://${req.get('host')}`;
-  // Note: This had to take originalUrl into account for presumably vite's proxying
-  const url = new URL(req.originalUrl || req.url, origin);
+  // Note: This had to take originalUrl into account for presumably vite's proxying.
+  // Resolving a path like //evil.com against our origin would replace the host, and loaders that
+  // redirect based on request.url would then send the visitor there. toLocalPath collapses the
+  // leading slashes, so the request always stays on our origin.
+  const url = new URL(`${origin}${toLocalPath(req.originalUrl || req.url)}`);
 
   const controller = new AbortController();
   req.on('close', () => controller.abort());

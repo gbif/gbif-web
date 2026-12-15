@@ -1,7 +1,18 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 // TODO: this has been changed to a fork. Consider updating to https://atlassian.design/components/pragmatic-drag-and-drop/examples
 import { SimpleTooltip } from '@/components/simpleTooltip';
+import { filterSearchScore, getFilterSearchValue } from '@/components/filters/filterSearch';
 import { Button } from '@/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Card } from '@/components/ui/smallCard';
 import { useToast } from '@/components/ui/use-toast';
 import useBelow from '@/hooks/useBelow';
@@ -9,6 +20,7 @@ import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
 import { Resizable } from 're-resizable';
 import {
   MdAddChart,
+  MdArrowDropDown,
   MdBrokenImage,
   MdDeleteOutline as MdClose,
   MdOutlineDragIndicator as MdDragHandle,
@@ -17,10 +29,25 @@ import {
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useUncontrolledProp } from 'uncontrollable';
 
+/**
+ * @typedef {import('./layoutSerialization').ChartItem} ChartItem
+ * @typedef {import('./layoutSerialization').Layout} Layout
+ * @typedef {{ translation?: string, aliasKey?: string, r?: boolean, component: React.ComponentType<any> }} ChartType
+ * @typedef {Record<string, ChartType>} ChartTypes
+ * @typedef {(value: Layout, useUrl?: boolean) => void} SetLayout
+ * @typedef {(item: ChartItem, index: number) => void} UpdateItem
+ * @typedef {(args: { index: number }) => void} DeleteItem
+ */
+
 function generateRandomId() {
   return Math.random().toString(36).substring(2, 7);
 }
 
+/**
+ * @param {string} type
+ * @param {ChartTypes} chartsTypes
+ * @returns {ChartItem | undefined}
+ */
 const getItem = (type, chartsTypes) => {
   const chart = chartsTypes[type];
   if (!chart) return;
@@ -33,6 +60,12 @@ const getItem = (type, chartsTypes) => {
   };
 };
 
+/**
+ * @template T
+ * @param {T[]} list
+ * @param {number} startIndex
+ * @param {number} endIndex
+ */
 const reorder = (list, startIndex, endIndex) => {
   const result = Array.from(list);
   const [removed] = result.splice(startIndex, 1);
@@ -41,6 +74,13 @@ const reorder = (list, startIndex, endIndex) => {
   return result;
 };
 
+/**
+ * @template T
+ * @param {T[]} source
+ * @param {T[]} destination
+ * @param {import('@hello-pangea/dnd').DraggableLocation} droppableSource
+ * @param {import('@hello-pangea/dnd').DraggableLocation} droppableDestination
+ */
 const move = (source, destination, droppableSource, droppableDestination) => {
   const sourceClone = Array.from(source);
   const destClone = Array.from(destination);
@@ -48,6 +88,7 @@ const move = (source, destination, droppableSource, droppableDestination) => {
 
   destClone.splice(droppableDestination.index, 0, removed);
 
+  /** @type {Record<string, T[]>} */
   const result = {};
   result[droppableSource.droppableId] = sourceClone;
   result[droppableDestination.droppableId] = destClone;
@@ -56,11 +97,15 @@ const move = (source, destination, droppableSource, droppableDestination) => {
 };
 const grid = 8;
 
-const getItemStyle = (isDragging, draggableStyle, index) => ({
+/**
+ * @param {boolean} isDragging
+ * @param {import('@hello-pangea/dnd').DraggableStyle | undefined} draggableStyle
+ */
+const getItemStyle = (isDragging, draggableStyle) => ({
   // some basic styles to make the items look a bit nicer
-  userSelect: 'none',
+  userSelect: /** @type {const} */ ('none'),
   margin: `0 0 ${grid * 2}px 0`,
-  position: 'relative',
+  position: /** @type {const} */ ('relative'),
   zindex: 1,
   outlineStyle: isDragging ? 'auto' : '',
   outlineColor: isDragging ? 'deepskyblue' : '',
@@ -72,7 +117,10 @@ const getItemStyle = (isDragging, draggableStyle, index) => ({
   ...draggableStyle,
 });
 
-const getListStyle = ({ isDraggingOver, width, index, maxGroups, groupCount }) => {
+/**
+ * @param {{ isDraggingOver: boolean, width: number, index: number }} args
+ */
+const getListStyle = ({ isDraggingOver, width, index }) => {
   const style =
     index === 0
       ? {
@@ -92,17 +140,29 @@ const getListStyle = ({ isDraggingOver, width, index, maxGroups, groupCount }) =
   };
 };
 
+/**
+ * @param {{
+ *   predicate?: import('@/gql/graphql').Predicate,
+ *   q?: string,
+ *   chartsTypes: ChartTypes,
+ *   state?: Layout,
+ *   setState?: SetLayout,
+ *   lockedLayout?: boolean,
+ * }} props
+ */
 function DashboardBuilder({
   predicate,
   q,
   chartsTypes,
   state: controlledState,
   setState: setControlledState,
-  isUrlLayoutDifferent,
   lockedLayout,
-  ...props
 }) {
-  const [state, setState] = useUncontrolledProp(controlledState, [[]], setControlledState);
+  const [state, setState] = useUncontrolledProp(
+    controlledState,
+    /** @type {Layout} */ ([[]]),
+    setControlledState
+  );
   const { toast } = useToast();
   const [isDragging, setIsDragging] = useState(false);
   const isBelow800 = useBelow(1100);
@@ -157,6 +217,7 @@ function DashboardBuilder({
     setIsDragging(true);
   };
 
+  /** @param {import('@hello-pangea/dnd').DropResult} result */
   function onDragEnd(result) {
     setIsDragging(false);
     const { source, destination } = result;
@@ -185,6 +246,7 @@ function DashboardBuilder({
   }
 
   // add function to update individual item in the state
+  /** @param {{ groupIndex: number, itemIndex: number, item: ChartItem }} args */
   function updateItemProps({ groupIndex, itemIndex, item }) {
     const newState = [...state];
     newState[groupIndex][itemIndex] = item;
@@ -199,6 +261,7 @@ function DashboardBuilder({
     setState([...state, []]);
   }
 
+  /** @param {number} index */
   function removeColumn(index) {
     const newState = [...state];
     newState.splice(index, 1);
@@ -261,10 +324,7 @@ function DashboardBuilder({
                       style={getListStyle({
                         isDraggingOver: snapshot.isDraggingOver,
                         width: 100 / Math.min(maxGroups, state.length),
-                        maxGroups,
-                        groupCount: state.length,
                         index: ind,
-                        deviceSize,
                       })}
                       {...provided.droppableProps}
                     >
@@ -293,8 +353,9 @@ function DashboardBuilder({
                         onAdd={(type) => {
                           // add new item to this group
                           const newState = [...state];
-                          if (getItem(type, chartsTypes)) {
-                            newState[ind].push(getItem(type, chartsTypes));
+                          const item = getItem(type, chartsTypes);
+                          if (item) {
+                            newState[ind].push(item);
                             setState(newState);
                           } else {
                             console.warn('type not found', type);
@@ -352,6 +413,24 @@ function DashboardBuilder({
   );
 }
 
+/**
+ * @param {{
+ *   items: ChartItem[],
+ *   lockedLayout?: boolean,
+ *   onDelete: DeleteItem,
+ *   onAdd: (type: string) => void,
+ *   onUpdateItem: UpdateItem,
+ *   chartsTypes: ChartTypes,
+ *   isDragging: boolean,
+ *   predicate?: import('@/gql/graphql').Predicate,
+ *   q?: string,
+ *   disableAdd: boolean,
+ *   addNewGroup: () => void,
+ *   removeColumn: () => void,
+ *   columnCount: number,
+ *   isLastGroup: boolean,
+ * }} props
+ */
 function Column({
   items: el,
   lockedLayout,
@@ -394,6 +473,18 @@ function Column({
   );
 }
 
+/**
+ * @param {{
+ *   item: ChartItem,
+ *   index: number,
+ *   onDelete: DeleteItem,
+ *   onUpdateItem: UpdateItem,
+ *   predicate?: import('@/gql/graphql').Predicate,
+ *   q?: string,
+ *   lockedLayout?: boolean,
+ *   chartsTypes?: ChartTypes,
+ * }} props
+ */
 function Item({
   item,
   index,
@@ -407,7 +498,8 @@ function Item({
   const { t: type, p: params = {} } = item;
   // Resizable is a code-level property of the chart type, read from the registry.
   const resizable = chartsTypes[type]?.r ?? false;
-  const { h: height = 500, ...componentProps } = params;
+  const { h: height = 500, ...componentProps } =
+    /** @type {{ h?: number, [key: string]: unknown }} */ (params);
   const Component =
     chartsTypes[type]?.component ??
     (() => (
@@ -420,6 +512,7 @@ function Item({
   // persist its own settings (e.g. the selected taxonomic rank) into the
   // shareable layout without clobbering other params such as the current view
   // or the resized height.
+  /** @param {Record<string, unknown>} newParams */
   const onParamsChange = (newParams) =>
     onUpdateItem({ ...item, p: { ...params, ...newParams } }, index);
   const content = (
@@ -428,18 +521,18 @@ function Item({
       q={q}
       {...componentProps}
       onParamsChange={onParamsChange}
-      setView={(view) => onParamsChange({ view })}
+      setView={(/** @type {unknown} */ view) => onParamsChange({ view })}
     />
   );
 
   const canBeResized = resizable && !lockedLayout;
   return (
-    <Draggable key={item.id} draggableId={item.id} index={index}>
+    <Draggable key={item.id} draggableId={/** @type {string} */ (item.id)} index={index}>
       {(provided, snapshot) => (
         <div
           ref={provided.innerRef}
           {...provided.draggableProps}
-          style={getItemStyle(snapshot.isDragging, provided.draggableProps.style, item.index)}
+          style={getItemStyle(snapshot.isDragging, provided.draggableProps.style)}
         >
           {/* Custom Drag Handle (Corner) */}
           {!lockedLayout && (
@@ -477,7 +570,7 @@ function Item({
               size={{
                 height,
               }}
-              onResizeStop={(e, direction, ref, d) => {
+              onResizeStop={(_e, _direction, _ref, d) => {
                 onUpdateItem({ ...item, p: { ...params, h: height + d.height } }, index);
               }}
             >
@@ -490,6 +583,14 @@ function Item({
   );
 }
 
+/**
+ * @param {{
+ *   onAdd: (type: string) => void,
+ *   removeColumn: () => void,
+ *   chartsTypes: ChartTypes,
+ *   columnCount: number,
+ * }} props
+ */
 function EmptyColumn({ onAdd, removeColumn, chartsTypes, columnCount }) {
   // if the columns is empty, then show a larger card with a placeholder graph and provide the user 3 options: add chart, delete column or add additional column.
   return (
@@ -502,6 +603,15 @@ function EmptyColumn({ onAdd, removeColumn, chartsTypes, columnCount }) {
   );
 }
 
+/**
+ * @param {{
+ *   onAdd: (type: string) => void,
+ *   chartsTypes: ChartTypes,
+ *   removeColumn: () => void,
+ *   isEmpty?: boolean,
+ *   columnCount: number,
+ * }} props
+ */
 function ColumnOptions({ onAdd, chartsTypes, removeColumn, isEmpty, columnCount }) {
   const intl = useIntl();
   const messageRemove = intl.formatMessage({ id: 'dashboard.removeEmptyGroup' });
@@ -518,6 +628,7 @@ function ColumnOptions({ onAdd, chartsTypes, removeColumn, isEmpty, columnCount 
   );
 }
 
+/** @type {Record<string, { values: string[] }>} */
 const chartGroups = {
   views: {
     values: ['map', 'table', 'gallery'],
@@ -556,6 +667,7 @@ const chartGroups = {
   nucleotideSequence: {
     values: [
       'nucleotideSequenceTargetGene',
+      'nucleotideSequenceNucleotideSequenceID',
       'nucleotideSequenceSequenceLength',
       'sequencePhylogeny',
     ],
@@ -564,11 +676,12 @@ const chartGroups = {
     values: ['organismId', 'previousIdentifications'],
   },
   materialEntity: {
-    values: ['preparations', 'associatedSequences', 'isSequenced'],
+    values: ['preparations', 'associatedSequences'],
   },
   event: {
     values: [
       'eventId',
+      'parentEventId',
       'fieldNumber',
       'eventDate',
       'startDayOfYear',
@@ -643,20 +756,39 @@ const chartGroups = {
       'publishedByGbifRegion',
       'hostingOrganization',
       'networkKey',
+      'installationKey',
+      'datasetCategory',
       'protocol',
       'projectId',
       'programme',
+      'repatriated',
     ],
   },
   other: {
-    values: ['dataQuality', 'occurrenceSummary', 'datasetId', 'datasetName'],
+    values: [
+      'dataQuality',
+      'occurrenceSummary',
+      'datasetId',
+      'datasetName',
+      'isInCluster',
+      'isSequenced',
+      'taxonomicIssue',
+      'crosstab',
+    ],
   },
 };
 
+/**
+ * @param {{ onAdd: (type: string) => void, chartsTypes: ChartTypes }} props
+ */
 function CreateOptions({ onAdd, chartsTypes }) {
   const intl = useIntl();
+  const [open, setOpen] = useState(false);
   const messageNew = intl.formatMessage({ id: 'dashboard.addNew' });
-  const [selectedOption, setSelectedOption] = useState('');
+  const placeholder = intl.formatMessage({
+    id: 'dashboard.searchForChart',
+    defaultMessage: 'Search for a chart',
+  });
   // get translations for all the dashboard names
   const dashboardTitles = Object.keys(chartsTypes).reduce((acc, type) => {
     acc[type] = intl.formatMessage({
@@ -664,14 +796,9 @@ function CreateOptions({ onAdd, chartsTypes }) {
       defaultMessage: type,
     });
     return acc;
-  }, {});
+  }, /** @type {Record<string, string>} */ ({}));
 
-  const handleSelectChange = (event) => {
-    const selectedValue = event.target.value;
-    if (selectedValue === '') return;
-    onAdd(selectedValue);
-  };
-
+  /** @type {Record<string, { value: string, label: string }[]>} */
   const groupOrdering = {
     views: [],
     record: [],
@@ -701,32 +828,74 @@ function CreateOptions({ onAdd, chartsTypes }) {
     return acc;
   }, groupOrdering);
 
+  // The two-dimensional heatmap is last in Other, after the charts of a single field.
+  groupedCharts.other.sort(
+    (a, b) => Number(a.value === 'crosstab') - Number(b.value === 'crosstab')
+  );
+
   // remove empty groups
   Object.keys(groupedCharts).forEach((group) => {
     if (groupedCharts[group].length === 0) {
       delete groupedCharts[group];
     }
   });
+  const groups = Object.keys(groupedCharts);
 
   return (
-    <Button asChild>
-      <select
-        value={selectedOption}
-        onChange={handleSelectChange}
-        className="g-border-e-8 g-border-transparent"
-      >
-        <option value="">{messageNew}</option>
-        {Object.keys(groupedCharts).map((group) => (
-          <optgroup label={intl.formatMessage({ id: `dashboard.group.${group}` })} key={group}>
-            {groupedCharts[group].map((option) => (
-              <option value={option.value} key={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </Button>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button>
+          {messageNew}
+          <MdArrowDropDown className="g-ms-1" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="g-p-0 g-w-80" align="center">
+        {/* Searchable list of charts, like the More filters button */}
+        <Command filter={filterSearchScore}>
+          <CommandInput placeholder={placeholder} />
+          <CommandEmpty>
+            <FormattedMessage id="dashboard.noMatchingCharts" defaultMessage="No matching charts" />
+          </CommandEmpty>
+          <CommandList>
+            {groups.map((group, i) => {
+              const heading = intl.formatMessage({ id: `dashboard.group.${group}` });
+              return (
+                <React.Fragment key={group}>
+                  <CommandGroup heading={heading}>
+                    {groupedCharts[group].map((option) => {
+                      // search aliases are kept per filter; aliasKey names the filter when the
+                      // chart type is keyed differently
+                      const aliasKey = chartsTypes[option.value]?.aliasKey ?? option.value;
+                      const rawAlias = intl.messages[`filterAliases.${aliasKey}`];
+                      const aliases = typeof rawAlias === 'string' ? rawAlias : '';
+                      // cmdk needs a unique value per item, so the chart type ends the search text
+                      const searchValue = `${getFilterSearchValue({
+                        translatedFilterName: option.label,
+                        aliases,
+                        group: heading,
+                      })} ${option.value}`;
+                      return (
+                        <CommandItem
+                          key={option.value}
+                          value={searchValue}
+                          onSelect={() => {
+                            setOpen(false);
+                            onAdd(option.value);
+                          }}
+                        >
+                          {option.label}
+                        </CommandItem>
+                      );
+                    })}
+                  </CommandGroup>
+                  {i < groups.length - 1 && <CommandSeparator />}
+                </React.Fragment>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
 

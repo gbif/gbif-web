@@ -1,19 +1,24 @@
 import { BulletList } from '@/components/bulletList';
+import { Html } from '@/components/html';
 import { Classification } from '@/components/classification';
 import { DatasetLabel } from '@/components/filters/displayNames';
 import { useConfig } from '@/config/config';
 import { EntityLinkPresentation } from '@/components/entityLink';
-import { ChecklistClassification } from '@/gql/graphql';
+import { OccurrenceQuery } from '@/gql/graphql';
 import { useTaxonLinks } from '@/hooks/useTaxonLinks';
 import { cn } from '@/utils/shadcn';
 import { BsLightningFill } from 'react-icons/bs';
 import { HiExternalLink as ExternalLinkIcon } from 'react-icons/hi';
 import { FormattedMessage } from 'react-intl';
 
+type OccurrenceClassification = NonNullable<
+  NonNullable<NonNullable<OccurrenceQuery['occurrence']>['classifications']>[number]
+>;
+
 export function TaxonInterpretationCard({
   classification,
 }: {
-  classification: ChecklistClassification;
+  classification: OccurrenceClassification;
 }) {
   const config = useConfig();
   const links = useTaxonLinks({
@@ -21,18 +26,17 @@ export function TaxonInterpretationCard({
     clbDatasetKey: classification?.meta?.mainIndex?.clbDatasetKey,
   });
   const usageKey = classification?.usage?.key;
-  const usageLabel = classification.taxonMatch?.usage.formattedName ?? classification?.usage?.name;
-  const acceptedLabel =
-    classification?.acceptedUsage?.taxon?.label ?? classification?.acceptedUsage?.name;
+  // usageHtml is HTML and the rest are plain names, so they are rendered differently below
+  const usageHtml = classification.taxonMatch?.usage.formattedName;
+  const usageName = classification?.usage?.name;
+  const usageLabel = usageHtml ?? usageName;
+  const acceptedLabel = classification?.acceptedUsage?.name;
   const acceptedKey = classification?.acceptedUsage?.key;
-  const taxonomy =
-    classification?.acceptedUsage?.taxon?.classification ?? classification.classification;
+  const taxonomy = classification.classification;
 
   const noMatch = !usageKey || !usageLabel;
   if (noMatch) return <ChecklistNoMatchCard checklistKey={classification.checklistKey} />;
   const issues = classification?.issues ?? [];
-
-  const formattedName = acceptedLabel ?? usageLabel;
 
   return (
     <div
@@ -56,8 +60,9 @@ export function TaxonInterpretationCard({
               <EntityLinkPresentation
                 link={links.taxon(acceptedKey ?? usageKey)}
                 className="g-text-site-dir-start g-text-lg g-font-medium g-text-gray-900 g-underline hover:g-text-primary-500"
-                dangerouslySetInnerHTML={{ __html: formattedName }}
-              />
+              >
+                {acceptedLabel ?? <Html html={usageHtml} fallback={usageName} />}
+              </EntityLinkPresentation>
               {links.taxon(usageKey).kind === 'external' && (
                 <>
                   {' '}
@@ -109,8 +114,9 @@ export function TaxonInterpretationCard({
                   <EntityLinkPresentation
                     link={links.taxon(usageKey)}
                     className="g-text-site-dir-start g-font-medium g-underline hover:g-text-primary-500"
-                    dangerouslySetInnerHTML={{ __html: usageLabel }}
-                  />
+                  >
+                    <Html html={usageHtml} fallback={usageName} />
+                  </EntityLinkPresentation>
                   {links.taxon(usageKey).kind === 'external' && (
                     <>
                       {' '}

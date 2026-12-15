@@ -10,6 +10,7 @@ import {
 import { HeaderQuery } from '@/gql/graphql';
 import { DynamicLink, useI18n } from '@/reactRouterPlugins';
 import { cn } from '@/utils/shadcn';
+import { safeHref } from '@/utils/safeHref';
 import { memo } from 'react';
 import { MdLink } from 'react-icons/md';
 
@@ -102,7 +103,7 @@ function MainNavigation({ menu }: { menu: HeaderQuery }) {
                             <div className="g-relative g-rounded-lg g-mt-4 g-overflow-hidden">
                               <img
                                 className="g-absolute g-top-0 g-start-0 g-bottom-0 g-end-0 g-w-full g-h-full"
-                                src={`http://api.gbif.org/v2/map/occurrence/density/0/0/0@2x.png?srs=EPSG%3A3857&style=purpleYellow.point`}
+                                src={`${import.meta.env.PUBLIC_API_V2}/map/occurrence/density/0/0/0@2x.png?srs=EPSG%3A3857&style=purpleYellow.point`}
                               />
                               <img
                                 className="g-w-full"
@@ -140,17 +141,20 @@ function MainNavigation({ menu }: { menu: HeaderQuery }) {
 }
 
 // Define a custom interface for your props
-interface ListItemProps extends React.ComponentPropsWithoutRef<'a'> {
+interface ListItemProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'title'> {
+  href?: string | null;
   className?: string;
   title?: string;
   externalLink?: boolean;
 }
 
-const ListItem = React.forwardRef<HTMLAnchorElement, ListItemProps>(
-  ({ className, title, children, externalLink, ...props }, ref) => {
+const ListItem = React.forwardRef<HTMLDivElement, ListItemProps>(
+  ({ className, title, children, externalLink, href, ...props }, ref) => {
+    const safe = safeHref(href);
+    if (!safe) return null;
     return (
       <li>
-        <DynamicLink to={props.href}>
+        <DynamicLink to={safe}>
           <div
             ref={ref}
             className={cn(

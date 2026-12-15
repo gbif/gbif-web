@@ -99,7 +99,7 @@
         "DATASET_NAME": "Nazwa zbioru danych",
         "GEOLOGICAL_TIME": "Czas geologiczny",
         "ISLAND": "Wyspa",
-        "INSTITUTION_KEY": "Instytucja",
+        "INSTITUTION_KEY": "",
         "GADM_LEVEL_0_GID": "Identyfikator poziomu GADM 0",
         "GADM_LEVEL_2_GID": "Identyfikator poziomu GADM 2",
         "LATEST_AGE_OR_HIGHEST_STAGE": "Najpóźniejszy wiek lub najwyższy etap",
@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "Identyfikator poziomu GADM 3",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "Najwcześniejszy wiek lub najniższy etap",
         "DEGREE_OF_ESTABLISHMENT": "Stopień wprowadzenia",
+        "DATASET_CATEGORY": "",
         "DEPTH": "Głębokość",
         "RELATIVE_ORGANISM_QUANTITY": "Względna liczebność organizmów",
         "ORGANISM_ID": "ID organizmu",
@@ -190,7 +191,7 @@
         "RECORD_NUMBER": "Numer rekordu",
         "PUBLISHING_ORG": "Organizacja publikująca",
         "PROGRAMME": "Program",
-        "COLLECTION_KEY": "Kolekcja",
+        "COLLECTION_KEY": "",
         "LICENSE": "Licencja",
         "LAST_INTERPRETED": "Ostatnio interpretowano",
         "KINGDOM_KEY": "Królestwo",
@@ -266,6 +267,9 @@
     "back": "Powrót",
     "slowDown": "Zbyt wiele jednoczesnych pobrań. Spróbuj ponownie później.",
     "unableToCreateDownload": "Nie można utworzyć pliku do pobrania. Spróbuj ponownie później.",
+    "invalidDownloadRequest": "",
+    "notAuthorizedForDownload": "",
+    "downloadServiceUnavailable": "",
     "backToFormatSelection": "Powrót do wyboru formatu",
     "backToConfiguration": "Powrót do konfiguracji",
     "estimatedSize": "Szacowany rozmiar\n",
@@ -335,6 +339,10 @@
         "title": "Darwin Core Archive",
         "description": "Wiele plików (podstawowe, surowe wartości, zinterpretowane dane, rozszerzenia) do użytku szczegółowego lub specjalistycznego. Pobieranie można dostosować, wybierając konkretne rozszerzenia."
       },
+      "FASTA_ARCHIVE": {
+        "title": "",
+        "description": ""
+      },
       "SPECIES_LIST": {
         "title": "Lista gatunków",
         "description": "Lista wszystkich odrębnych nazw taksonów wraz z liczbą wystąpień."
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "Współrzędne (jeśli wybrane)",
         "individualOccurrences": "Indywidualne wystąpienia",
         "multimediaLinks": "Linki do multimediów",
-        "occurrenceCounts": "Liczba stwierdzeń"
+        "occurrenceCounts": "Liczba stwierdzeń",
+        "dnaSequences": "",
+        "sequencedRecordsOnly": ""
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "Wybierz taksonomię, która będzie używana do wypełniania kolumn taksonomicznych w pobieraniu",
       "defaultRecommended": "Domyślne i zalecane dla większości użytkowników",
       "version": "Wersja"
+    },
+    "sequences": {
+      "noSequencesTitle": "",
+      "noSequencesDescription": "",
+      "someSequencesTitle": "",
+      "someSequencesDescription": "",
+      "recordsIncluded": ""
     }
   },
   "customSqlDownload": {

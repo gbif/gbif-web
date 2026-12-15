@@ -1,4 +1,5 @@
 import { TaxonStubClassification } from '@/components/classification';
+import { Html } from '@/components/html';
 import { MapThumbnail, MapTypes } from '@/components/maps/mapThumbnail';
 import { Card } from '@/components/ui/largeCard';
 import { TaxonSearchResultDetailsFragment } from '@/gql/graphql';
@@ -49,14 +50,17 @@ fragmentManager.register(/* GraphQL */ `
   }
 `);
 
+// Also fed TaxonSimple results and cross-content-search JSON, which share the fields but not __typename.
+export type TaxonResultTaxon = Omit<TaxonSearchResultDetailsFragment, '__typename'>;
+
 export function TaxonResult({
   taxon,
   synonym,
   vernacularName,
   className,
 }: {
-  taxon: TaxonSearchResultDetailsFragment;
-  synonym?: TaxonSearchResultDetailsFragment;
+  taxon: TaxonResultTaxon;
+  synonym?: TaxonResultTaxon;
   vernacularName?: string | null;
   className?: string;
 }) {
@@ -74,11 +78,7 @@ export function TaxonResult({
                       pageId="taxonKey"
                       variables={{ key: taxon.taxonID + '' }}
                     >
-                      <span
-                        dangerouslySetInnerHTML={{
-                          __html: taxon.label ?? taxon.scientificName,
-                        }}
-                      />{' '}
+                      <Html html={taxon.label} fallback={taxon.scientificName} />{' '}
                       {/* {taxon.canonicalName} */}
                     </DynamicLink>
                     {taxon.taxonomicStatus !== 'ACCEPTED' && (
@@ -104,7 +104,7 @@ export function TaxonResult({
                       pageId="taxonKey"
                       variables={{ key: synonym.taxonID + '' }}
                     >
-                      <span dangerouslySetInnerHTML={{ __html: synonym.label }} />
+                      <Html html={synonym.label} />
                     </DynamicLink>
                   </p>
                 )}

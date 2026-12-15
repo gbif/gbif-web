@@ -10,17 +10,11 @@ import { PiGitBranchBold as TaxonomyIcon } from 'react-icons/pi';
 import { FormattedMessage } from 'react-intl';
 
 export function AboutContent() {
-  const { title, body, error, loading } = useHelp('what-is-an-occurrence');
-  const {
-    title: titleTaxonomy,
-    body: bodyTaxonomy,
-    error: errorTaxonomy,
-    loading: loadingTaxonomy,
-  } = useHelp('taxonomy-and-occurrence-search');
+  const { title, body, loading } = useHelp('what-is-an-occurrence');
+  const { title: titleTaxonomy, body: bodyTaxonomy } = useHelp('taxonomy-and-occurrence-search');
   const {
     title: titleSearch,
     body: bodySearch,
-    error: errorSearch,
     loading: loadingSearch,
   } = useHelp('how-to-search-occurrences');
   if (loading || loadingSearch) return <HelpTextSkeleton includeTitle />;
@@ -75,9 +69,9 @@ export function ApiContent() {
         <br />
         <a
           className="g-break-all"
-          href={`${import.meta.env.PUBLIC_API}/v1/occurrence/search?month=5&taxonKey=9778871&year=2000,2024&occurrenceStatus=present&limit=5&offset=0`}
+          href={`${import.meta.env.PUBLIC_API}/v1/occurrence/search?month=5&taxonKey=9778871&year=2000,2024&occurrenceStatus=detected&limit=5&offset=0`}
         >
-          {`${import.meta.env.PUBLIC_API}/v1/occurrence/search?month=5&taxonKey=9778871&year=2000,2024&occurrenceStatus=present&limit=5&offset=0`}
+          {`${import.meta.env.PUBLIC_API}/v1/occurrence/search?month=5&taxonKey=9778871&year=2000,2024&occurrenceStatus=detected&limit=5&offset=0`}
         </a>
       </Card>
     </div>

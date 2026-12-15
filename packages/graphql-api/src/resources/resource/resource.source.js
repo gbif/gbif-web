@@ -11,6 +11,7 @@ export class ResourceAPI extends QueuedRESTDataSource {
       concurrency: 3, // Maximum concurrent requests
     });
     this.baseURL = config.apiv1;
+    this.config = config;
   }
 
   willSendRequest(path, request) {
@@ -32,6 +33,10 @@ export class ResourceAPI extends QueuedRESTDataSource {
       {},
       {
         enQueue: preview,
+        // the content preview endpoint requires a bearer token
+        ...(preview && this.config.contentPreviewToken
+          ? { headers: { Authorization: `Bearer ${this.config.contentPreviewToken}` } }
+          : {}),
         signal: this.context.abortController.signal,
         cacheOptions: {
           ttl: preview

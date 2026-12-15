@@ -7,9 +7,9 @@ import { FormattedMessage } from 'react-intl';
 import { OccurrencePointQuery } from '@/gql/graphql';
 
 interface ListItemProps {
-  id: string;
+  id?: number | null;
   item: NonNullable<OccurrencePointQuery['occurrenceSearch']>['documents']['results'][0];
-  onClick?: (params: { id: string }) => void;
+  onClick?: (params: { id?: number | null }) => void;
 }
 
 function ListItem({ id, item, onClick = () => {} }: ListItemProps) {
@@ -23,15 +23,10 @@ function ListItem({ id, item, onClick = () => {} }: ListItemProps) {
         <div className="g-flex-grow gbif-listItemContent">
           {item.classification?.taxonMatch?.usage?.canonicalName ||
           item.classification?.usage?.name ? (
-            <h4
-              className=""
-              dangerouslySetInnerHTML={{
-                __html:
-                  item.classification?.taxonMatch?.usage?.canonicalName ??
-                  item.classification?.usage?.name ??
-                  '',
-              }}
-            ></h4>
+            <h4>
+              {item.classification?.taxonMatch?.usage?.canonicalName ||
+                item.classification?.usage?.name}
+            </h4>
           ) : (
             <h4>
               <FormattedMessage id="phrases.unknown" defaultMessage="Unknown" />
@@ -109,8 +104,8 @@ function ListBox({
       <ul className="gbif-list">
         {results.map((x, index) => {
           return (
-            <li key={x.key}>
-              <ListItem onClick={() => onClick({ index })} id={x.key} item={x} />
+            <li key={x?.key}>
+              <ListItem onClick={() => onClick({ index })} id={x?.key} item={x} />
             </li>
           );
         })}

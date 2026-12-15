@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "",
         "DEGREE_OF_ESTABLISHMENT": "",
+        "DATASET_CATEGORY": "",
         "DEPTH": "",
         "RELATIVE_ORGANISM_QUANTITY": "",
         "ORGANISM_ID": "",
@@ -190,7 +191,7 @@
         "RECORD_NUMBER": "",
         "PUBLISHING_ORG": "",
         "PROGRAMME": "",
-        "COLLECTION_KEY": "مجموعه",
+        "COLLECTION_KEY": "",
         "LICENSE": "",
         "LAST_INTERPRETED": "",
         "KINGDOM_KEY": "پادشاهی",
@@ -266,6 +267,9 @@
     "back": "برگشت",
     "slowDown": "",
     "unableToCreateDownload": "",
+    "invalidDownloadRequest": "",
+    "notAuthorizedForDownload": "",
+    "downloadServiceUnavailable": "",
     "backToFormatSelection": "",
     "backToConfiguration": "",
     "estimatedSize": "",
@@ -335,6 +339,10 @@
         "title": "آرشیو هسته داروین",
         "description": ""
       },
+      "FASTA_ARCHIVE": {
+        "title": "",
+        "description": ""
+      },
       "SPECIES_LIST": {
         "title": "",
         "description": ""
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "",
         "individualOccurrences": "",
         "multimediaLinks": "",
-        "occurrenceCounts": ""
+        "occurrenceCounts": "",
+        "dnaSequences": "",
+        "sequencedRecordsOnly": ""
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "",
       "defaultRecommended": "",
       "version": "نسخه"
+    },
+    "sequences": {
+      "noSequencesTitle": "",
+      "noSequencesDescription": "",
+      "someSequencesTitle": "",
+      "someSequencesDescription": "",
+      "recordsIncluded": ""
     }
   },
   "customSqlDownload": {

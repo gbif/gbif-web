@@ -60,6 +60,7 @@ const typeDef = gql`
     occurrenceId
     occurrenceStatus
     organismId
+    organismQuantity
     preparations
     recordNumber
     recordedBy
@@ -164,6 +165,7 @@ const typeDef = gql`
     license: Long!
     basisOfRecord: Long!
     nucleotideSequenceTargetGene: Long!
+    nucleotideSequenceNucleotideSequenceID: Long!
     issue: Long!
     taxonomicIssue: Long!
     collectionKey: Long!
@@ -210,6 +212,7 @@ const typeDef = gql`
     sex: Long!
     lifeStage: Long!
     pathway: Long!
+    datasetCategory: Long!
     degreeOfEstablishment: Long!
     islandGroup: Long!
     island: Long!
@@ -299,7 +302,7 @@ const typeDef = gql`
     issue(size: Int, from: Int): [OccurrenceFacetResult_string]
     taxonomicIssue(size: Int, from: Int, checklistKey: ID): [OccurrenceFacetResult_string]
     license(size: Int, from: Int): [OccurrenceFacetResult_string]
-    lifeStage(size: Int, from: Int): [OccurrenceFacetResult_string]
+    lifeStage(size: Int, from: Int): [OccurrenceFacetResult_vocabulary]
     locality(size: Int, from: Int): [OccurrenceFacetResult_string]
     mediaLicenses(size: Int, from: Int): [OccurrenceFacetResult_string]
     mediaType(size: Int, from: Int): [OccurrenceFacetResult_string]
@@ -318,11 +321,12 @@ const typeDef = gql`
     recordNumber(size: Int, from: Int): [OccurrenceFacetResult_string]
     sampleSizeUnit(size: Int, from: Int): [OccurrenceFacetResult_string]
     samplingProtocol(size: Int, from: Int): [OccurrenceFacetResult_string]
-    sex(size: Int, from: Int): [OccurrenceFacetResult_sex]
-    pathway(size: Int, from: Int): [OccurrenceFacetResult_pathway]
-    degreeOfEstablishment(size: Int, from: Int): [OccurrenceFacetResult_degreeOfEstablishment]
+    sex(size: Int, from: Int): [OccurrenceFacetResult_vocabulary]
+    pathway(size: Int, from: Int): [OccurrenceFacetResult_vocabulary]
+    datasetCategory(size: Int, from: Int): [OccurrenceFacetResult_vocabulary]
+    degreeOfEstablishment(size: Int, from: Int): [OccurrenceFacetResult_vocabulary]
     stateProvince(size: Int, from: Int): [OccurrenceFacetResult_string]
-    typeStatus(size: Int, from: Int): [OccurrenceFacetResult_typeStatus]
+    typeStatus(size: Int, from: Int): [OccurrenceFacetResult_vocabulary]
     typifiedName(size: Int, from: Int): [OccurrenceFacetResult_string]
     waterBody(size: Int, from: Int): [OccurrenceFacetResult_string]
     agentIds_type(size: Int, from: Int): [OccurrenceFacetResult_string]
@@ -385,7 +389,7 @@ const typeDef = gql`
       genes rather than every gene present on the matched occurrences.
       """
       sequenceIds: [String]
-    ): [OccurrenceFacetResult_string]
+    ): [OccurrenceFacetResult_vocabulary]
     """
     Facet on whether attached nucleotide sequences were flagged invalid. Counts are the
     number of matching occurrences.
@@ -411,7 +415,7 @@ const typeDef = gql`
     publishingOrg(size: Int, from: Int): [OccurrenceFacetResult_organization]
     hostingOrganizationKey(size: Int, from: Int): [OccurrenceFacetResult_organization]
 
-    establishmentMeans(size: Int, from: Int): [OccurrenceFacetResult_establishmentMeans]
+    establishmentMeans(size: Int, from: Int): [OccurrenceFacetResult_vocabulary]
 
     gadmGid(size: Int, from: Int): [OccurrenceFacetResult_gadm]
     gadmLevel0Gid(size: Int, from: Int): [OccurrenceFacetResult_gadm]
@@ -448,10 +452,18 @@ const typeDef = gql`
     _predicate: JSON
   }
 
-  type OccurrenceFacetResult_establishmentMeans {
+  """
+  A facet bucket whose key is the name of a vocabulary concept (sex, lifeStage, typeStatus, ...).
+  The vocabulary is decided by the facet field the bucket came from.
+  """
+  type OccurrenceFacetResult_vocabulary {
     key: String!
     count: Long!
-    concept: VocabularyConcept!
+    """
+    The vocabulary concept for the key. Null if the key is not a concept or the vocabulary service
+    could not be reached: clients should fall back to the key.
+    """
+    concept: VocabularyConcept
     """
     Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
     """
@@ -488,54 +500,6 @@ const typeDef = gql`
     count: Long!
     """
     Display label for this facet bucket. For enum-valued facets (basisOfRecord, license, mediaType, occurrenceStatus, continent, countryCode, gbifRegion, dwcaExtension, iucnRedListCategory, issue, taxonomicIssue, and the country/license-aliased fields) the label is looked up in the bundled enum translations for the given language, falling back to the raw key. For free-text facets (catalogNumber, locality, recordedBy, ...) the label is the raw key and the \`language\` argument has no effect.
-    """
-    label(language: String): String
-    occurrences(size: Int, from: Int): OccurrenceSearchResult!
-    _predicate: JSON
-  }
-
-  type OccurrenceFacetResult_typeStatus {
-    key: String!
-    count: Long!
-    concept: VocabularyConcept
-    """
-    Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
-    """
-    label(language: String): String
-    occurrences(size: Int, from: Int): OccurrenceSearchResult!
-    _predicate: JSON
-  }
-
-  type OccurrenceFacetResult_sex {
-    key: String!
-    count: Long!
-    concept: VocabularyConcept
-    """
-    Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
-    """
-    label(language: String): String
-    occurrences(size: Int, from: Int): OccurrenceSearchResult!
-    _predicate: JSON
-  }
-
-  type OccurrenceFacetResult_pathway {
-    key: String!
-    count: Long!
-    concept: VocabularyConcept
-    """
-    Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
-    """
-    label(language: String): String
-    occurrences(size: Int, from: Int): OccurrenceSearchResult!
-    _predicate: JSON
-  }
-
-  type OccurrenceFacetResult_degreeOfEstablishment {
-    key: String!
-    count: Long!
-    concept: VocabularyConcept
-    """
-    Display label for this facet bucket. Returns the vocabulary concept's translated ui label, falling back to the concept name. The \`language\` argument selects the translation (defaults to \`en\`).
     """
     label(language: String): String
     occurrences(size: Int, from: Int): OccurrenceSearchResult!

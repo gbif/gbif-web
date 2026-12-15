@@ -2,12 +2,16 @@ import compress from 'compression';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
+import { randomBytes } from 'node:crypto';
 import fsp from 'node:fs/promises';
 import { createServer as createHttpServer } from 'node:http';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { merge } from 'ts-deepmerge';
 import { loadEnv } from 'vite';
-import logger from './config/logger.mjs';
+import { renderCommitScript } from './config/buildInfo.mjs';
+import { DIST_DIR } from './config/distDir.mjs';
+import logger, { commit } from './config/logger.mjs';
 import { helmetConfig } from './helmetConfig.js';
 import { register as registerRobots } from './routes/robots/index.mjs';
 import { register as registerSitemaps } from './routes/sitemaps/endpoints.mjs';
@@ -15,17 +19,37 @@ import { register as registerUser } from './routes/user/endpoints.mjs';
 import { register as registerAdmin } from './routes/admin/endpoints.mjs';
 import { register as registerProxies } from './routes/proxy/proxy.mjs';
 import { register as registerResourceSearch } from './routes/resourceSearch/endpoints.mjs';
+import { getRuntimeSettings } from './config/runtimeSettings.mjs';
+import { renderEarlyErrorScript } from './routes/clientErrors/clientErrors.mjs';
+import { register as registerClientErrors } from './routes/clientErrors/endpoints.mjs';
+import { escapeForScript as escapeScriptText } from '../src/utils/escapeForScript.js';
+import { toSafeLocation } from '../src/utils/localPath.js';
 import {
   createGetPostRenderRedirect,
   createGetPreRenderRedirect,
+  getRenamedSearchParamRedirect,
 } from './middleware/redirects.mjs';
 import { requestLogger } from './middleware/requestLogger.mjs';
+import { createStaticHeaders } from './middleware/staticHeaders.mjs';
 // Load environment variables from .env files and merge them with process.env.
 const envFile = loadEnv('', process.cwd(), ['PUBLIC_']);
 const env = merge(envFile, process.env);
 
 const IS_PRODUCTION = env.NODE_ENV === 'production';
+// The server bundle is built with source maps. Use them so logged stack traces from server-side
+// rendering point at src/ files rather than the bundled entry.server.js. Not free: Node parses the
+// ~7 MB map when the bundle loads, and the first stack trace read takes about 100 ms. Measured
+// at roughly 50 MB extra heap per process.
+if (IS_PRODUCTION) process.setSourceMapsEnabled(true);
+// Read by the server render (graphQLService sends it to graphql-api) and inlined into each page
+// for the browser. See getBuildCommit.
+globalThis.__GBIF_COMMIT__ = commit;
 const PORT = parseInt(env.PORT || 3000);
+
+// The early error script, which also switches on error reporting in the page (see
+// src/utils/clientErrorReporting.ts). Left out while reporting is switched off from Backstage.
+const earlyErrorScript = (nonce) =>
+  getRuntimeSettings().clientErrorReporting ? renderEarlyErrorScript(nonce) : '';
 
 const getPostRenderRedirect = createGetPostRenderRedirect(env);
 const getPreRenderRedirect = createGetPreRenderRedirect(env);
@@ -43,6 +67,9 @@ async function main() {
   // browser-side HMR client can't reach it — repeated WS reconnect failures cause
   // @vite/client to fall back to full reloads in a loop when PORT is not the default.
   const httpServer = createHttpServer(app);
+
+  // Errors reported by browsers. Before the body parsers below, so its own size limit applies.
+  registerClientErrors(app, { logger });
 
   // Add middleware for parsing requests
   app.use(
@@ -74,12 +101,19 @@ async function main() {
     next();
   });
 
+  // A fresh nonce per response, for the Content-Security-Policy and the inline scripts in the page.
+  app.use((req, res, next) => {
+    res.locals.cspNonce = randomBytes(16).toString('base64');
+    next();
+  });
+
   if (IS_PRODUCTION) {
     const environmentEndpoints = [
       env.PUBLIC_BASE_URL,
       env.PUBLIC_TRANSLATIONS_ENTRY_ENDPOINT,
       env.PUBLIC_COUNT_ENDPOINT,
       env.PUBLIC_V1_ENDPOINT,
+      env.PUBLIC_VALIDATOR_API,
       env.PUBLIC_GRAPHQL_ENDPOINT,
       env.PUBLIC_GRAPHQL_ENDPOINT_CLIENT,
       env.PUBLIC_FORMS_ENDPOINT,
@@ -87,7 +121,30 @@ async function main() {
       env.PUBLIC_FORMS_ENDPOINT_CLIENT,
     ].filter((endpoint) => typeof endpoint === 'string');
 
-    helmetConfig.contentSecurityPolicy.directives.defaultSrc.push(...environmentEndpoints);
+    // A local production run (npm start) may point any PUBLIC_* service at localhost. Allow the
+    // origins of those, now that the CSP no longer allows localhost:* wholesale. Deployed
+    // environments never use localhost, so this adds nothing there.
+    // *_SERVER settings are only used server-side (the browser never calls them), so skip those.
+    const localOrigins = Object.entries(env)
+      .filter(
+        ([key, value]) =>
+          key.startsWith('PUBLIC_') && !key.endsWith('_SERVER') && typeof value === 'string'
+      )
+      .map(([, value]) => {
+        try {
+          const url = new URL(value.trim());
+          const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+          const isWeb = ['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol);
+          return isLocal && isWeb ? url.origin : null;
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean);
+
+    helmetConfig.contentSecurityPolicy.directives.defaultSrc.push(
+      ...new Set([...environmentEndpoints, ...localOrigins])
+    );
 
     app.use(helmet(helmetConfig));
   }
@@ -139,22 +196,9 @@ async function main() {
 
     app.use(viteDevServer.middlewares);
   } else {
-    // Content-hashed and retained across releases on the host, so they can be cached forever.
-    // Stable names (index.html, public/ copies) keep the default 10 minute cache.
-    // Must be set via setHeaders: the default Cache-Control middleware above already set the
-    // header, and send() only applies its own maxAge/immutable options when none is present.
-    const clientDir = path.resolve('dist/gbif/client');
-    const assetsDir = path.join(clientDir, 'assets') + path.sep;
-
+    const clientDir = path.join(DIST_DIR, 'client');
     app.use(
-      express.static(clientDir, {
-        index: false,
-        setHeaders: (res, filePath) => {
-          if (filePath.startsWith(assetsDir)) {
-            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-          }
-        },
-      })
+      express.static(clientDir, { index: false, setHeaders: createStaticHeaders(clientDir) })
     );
     app.use(express.static('public', { index: false }));
   }
@@ -216,8 +260,8 @@ async function main() {
   // paths that are known never to match a route in the React app.
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-    const redirectTo = getPreRenderRedirect(req);
-    if (redirectTo) return res.redirect(302, redirectTo);
+    const redirectTo = getRenamedSearchParamRedirect(req) ?? getPreRenderRedirect(req);
+    if (redirectTo) return res.redirect(302, toSafeLocation(redirectTo));
     next();
   });
 
@@ -234,9 +278,13 @@ async function main() {
         template = await viteDevServer.transformIndexHtml(url, template);
         render = (await viteDevServer.ssrLoadModule('src/gbif/entry.server.tsx')).render;
       } else {
-        cachedProdTemplate ??= await fsp.readFile('dist/gbif/client/gbif/index.html', 'utf8');
+        cachedProdTemplate ??= await fsp.readFile(
+          path.join(DIST_DIR, 'client/gbif/index.html'),
+          'utf8'
+        );
         template = cachedProdTemplate;
-        render = (await import('../dist/gbif/server/entry.server.js')).render;
+        render = (await import(pathToFileURL(path.join(DIST_DIR, 'server/entry.server.js')).href))
+          .render;
       }
 
       try {
@@ -250,7 +298,7 @@ async function main() {
           rootDir,
           messagesPath,
           messagesClientUrl,
-        } = await render(req);
+        } = await render(req, { nonce: res.locals.cspNonce });
         if (cacheControl) {
           res.set('Cache-Control', cacheControl);
         }
@@ -265,9 +313,10 @@ async function main() {
         // rather than inside hydrate(), which can't run until the route bundle has loaded.
         // entry.client.tsx reuses this promise; it resolves to null on failure so the client falls
         // back to the path-based load. Escaping `<` keeps the value inside the script element.
-        const escapeForScript = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
+        const escapeForScript = (value) => escapeScriptText(JSON.stringify(value));
+        const nonceAttr = `nonce="${res.locals.cspNonce}"`;
         const i18nScript = messagesPath
-          ? `<script>window.__I18N_MESSAGES_PATH__=${escapeForScript(messagesPath)};` +
+          ? `<script ${nonceAttr}>window.__I18N_MESSAGES_PATH__=${escapeForScript(messagesPath)};` +
             (messagesClientUrl
               ? `window.__I18N_MESSAGES_PROMISE__=fetch(${escapeForScript(
                   messagesClientUrl
@@ -276,10 +325,14 @@ async function main() {
             `</script>`
           : '';
 
+        // First in <head>: the commit, and catching errors from before the app starts.
+        const commitScript =
+          renderCommitScript(commit, res.locals.cspNonce) + earlyErrorScript(res.locals.cspNonce);
+
         // Predicate posted to */download/request (see the referer-source middleware above),
         // inlined so the client can pick it up once on this response - see consumeInitialPredicate.
         const predicateScript = res.locals.initialPredicate
-          ? `<script>window.__INITIAL_PREDICATE__=${escapeForScript(
+          ? `<script ${nonceAttr}>window.__INITIAL_PREDICATE__=${escapeForScript(
               res.locals.initialPredicate
             )};</script>`
           : '';
@@ -297,7 +350,7 @@ async function main() {
             '<div id="app" class="gbif">',
             `<div id="app" class="gbif" dir="${rootDir ?? 'ltr'}">`
           )
-          .replace('<!--head-html-->', headHtml + i18nScript + predicateScript)
+          .replace('<!--head-html-->', headHtml + commitScript + i18nScript + predicateScript)
           .replace('<!--app-html-->', appHtml);
 
         res.setHeader('Content-Type', 'text/html');
@@ -310,15 +363,16 @@ async function main() {
         // (e.g. query-param redirects like /resource/search?contentType=literature) target a path
         // that may be a valid route on its own, so they must fire even on a 200 response.
         if (redirectTo && (force || statusCode === 404)) {
-          res.redirect(302, redirectTo);
+          res.redirect(302, toSafeLocation(redirectTo));
         } else {
           res.status(statusCode).end(html);
         }
         // return statusCode === 404 ? res.status(statusCode).end(html);
       } catch (e) {
-        // Handle possible redirections thrown by the render function.
+        // Handle possible redirections thrown by the render function. Loaders can build the
+        // Location from URL params, so it is checked before it is sent.
         if (e instanceof Response && e.status >= 300 && e.status <= 399) {
-          return res.redirect(e.status, e.headers.get('Location'));
+          return res.redirect(e.status, toSafeLocation(e.headers.get('Location')));
         }
 
         // Try to extract a status property from the error. If no status is provided just fall back to status 500.
@@ -360,12 +414,17 @@ async function main() {
         // fallback.html is processed by PostCSS/Tailwind while a generated .json/.ts is being
         // rewritten — surfacing as "Failed to parse JSON file" mid-startup.
         let fallbackHtmlFile = await fsp.readFile(
-          IS_PRODUCTION ? 'dist/gbif/client/gbif/fallback.html' : 'gbif/fallback.html',
+          IS_PRODUCTION ? path.join(DIST_DIR, 'client/gbif/fallback.html') : 'gbif/fallback.html',
           'utf8'
         );
         if (!IS_PRODUCTION) {
           fallbackHtmlFile = await viteDevServer.transformIndexHtml(url, fallbackHtmlFile);
         }
+        // The fallback renders the whole app in the browser, so it needs the commit too.
+        fallbackHtmlFile = fallbackHtmlFile.replace(
+          '<!--head-html-->',
+          renderCommitScript(commit, res.locals.cspNonce) + earlyErrorScript(res.locals.cspNonce)
+        );
 
         res
           .setHeader('Content-Type', 'text/html')

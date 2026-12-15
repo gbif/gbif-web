@@ -10,9 +10,9 @@ class OccurrenceSnapshotsAPI extends RESTDataSource {
 
   willSendRequest(path, request) {
     const header = createSignedGetHeader(
-      path,
+      this.requestURL(path, request),
       this.config,
-      'download.gbif.org',
+      { userName: 'download.gbif.org' },
     );
     Object.keys(header).forEach((x) => { request.headers[x] = header[x]; });
   }

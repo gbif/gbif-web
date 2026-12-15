@@ -81,6 +81,8 @@ export function KeyChartGenerator({
         disableUnknown,
         predicateKey: fieldName,
         facetSize,
+        // literature search has no predicate filter for a click to use (`applyClick`)
+        predicateFilter: searchType === 'occurrenceSearch',
       }}
       {...props}
     />

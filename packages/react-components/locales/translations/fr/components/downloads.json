@@ -99,7 +99,7 @@
         "DATASET_NAME": "Nom du jeu de données",
         "GEOLOGICAL_TIME": "Temps géologiques",
         "ISLAND": "Île",
-        "INSTITUTION_KEY": "Institution",
+        "INSTITUTION_KEY": "Institution GRSciColl",
         "GADM_LEVEL_0_GID": "ID GADM niveau 0",
         "GADM_LEVEL_2_GID": "ID GADM niveau 2",
         "LATEST_AGE_OR_HIGHEST_STAGE": "Dernier âge ou stage supérieur",
@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "ID GADM niveau 3",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "Premier âge ou stage inférieur",
         "DEGREE_OF_ESTABLISHMENT": "Degré d'établissement",
+        "DATASET_CATEGORY": "Catégorie de jeu de données",
         "DEPTH": "Profondeur",
         "RELATIVE_ORGANISM_QUANTITY": "Quantité relative de l'organisme",
         "ORGANISM_ID": "ID de l’organisme",
@@ -190,7 +191,7 @@
         "RECORD_NUMBER": "Numéro d'enregristrement",
         "PUBLISHING_ORG": "Organisation responsable de la publication",
         "PROGRAMME": "Programme",
-        "COLLECTION_KEY": "Collection",
+        "COLLECTION_KEY": "Collection GRSciColl",
         "LICENSE": "Licence",
         "LAST_INTERPRETED": "Dernière interprétation",
         "KINGDOM_KEY": "Règne",
@@ -266,6 +267,9 @@
     "back": "Retour",
     "slowDown": "Trop de téléchargements simultanés. Veuillez réessayer plus tard.",
     "unableToCreateDownload": "Impossible de créer le téléchargement. Veuillez réessayer plus tard.",
+    "invalidDownloadRequest": "La demande de téléchargement a été rejetée car elle n'était pas valide. Veuillez vérifier votre requête et réessayer.",
+    "notAuthorizedForDownload": "Vous devez être connecté pour créer un téléchargement. Veuillez vous connecter et réessayer.",
+    "downloadServiceUnavailable": "Le service de téléchargement est actuellement indisponible. Veuillez réessayer plus tard.",
     "backToFormatSelection": "",
     "backToConfiguration": "Retour à la configuration",
     "estimatedSize": "Taille estimée",
@@ -335,6 +339,10 @@
         "title": "Archive Darwin Core",
         "description": "Plusieurs fichiers (données de base, valeurs brutes, données interprétées, extensions) pour une utilisation détaillée ou spécialisée. Le téléchargement est personnalisable en sélectionnant les extensions nécessaires."
       },
+      "FASTA_ARCHIVE": {
+        "title": "Archive FASTA",
+        "description": "Une archive Darwin Core contenant les enregistrements comportant des séquences ADN, avec les séquences elles-mêmes ajoutées sous forme de fichier FASTA. Seuls les enregistrements contenant une séquence ADN sont inclus."
+      },
       "SPECIES_LIST": {
         "title": "Liste des espèces en format CSV",
         "description": "Liste de tous les noms de taxons distincts avec leur nombre d'occurrences."
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "Coordonnées (si sélectionnées)",
         "individualOccurrences": "occurrences individuelles",
         "multimediaLinks": "liens multimédia",
-        "occurrenceCounts": "Nombre d’occurrences"
+        "occurrenceCounts": "Nombre d’occurrences",
+        "dnaSequences": "Séquences d'ADN (FASTA)",
+        "sequencedRecordsOnly": "Enregistrements séquencés uniquement"
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "Sélectionner la taxonomie qui sera utilisée pour remplir les colonnes taxonomiques dans le téléchargement",
       "defaultRecommended": "Défaut et recommandé pour la majorité des utilisateurs",
       "version": "Version"
+    },
+    "sequences": {
+      "noSequencesTitle": "Aucune séquence d'ADN n'a été trouvée lors de cette recherche",
+      "noSequencesDescription": "Ce format n'est disponible que pour les recherches contenant des séquences d'ADN.",
+      "someSequencesTitle": "Seuls les enregistrements contenant des séquences ADN sont inclus",
+      "someSequencesDescription": "{included} des {total} enregistrements de votre recherche comportent une séquence d'ADN. Les autres {discarded} enregistrements ne seront pas inclus dans le téléchargement.",
+      "recordsIncluded": "Enregistrements inclus"
     }
   },
   "customSqlDownload": {

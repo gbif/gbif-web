@@ -1,5 +1,6 @@
 import { Config } from '@/config/config';
-import { getEndpoints } from '@/config/endpoints';
+import { envDefaults } from '@/config/configDefaults';
+import { Endpoints, getEndpoints } from '@/config/endpoints';
 import { languagesOptions } from '@/config/languagesOptions';
 
 // const SITE_CHECKLIST = import.meta.env.PUBLIC_CLASSIC_BACKBONE_KEY; // CoL
@@ -9,7 +10,7 @@ const SITE_CHECKLIST = import.meta.env.PUBLIC_COL_CHECKLIST_KEY; // CoL
 // The env options
 // notice the server/client endpoints are needed when doing SSR using docker where the server needs to access services on the internal docker network
 // everywhere else we can just ignore it
-type Options = {
+type Options = Endpoints & {
   baseUrl: string;
   translationsEntryEndpoint: string;
   translationsEntryEndpointServer: string;
@@ -124,6 +125,7 @@ export const gbifConfig: Config = {
   // The languages should be synced with supportedLocales in graphql-api/src/helpers/sanitize-html.ts
   languages: languagesOptions,
   defaultChecklistKey: SITE_CHECKLIST, // CoL
+  ...envDefaults,
   availableChecklistKeys: [SITE_CHECKLIST], //import.meta.env.PUBLIC_SUPPORTED_CHECKLISTS?.split(',') || [],
   theme: {
     dense: true,
@@ -163,6 +165,18 @@ export const gbifConfig: Config = {
       EW: '#442D59',
       EX: '#231F20',
     },
+    // Dashboard heatmap colours, from fewest to most records. Keep one active.
+    // From GBIF's chart orange (#ECAC7C) to its purple (#664192), the steps between worked out in
+    // OKLCH so they stay clear rather than greyish; a lighter orange before and a deeper purple after.
+    heatmapColors: ['#f5d1b6', '#ECAC7C', '#d47c7e', '#a5588c', '#664192', '#45206a'],
+    // Plasma, softened: cream, apricot, coral, rose, purple, indigo.
+    // heatmapColors: ['#fbf0c2', '#f6c88f', '#eb9a82', '#d07196', '#8f4a9c', '#35206e'],
+    // Plasma: yellow, orange, red, magenta, purple.
+    // heatmapColors: ['#f0f921', '#fca636', '#e16462', '#b12a90', '#6a00a8', '#0d0887'],
+    // Viridis: yellow, green, teal, blue, purple.
+    // heatmapColors: ['#fde725', '#addc30', '#5ec962', '#28ae80', '#21918c', '#2c728e', '#3b528b', '#472d7b', '#440154'],
+    // Red, yellow, green, as in spreadsheet colour scales.
+    // heatmapColors: ['#e67c73', '#ffd666', '#57bb8a'],
     fontFamily:
       '"Helvetica Neue", BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica", "Arial", sans-serif',
     headerFontFamily:
@@ -241,7 +255,7 @@ export const gbifConfig: Config = {
   },
   occurrenceSearch: {
     mapSettings: {
-      userLocationEnabled: false,
+      userLocationEnabled: true,
     },
     excludedFilters: [],
     // highlightedFilters: [

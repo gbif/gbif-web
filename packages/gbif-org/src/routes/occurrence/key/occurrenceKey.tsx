@@ -1,4 +1,5 @@
 import { DataHeader } from '@/components/dataHeader';
+import { Html } from '@/components/html';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { prettifyEnum } from '@/components/filters/displayNames';
 import Globe from '@/components/globe';
@@ -11,7 +12,6 @@ import {
   GlobeIcon,
   Homepage,
   IIIF,
-  Location,
   SamplingEvent,
   Sequenced,
   TaxonomyIcon,
@@ -499,7 +499,7 @@ export function OccurrenceKey() {
   //     (classification) => classification?.checklistKey === config.defaultChecklistKey
   //   ) ?? occurrence?.classifications?.[0];
 
-  const { text, title, hasTaxonIssues, state } = getTitleParts({ occurrence, termMap });
+  const { title, titleHtml, hasTaxonIssues, state } = getTitleParts({ occurrence, termMap });
 
   const usageKey = occurrence.classification?.usage?.key;
   const acceptedUsage = occurrence.classification?.acceptedUsage;
@@ -513,7 +513,7 @@ export function OccurrenceKey() {
     <>
       <PageMetaData
         path={`/occurrence/${occurrence?.key}`}
-        title={text || 'Unknown'}
+        title={title || 'Unknown'}
         nofollow
         noCanonical
       />
@@ -544,22 +544,23 @@ export function OccurrenceKey() {
                     )
                   }
                 >
-                  {occurrence.volatile?.features?.isSpecimen && (
-                    <DynamicLink
-                      pageId="occurrenceSearch"
-                      searchParams={{ basisOfRecord: ['PRESERVED_SPECIMEN', 'FOSSIL_SPECIMEN'] }}
-                    >
-                      <FormattedMessage id="occurrenceDetails.specimen" defaultMessage="Specimen" />
-                    </DynamicLink>
-                  )}
-                  {!occurrence.volatile?.features?.isSpecimen && (
-                    <DynamicLink pageId="occurrenceSearch">
+                  <DynamicLink
+                    pageId="occurrenceSearch"
+                    searchParams={
+                      occurrence.basisOfRecord
+                        ? { basisOfRecord: [occurrence.basisOfRecord] }
+                        : undefined
+                    }
+                  >
+                    {occurrence.basisOfRecord ? (
+                      <FormattedMessage id={`enums.basisOfRecord.${occurrence.basisOfRecord}`} />
+                    ) : (
                       <FormattedMessage
                         id="occurrenceDetails.occurrence"
                         defaultMessage="Occurrence"
                       />
-                    </DynamicLink>
-                  )}
+                    )}
+                  </DynamicLink>
                 </ArticlePreTitle>
 
                 <ArticleTitle className="lg:g-text-3xl" dir={locale.textDirection ?? 'ltr'}>
@@ -586,7 +587,7 @@ export function OccurrenceKey() {
                           link={taxonLinks.taxon(usageKey)}
                           className="hover:g-underline g-text-inherit"
                         >
-                          <span dangerouslySetInnerHTML={{ __html: title }} dir="auto"></span>
+                          <Html html={titleHtml} fallback={title} dir="auto" />
                         </EntityLinkPresentation>
                       )}
                     {(state === 'NO_MATCH' || state === 'MATCH_WITH_ISSUES') && (
@@ -603,7 +604,7 @@ export function OccurrenceKey() {
                         </Tooltip>
                       </TooltipProvider>
                     )}
-                    {occurrence.occurrenceStatus === 'ABSENT' && (
+                    {occurrence.occurrenceStatus === 'NOT_DETECTED' && (
                       <span
                         className="g-align-middle g-bg-red-100 g-text-red-800 g-text-sm g-font-medium g-ms-2 g-px-2.5 g-py-0.5 g-rounded dark:g-bg-red-900 dark:g-text-red-300"
                         dir="auto"
@@ -615,7 +616,7 @@ export function OccurrenceKey() {
                     )}
                     {state !== 'MATCH_WITH_ISSUES' &&
                       state !== 'NO_MATCH' &&
-                      occurrence.occurrenceStatus !== 'ABSENT' &&
+                      occurrence.occurrenceStatus !== 'NOT_DETECTED' &&
                       vernacularNameInfo && (
                         <SimpleTooltip
                           asChild
@@ -668,13 +669,15 @@ export function OccurrenceKey() {
                                     className="g-underline"
                                     link={taxonLinks.taxon(usageKey)}
                                   >
-                                    <span
-                                      dangerouslySetInnerHTML={{
-                                        __html:
-                                          occurrence.classification?.taxonMatch?.usage
-                                            .formattedName || '',
-                                      }}
-                                    ></span>
+                                    <Html
+                                      html={
+                                        occurrence.classification?.taxonMatch?.usage.formattedName
+                                      }
+                                      fallback={
+                                        occurrence.classification?.taxonMatch?.usage.name ??
+                                        occurrence.classification?.usage?.name
+                                      }
+                                    />
                                   </EntityLinkPresentation>
                                 </>
                               )}

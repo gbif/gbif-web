@@ -138,7 +138,7 @@
         "IDENTIFIED_BY": "",
         "GBIF_ID": "",
         "PUBLISHED_BY_GBIF_REGION": "",
-        "IUCN_RED_LIST_CATEGORY": "",
+        "IUCN_RED_LIST_CATEGORY": "IUCN Rote Liste Kategorie",
         "PATHWAY": "Verbringungsweg",
         "NETWORK_KEY": "",
         "DWCA_EXTENSION": "",
@@ -153,6 +153,7 @@
         "GADM_LEVEL_3_GID": "",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "",
         "DEGREE_OF_ESTABLISHMENT": "Grad der Etablierung",
+        "DATASET_CATEGORY": "",
         "DEPTH": "",
         "RELATIVE_ORGANISM_QUANTITY": "Relative Organismenmenge",
         "ORGANISM_ID": "",
@@ -266,6 +267,9 @@
     "back": "Zurück",
     "slowDown": "",
     "unableToCreateDownload": "",
+    "invalidDownloadRequest": "Die Download-Anfrage wurde als ungültig abgelehnt. Bitte überprüfen Sie Ihre Anfrage und versuchen Sie es erneut.",
+    "notAuthorizedForDownload": "Sie müssen angemeldet sein, um einen Download zu erstellen. Bitte melden Sie sich an und versuchen Sie es erneut.",
+    "downloadServiceUnavailable": "Der Download-Dienst ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.",
     "backToFormatSelection": "",
     "backToConfiguration": "",
     "estimatedSize": "Gleich {is}",
@@ -335,6 +339,10 @@
         "title": "",
         "description": ""
       },
+      "FASTA_ARCHIVE": {
+        "title": "",
+        "description": ""
+      },
       "SPECIES_LIST": {
         "title": "",
         "description": ""
@@ -356,7 +364,9 @@
         "coordinatesIfSelected": "",
         "individualOccurrences": "",
         "multimediaLinks": "",
-        "occurrenceCounts": ""
+        "occurrenceCounts": "",
+        "dnaSequences": "",
+        "sequencedRecordsOnly": ""
       }
     },
     "taxonomySelector": {
@@ -364,6 +374,13 @@
       "description": "",
       "defaultRecommended": "",
       "version": ""
+    },
+    "sequences": {
+      "noSequencesTitle": "",
+      "noSequencesDescription": "",
+      "someSequencesTitle": "",
+      "someSequencesDescription": "",
+      "recordsIncluded": ""
     }
   },
   "customSqlDownload": {

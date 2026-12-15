@@ -56,7 +56,7 @@
   "distributions": "분포",
   "distribution": {
     "threatStatus": "",
-    "establishmentMeans": "정착 수단",
+    "establishmentMeans": "서식 상태",
     "status": "",
     "locality": "지역",
     "locationId": "위치 ID",
@@ -76,7 +76,7 @@
   "errors": {
     "treatments": "",
     "distributions": "",
-    "classification": "",
+    "classification": "분류 트리를 불러올 수 없습니다",
     "verbatim": "",
     "typeMaterial": "",
     "vernacularNames": "",

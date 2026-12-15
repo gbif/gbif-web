@@ -96,14 +96,41 @@ const entityLabel =
     return entity?.[field] ?? null;
   };
 
-const conceptLabel =
-  (vocabulary) =>
-  async ({ key }, { language }, { dataSources }) => {
-    if (!key) return null;
-    const concept = await dataSources.vocabularyAPI.getConcept({ vocabulary, concept: key }).catch(ignore404);
-    if (!concept) return null;
-    return translateConceptLabel(concept, { language });
-  };
+// Vocabulary lookups for facet buckets must never fail the facet: on a missing concept, an outage or a
+// timeout the bucket resolves without a concept and clients fall back to the raw key.
+const lookupConcept = (vocabulary, key, dataSources) =>
+  dataSources.vocabularyAPI.getConcept({ vocabulary, concept: key }).catch((err) => {
+    // eslint-disable-next-line no-console
+    console.warn(`Vocabulary concept lookup failed for ${vocabulary}/${key}: ${err?.message}`);
+    return null;
+  });
+
+// The vocabulary behind each facet whose keys are concept names, by the field a bucket came from
+// (`_field`, see getMetrics.js; a nested field is its dotted key).
+const FACET_VOCABULARIES = {
+  establishmentMeans: 'establishmentMeans',
+  typeStatus: 'typeStatus',
+  sex: 'Sex',
+  lifeStage: 'LifeStage',
+  datasetCategory: 'DatasetCategory',
+  pathway: 'Pathway',
+  degreeOfEstablishment: 'DegreeOfEstablishment',
+  'nucleotideSequence.targetGene': 'target_gene',
+};
+
+const facetConcept = ({ key, _field }, _args, { dataSources }) => {
+  const vocabulary = FACET_VOCABULARIES[_field];
+  if (!key || !vocabulary) return null;
+  return lookupConcept(vocabulary, key, dataSources);
+};
+
+const facetConceptLabel = async ({ key, _field }, { language }, { dataSources }) => {
+  const vocabulary = FACET_VOCABULARIES[_field];
+  if (!key || !vocabulary) return key ?? null;
+  const concept = await lookupConcept(vocabulary, key, dataSources);
+  if (!concept) return null;
+  return translateConceptLabel(concept, { language });
+};
 
 const DEFAULT_CHECKLIST_KEY = config.defaultChecklist ?? 'd7dddbf4-2cf0-4f39-9b2a-bb099caae36c'; // Backbone key for classification
 
@@ -194,6 +221,10 @@ const OccurrenceCardinality = cardinalityFields.reduce(cardinalityReducer, {});
 // (nucleotideSequenceTargetGene) but the es-api metric key must be the dotted
 // nucleotideSequence.targetGene so metric2aggs builds a nested aggregation.
 OccurrenceCardinality.nucleotideSequenceTargetGene = getCardinality('nucleotideSequence.targetGene', getSourceSearch);
+OccurrenceCardinality.nucleotideSequenceNucleotideSequenceID = getCardinality(
+  'nucleotideSequence.nucleotideSequenceID',
+  getSourceSearch,
+);
 
 // there are also many fields that support histograms. Generate them all.
 const histogramReducer = (dictionary, fieldName) => {
@@ -510,9 +541,6 @@ export default {
         key: occurrence.collectionKey,
       });
     },
-    bionomia: (occurrence, _args, { dataSources }) => {
-      return dataSources.occurrenceAPI.getBionomia({ occurrence });
-    },
     localContexts: (occurrence, _args, { dataSources }) => {
       // this is a special field that is used to provide the local context for the occurrence
       // it is used to provide the local context for the occurrence in the UI
@@ -557,42 +585,6 @@ export default {
         }
       });
       return extensions;
-    },
-  },
-  BionomiaOccurrence: {
-    recorded: (bionomiaOccurrence) => {
-      return bionomiaOccurrence.dataFeedElement[0].item.recorded.map((x) => {
-        return {
-          name: x.name,
-          reference: x['@id'],
-        };
-      });
-      // return bionomiaOccurrence.dataFeedElement[0].item.recorded.map(x => {
-      //   if (x.sameAs.includes('wikidata')) {
-      //     return {
-      //       type: 'WIKIDATA',
-      //       value: x.sameAs
-      //     }
-      //   } else if (x.sameAs.includes('orcid')) {
-      //     return {
-      //       type: 'ORCID',
-      //       value: x.sameAs
-      //     }
-      //   } else {
-      //     return {
-      //       type: 'OTHER',
-      //       value: x.sameAs
-      //     }
-      //   }
-      // });
-    },
-    identified: (bionomiaOccurrence) => {
-      return bionomiaOccurrence.dataFeedElement[0].item.identified.map((x) => {
-        return {
-          name: x.name,
-          reference: x['@id'],
-        };
-      });
     },
   },
   AssociatedID: {
@@ -650,21 +642,6 @@ export default {
         });
     },
   },
-  OccurrenceNameUsage: {
-    formattedName: ({ key, name }, { useFallback = false }, { dataSources }) => {
-      return dataSources.taxonAPI
-        .getParsedName({ key })
-        .then((formattedName) => {
-          return formattedName;
-        })
-        .catch((err) => {
-          if (useFallback) {
-            return name;
-          }
-          throw err;
-        });
-    },
-  },
   OccurrenceStats,
   OccurrenceFacet,
   OccurrenceCardinality,
@@ -702,15 +679,9 @@ export default {
       return dataSources.organizationAPI.getOrganizationByKey({ key });
     },
   },
-  OccurrenceFacetResult_establishmentMeans: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (typeof key === 'undefined') return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'establishmentMeans',
-        concept: key,
-      });
-    },
-    label: conceptLabel('establishmentMeans'),
+  OccurrenceFacetResult_vocabulary: {
+    concept: facetConcept,
+    label: facetConceptLabel,
     occurrences: facetOccurrenceSearch,
   },
   OccurrenceFacetResult_gadm: {
@@ -807,50 +778,6 @@ export default {
     label: entityLabel('collectionAPI', 'getCollectionByKey', 'name'),
     occurrences: facetOccurrenceSearch,
   },
-  OccurrenceFacetResult_typeStatus: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'typeStatus',
-        concept: key,
-      });
-    },
-    label: conceptLabel('typeStatus'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_sex: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'Sex',
-        concept: key,
-      });
-    },
-    label: conceptLabel('Sex'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_pathway: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'Pathway',
-        concept: key,
-      });
-    },
-    label: conceptLabel('Pathway'),
-    occurrences: facetOccurrenceSearch,
-  },
-  OccurrenceFacetResult_degreeOfEstablishment: {
-    concept: ({ key }, _args, { dataSources }) => {
-      if (!key) return null;
-      return dataSources.vocabularyAPI.getConcept({
-        vocabulary: 'DegreeOfEstablishment',
-        concept: key,
-      });
-    },
-    label: conceptLabel('DegreeOfEstablishment'),
-    occurrences: facetOccurrenceSearch,
-  },
   OccurrenceFacetResult_recordedBy: {
     label: rawKeyLabel,
     occurrences: facetOccurrenceSearch,
@@ -939,7 +866,7 @@ export default {
     isSequenced: ({ isSequenced }) => {
       return isSequenced;
     },
-    isSamplingEvent: (occurrence) => !!occurrence.eventId && !!occurrence.samplingProtocol,
+    isSamplingEvent: (occurrence) => !!occurrence.eventID && occurrence.samplingProtocol?.length > 0,
     firstIIIF: (occurrence) => {
       return getFirstIIIFImage({ occurrence });
     },

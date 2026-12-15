@@ -28,8 +28,15 @@ import {
   getFilterSummary,
 } from './filterTools';
 import { Option } from './option';
-import { Suggest } from './suggest';
+import { Suggest, SuggestionItem } from './suggest';
 import { useChecklistKey } from '@/hooks/useChecklistKey';
+
+// taxon suggest endpoints return the usage ids alongside the generic fields
+type TaxonSuggestionItem = SuggestionItem & {
+  acceptedNameUsageID?: string;
+  acceptedUsageId?: string;
+  usageId?: string;
+};
 
 type TaxonSuggestProps = Omit<filterTaxonConfig, 'filterType' | 'filterTranslation'> &
   AdditionalFilterProps & {
@@ -53,6 +60,7 @@ export const TaxonFilter = React.forwardRef<HTMLInputElement, TaxonSuggestProps>
       allowExistence,
       allowNegations,
       suggestionTitlePath,
+      hideCounts,
     }: TaxonSuggestProps,
     ref
   ) => {
@@ -292,7 +300,7 @@ export const TaxonFilter = React.forwardRef<HTMLInputElement, TaxonSuggestProps>
             {suggestConfig && (
               <Suggest
                 ref={ref}
-                onSelect={(item) =>
+                onSelect={(item: TaxonSuggestionItem) =>
                   add(
                     filterHandle,
                     item.acceptedNameUsageID ?? item.acceptedUsageId ?? item.usageId ?? item.key,
@@ -356,7 +364,8 @@ export const TaxonFilter = React.forwardRef<HTMLInputElement, TaxonSuggestProps>
                         <span className="g-flex-auto">
                           <DisplayName id={x} checklistKey={currentChecklistKey} />
                         </span>
-                        {!useNegations &&
+                        {!hideCounts &&
+                          !useNegations &&
                           !selectedFacetLoading &&
                           !selectedFacetError &&
                           !disableFacetsForSelected && (
@@ -409,9 +418,11 @@ export const TaxonFilter = React.forwardRef<HTMLInputElement, TaxonSuggestProps>
                                 <DisplayName id={x?.name} />
                               )}
                             </span>
-                            <span className="g-flex-none g-text-slate-400 g-text-xs g-ms-1">
-                              <FormattedNumber value={x.count} />
-                            </span>
+                            {!hideCounts && (
+                              <span className="g-flex-none g-text-slate-400 g-text-xs g-ms-1">
+                                <FormattedNumber value={x.count} />
+                              </span>
+                            )}
                           </div>
                         </Option>
                       );

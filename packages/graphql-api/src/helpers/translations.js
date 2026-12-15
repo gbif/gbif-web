@@ -5,9 +5,14 @@ const translationEndpoint =
 
 // Per-language in-memory cache of the bundled translations file. We cache the
 // in-flight promise so concurrent first requests for the same language share
-// one HTTP call, and once it resolves all later requests get it for free for
-// the lifetime of the process (i.e. loaded once, not per request).
+// one HTTP call. Entries expire after TTL_MS because the translation files are
+// republished independently of this service (served with max-age=60), so new
+// translations show up without a restart.
 const cache = new Map();
+// Last successfully loaded dictionary per language, served if a refresh fails.
+const lastGood = new Map();
+
+const TTL_MS = 60_000;
 
 // How long to wait before allowing a retry after a failed load (ms).
 const RETRY_COOLDOWN_MS = 60_000;
@@ -45,21 +50,27 @@ async function fetchWithRetry(url) {
 }
 
 function loadLanguage(lang) {
-  if (cache.has(lang)) return cache.get(lang);
+  const cached = cache.get(lang);
+  if (cached && Date.now() < cached.expiresAt) return cached.promise;
   const url = `${translationEndpoint}/${lang}.json`;
-  const promise = fetchWithRetry(url).catch((err) => {
-    // All retries exhausted. Evict the cache entry so a future request can
-    // try again after the cooldown period rather than failing forever.,
-
-    // eslint-disable-next-line no-console
-    console.warn(
-      `Failed to load translations for "${lang}" after ${MAX_RETRIES} attempts: ${err.message}`,
-    );
-    setTimeout(() => cache.delete(lang), RETRY_COOLDOWN_MS);
-    return null;
-  });
-  cache.set(lang, promise);
-  return promise;
+  const entry = { expiresAt: Date.now() + TTL_MS };
+  entry.promise = fetchWithRetry(url)
+    .then((data) => {
+      lastGood.set(lang, data);
+      return data;
+    })
+    .catch((err) => {
+      // All retries exhausted. Keep serving the previous dictionary if we have
+      // one, and retry after the cooldown rather than failing forever.
+      // eslint-disable-next-line no-console
+      console.warn(
+        `Failed to load translations for "${lang}" after ${MAX_RETRIES} attempts: ${err.message}`,
+      );
+      entry.expiresAt = Date.now() + RETRY_COOLDOWN_MS;
+      return lastGood.get(lang) ?? null;
+    });
+  cache.set(lang, entry);
+  return entry.promise;
 }
 
 /**

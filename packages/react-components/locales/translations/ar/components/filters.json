@@ -20,7 +20,7 @@
     "description": "التساويات { is }"
   },
   "collectionKey": {
-    "name": "مجموعة",
+    "name": "",
     "description": ""
   },
   "predicate": {
@@ -100,6 +100,10 @@
   "organismQuantityType": {
     "name": "نمط كمية المتعضي",
     "description": ""
+  },
+  "datasetCategory": {
+    "name": "",
+    "description": "فئة مجموعة البيانات التي ينتمي إليها سجل الحدوث، بناء على مفردات فئة مجموعة البيانات. أمثلة على ذلك علم المواطن، الحمض النووي البيئي ومكتبة الحمض النووي المرجعية."
   },
   "pathway": {
     "name": "",
@@ -532,7 +536,7 @@
     "description": ""
   },
   "institutionKey": {
-    "name": "مؤسسة",
+    "name": "",
     "description": ""
   },
   "name": {
