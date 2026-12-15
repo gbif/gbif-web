@@ -2,7 +2,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ClientSideOnly } from '@/components/clientSideOnly';
 import * as charts from '@/components/dashboard';
 import DashBoardLayout from '@/components/dashboard/DashboardLayout';
-import { PredicateMap } from '@/components/maps/predicateMap';
 import { DynamicLink } from '@/reactRouterPlugins';
 import { FormattedMessage } from 'react-intl';
 import { useOutletContext } from 'react-router-dom';
@@ -60,13 +59,13 @@ export function ProjectMetricsTab() {
           </DynamicLink>
         </div>
         <ClientSideOnly>
-          {/* projectId is not preprocessed for the regular maps, so use an ad hoc map */}
-          <PredicateMap
-            className="g-mb-4"
-            predicate={predicate}
-            exploreSearchParams={{ projectId }}
-          />
           <DashBoardLayout>
+            <charts.OccurrenceMap
+              predicate={predicate}
+              visibilityThreshold={0}
+              exploreParams={{ projectId }}
+              className="g-mb-2"
+            />
             <charts.OccurrenceSummary predicate={predicate} className="g-mb-2" />
             <charts.DataQuality predicate={predicate} className="g-mb-2" />
             <charts.EventDate

@@ -11,3 +11,4 @@ export { DataQuality } from './DataQuality';
 export { OccurrenceSummary } from './OccurrenceSummary';
 export { OccurrenceTaxonomySunburst } from './OccurrenceTaxonomySunburst';
 export { SequencePhylogeny } from './charts/sequencePhylogeny/SequencePhylogeny';
+export { OccurrenceMap } from './charts/map/occurrenceMap';
