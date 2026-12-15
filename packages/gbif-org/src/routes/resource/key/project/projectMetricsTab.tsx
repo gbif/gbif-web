@@ -22,7 +22,7 @@ export function ProjectMetricsTab() {
 
   if (occurrenceLoading || (typeof count === 'undefined' && !occurrenceError && projectId)) {
     return (
-      <ArticleContainer className="g-bg-slate-100">
+      <ArticleContainer>
         <ArticleTextContainer className="g-max-w-screen-xl">
           <Skeleton className="g-h-64 g-w-full" />
         </ArticleTextContainer>
@@ -45,7 +45,7 @@ export function ProjectMetricsTab() {
   };
 
   return (
-    <ArticleContainer className="g-bg-slate-100">
+    <ArticleContainer>
       <ArticleTextContainer className="g-max-w-screen-xl">
         <div className="g-mb-2 g-text-slate-500 g-flex g-flex-wrap g-justify-between g-gap-2">
           <FormattedMessage id="dashboard.metricsFromGbifData" />
