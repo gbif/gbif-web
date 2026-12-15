@@ -9,5 +9,6 @@ export * from './Custom';
 export { Crosstab } from './charts/crosstab/Crosstab';
 export { DataQuality } from './DataQuality';
 export { OccurrenceSummary } from './OccurrenceSummary';
+export { TaxonRankCounts } from './TaxonRankCounts';
 export { OccurrenceTaxonomySunburst } from './OccurrenceTaxonomySunburst';
 export { SequencePhylogeny } from './charts/sequencePhylogeny/SequencePhylogeny';

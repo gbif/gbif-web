@@ -387,6 +387,12 @@ const preconfiguredCharts = {
       return <charts.OccurrenceSummary predicate={predicate} {...props} />;
     },
   },
+  taxonRankCounts: {
+    translation: 'dashboard.taxonRankCounts',
+    component: ({ predicate, ...props }) => {
+      return <charts.TaxonRankCounts predicate={predicate} interactive {...props} />;
+    },
+  },
   TaxonomicBreakdown: {
     aliasKey: 'taxonKey',
     translation: 'dashboard.taxonomicBreakdown',
