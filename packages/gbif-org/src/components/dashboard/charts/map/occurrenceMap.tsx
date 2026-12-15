@@ -1,7 +1,7 @@
 import { ClientSideOnly } from '@/components/clientSideOnly';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardTitle } from '@/components/ui/smallCard';
+import { Card } from '@/components/ui/smallCard';
 import useQuery from '@/hooks/useQuery';
 import { ExploreLink } from '@/components/maps/mapWidget/outer/controls/exploreLink';
 import { statsToBoundingBox } from '@/routes/occurrence/search/views/map/Map/dataExtentHelpers';
@@ -13,7 +13,6 @@ import type { BoundingBox } from '@/types';
 import { useDeepCompareEffectNoCheck as useDeepCompareEffect } from 'use-deep-compare-effect';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { CardHeader } from '../../shared';
 
 const AdHocMap = React.lazy(() => import('@/routes/occurrence/search/views/map/Map/AdHocMap'));
 
@@ -124,61 +123,54 @@ export function OccurrenceMap({
   return (
     <Card className={className} error={!!error}>
       <ErrorBoundary debugTitle="OccurrenceMap" showReportButton={false} type="BLOCK">
-        <CardHeader>
-          <CardTitle>
-            <FormattedMessage id="search.tabs.map" defaultMessage="Map" />
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!result?.metaPredicate ? (
-            <Skeleton className="g-w-full g-h-96" />
-          ) : (
-            <ClientSideOnly>
-              <React.Suspense fallback={<Skeleton className="g-w-full g-h-96" />}>
-                <AdHocMap
-                  overlays={overlays}
-                  dataBBox={dataBBox}
-                  pointSelection={false}
-                  zoomToDataOnLoad
-                  onPositionChange={setPosition}
-                  defaultProjection="PLATE_CAREE"
-                  defaultStyle="BRIGHT"
-                  onViewportChange={handleViewportChange}
-                  tools={{
-                    draw: false,
-                    projection: true,
-                    layer: true,
-                    location: false,
-                    zoom: true,
-                  }}
-                />
-              </React.Suspense>
-            </ClientSideOnly>
-          )}
-          <div className="g-flex g-justify-between g-text-sm g-text-slate-500 g-mt-2">
-            <span>
-              {typeof total === 'number' && (
-                <FormattedMessage
-                  id="counts.nResultsWithCoordinates"
-                  values={{ total }}
-                  defaultMessage="{total} results with coordinates"
-                />
-              )}
-            </span>
-            {exploreParams && view && (
-              <ExploreLink
-                projection={PROJECTION_MAP[view.projection]}
-                boundingBox={view.bbox}
-                view={
-                  position
-                    ? { center: [position.lng, position.lat], zoom: position.zoom }
-                    : undefined
-                }
-                filterParams={{ ...exploreParams, view: 'map' }}
+        {!result?.metaPredicate ? (
+          <Skeleton className="g-w-full g-h-96" />
+        ) : (
+          <ClientSideOnly>
+            <React.Suspense fallback={<Skeleton className="g-w-full g-h-96" />}>
+              <AdHocMap
+                overlays={overlays}
+                dataBBox={dataBBox}
+                pointSelection={false}
+                zoomToDataOnLoad
+                onPositionChange={setPosition}
+                defaultProjection="PLATE_CAREE"
+                defaultStyle="BRIGHT"
+                onViewportChange={handleViewportChange}
+                tools={{
+                  draw: false,
+                  projection: true,
+                  layer: true,
+                  location: false,
+                  zoom: true,
+                }}
+              />
+            </React.Suspense>
+          </ClientSideOnly>
+        )}
+        <div className="g-flex g-justify-between g-text-sm g-text-slate-500 g-p-2 md:g-p-4">
+          <span>
+            {typeof total === 'number' && (
+              <FormattedMessage
+                id="counts.nResultsWithCoordinates"
+                values={{ total }}
+                defaultMessage="{total} results with coordinates"
               />
             )}
-          </div>
-        </CardContent>
+          </span>
+          {exploreParams && view && (
+            <ExploreLink
+              projection={PROJECTION_MAP[view.projection]}
+              boundingBox={view.bbox}
+              view={
+                position
+                  ? { center: [position.lng, position.lat], zoom: position.zoom }
+                  : undefined
+              }
+              filterParams={{ ...exploreParams, view: 'map' }}
+            />
+          )}
+        </div>
       </ErrorBoundary>
     </Card>
   );
