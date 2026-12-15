@@ -114,28 +114,28 @@
     "description": "En identifikator for alle sekvenser knyttet til optegnelsen. Typisk en URL."
   },
   "degreeOfEstablishment": {
-    "name": "",
-    "description": ""
+    "name": "Etableringsgrad",
+    "description": "I hvilken grad organismen er etableret i miljøet."
   },
   "endDayOfYear": {
     "name": "Slut dag i året",
-    "description": ""
+    "description": "Den dag på året, hvor begivenheden sluttede."
   },
   "startDayOfYear": {
     "name": "Start dag i året",
-    "description": ""
+    "description": "Den dag på året, hvor begivenheden startede."
   },
   "previousIdentifications": {
     "name": "Tidligere identifkationer",
-    "description": ""
+    "description": "Tidligere taxon-identifikationer knyttet til optegnelsen."
   },
   "lastInterpreted": {
     "name": "Sidst fortolket",
-    "description": ""
+    "description": "Tidspunktet for den sidste fortolkning af optegnelsen."
   },
   "alternativeCode": {
-    "name": "",
-    "description": ""
+    "name": "Alternativ kode",
+    "description": "Enhver yderligere kode, der allerede er i brug for samme post i andre sammenhænge (for eksempel historiske koder)."
   },
   "identifier": {
     "name": "Identifikator",
@@ -143,64 +143,64 @@
   },
   "institutionType": {
     "name": "Type",
-    "description": ""
+    "description": "Institutionstype (museum, herbarium osv.)"
   },
   "discipline": {
-    "name": "",
-    "description": ""
+    "name": "Disciplin",
+    "description": "De forskningsdiscipliner, der støttes af institutionen."
   },
   "collectionContentType": {
-    "name": "",
-    "description": ""
+    "name": "Indholdstype",
+    "description": "Typen af objekter, der er tilgængelige i samlingen"
   },
   "preservationType": {
-    "name": "",
-    "description": ""
+    "name": "Bevarelsestype",
+    "description": "Metoden, der bruges til at bevare de objekter, der er tilgængelige i samlingen"
   },
   "biomeType": {
-    "name": "",
-    "description": ""
+    "name": "Biomtype",
+    "description": "Den type biom, som organismen er knyttet til."
   },
   "objectClassification": {
-    "name": "",
-    "description": ""
+    "name": "Objektklassificering",
+    "description": "Klassificeringen af objektet/objekterne i samlingen."
   },
   "taxonKey": {
     "name": "Videnskabeligt navn",
-    "description": ""
+    "description": "Det videnskabelige navn, som det fremgår af Catalog of Life eXtended Release (COL XR). Disse navne er normaliseret for at lette søgning på tværs af datasæt. Det er muligt, at et oprindeligt opgivet navn kan blive misfortolket eller være ukendt. For at søge i navnene som angivet skal du bruge filteret \"Ordret videnskabeligt navn\"."
   },
   "taxonKeyGrSciColl": {
     "name": "Videnskabeligt navn",
-    "description": ""
+    "description": "Filtrer ved hjælp af de videnskabelige navne, der er angivet i samlingens beskrivelser, der er angivet i samlingens metadata, og bemærk, at ikke alle samlinger indeholder metadatabeskrivelser, og navnene ofte ligger på højere taksonomiske niveauer som orden eller familie."
   },
   "basisOfRecord": {
     "name": "Observationstype",
-    "isNotNull": "",
-    "isNull": "",
-    "description": ""
+    "isNotNull": "Har et grundlag for optegnelser",
+    "isNull": "Har ingen grundlag",
+    "description": "Karakteren af de beviser, som optegnelsen er baseret på."
   },
   "institutionCode": {
     "name": "Institutionskode",
-    "description": ""
+    "description": "Koden (eller forkortelsen) for den institution, der har varetægten af genstande eller oplysninger nævnt i registret."
   },
   "catalogNumber": {
     "name": "Katalognummer",
-    "description": ""
+    "description": "Identifikatoren for optegnelsen i et katalog eller en samling."
   },
   "mediaType": {
-    "name": "",
-    "description": ""
+    "name": "Medietype",
+    "description": "De typer medier, der er tilgængelige for denne optegnelse."
   },
   "occurrenceIssue": {
-    "name": "",
-    "isNotNull": "",
-    "isNull": "",
-    "description": ""
+    "name": "Problemer og flag",
+    "isNotNull": "Har problemer",
+    "isNull": "Har ingen problemer",
+    "description": "De typer af problemer eller flag af potentiel interesse, der opdages ved behandlingen af dataene."
   },
   "occurrenceTaxonomicIssue": {
-    "name": "",
-    "isNotNull": "",
-    "isNull": "",
+    "name": "Taksonomiske problemstillinger og flag",
+    "isNotNull": "Har taksonomiske problemer",
+    "isNull": "Har ingen taksonomiske problemer",
     "description": ""
   },
   "occurrenceCountry": {
@@ -570,9 +570,9 @@
   },
   "issueEnum": {
     "name": "",
-    "isNotNull": "",
-    "isNull": "",
-    "description": ""
+    "isNotNull": "Har problemer",
+    "isNull": "Har ingen problemer",
+    "description": "De typer af problemer eller flag af potentiel interesse, der opdages ved behandlingen af dataene."
   },
   "humboldtBooleans": {
     "name": "Humboldt-udvidelsen",
