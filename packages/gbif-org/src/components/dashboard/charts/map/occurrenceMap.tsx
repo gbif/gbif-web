@@ -1,5 +1,6 @@
 import { ClientSideOnly } from '@/components/clientSideOnly';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { cn } from '@/utils/shadcn';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/smallCard';
 import useQuery from '@/hooks/useQuery';
@@ -121,7 +122,7 @@ export function OccurrenceMap({
   if (typeof total === 'number' && total <= (visibilityThreshold ?? -1)) return null;
 
   return (
-    <Card className={className} error={!!error}>
+    <Card className={cn('g-overflow-hidden', className)} error={!!error}>
       <ErrorBoundary debugTitle="OccurrenceMap" showReportButton={false} type="BLOCK">
         {!result?.metaPredicate ? (
           <Skeleton className="g-w-full g-h-96" />
@@ -132,6 +133,7 @@ export function OccurrenceMap({
                 overlays={overlays}
                 dataBBox={dataBBox}
                 pointSelection={false}
+                mapClassName="g-border-0 g-rounded-none"
                 zoomToDataOnLoad
                 onPositionChange={setPosition}
                 defaultProjection="PLATE_CAREE"
