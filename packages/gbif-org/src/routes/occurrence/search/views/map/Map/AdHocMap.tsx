@@ -107,6 +107,11 @@ export interface AdHocMapProps {
   defaultProjection?: ProjectionName;
   /** Initial basemap style, e.g. BRIGHT. Takes precedence over the user's last choice and the site config. */
   defaultStyle?: string;
+  /**
+   * Once the map has loaded, zoom to `dataBBox` (or the whole world if there is none) instead of
+   * the position remembered from the last occurrence search.
+   */
+  zoomToDataOnLoad?: boolean;
   /** Called when the visible area changes, with the bounding box (EPSG:4326) and active projection */
   onViewportChange?: (bbox: BoundingBox, projection: ProjectionName) => void;
   tools:
@@ -150,6 +155,7 @@ export default function AdHocMap({
   dataBBox,
   pointSelection = true,
   onViewportChange,
+  zoomToDataOnLoad,
   defaultProjection: defaultProjectionProp,
   defaultStyle: defaultStyleProp,
   tools,
@@ -234,6 +240,18 @@ export default function AdHocMap({
   const zoomToDataExtent = useCallback(() => {
     if (dataBBox) broadcastEvent({ type: 'ZOOM_TO_EXTENT', bbox: dataBBox });
   }, [dataBBox]);
+
+  // the map reports its first viewport when it is ready to take events
+  const initialZoomDone = useRef(false);
+  useEffect(() => {
+    if (!zoomToDataOnLoad || initialZoomDone.current || !viewportBBox) return;
+    initialZoomDone.current = true;
+    broadcastEvent(
+      dataBBox
+        ? { type: 'ZOOM_TO_EXTENT', bbox: dataBBox }
+        : { type: 'ZOOM_TO', lat: 0, lng: 0, zoom: 0 }
+    );
+  }, [zoomToDataOnLoad, dataBBox, viewportBBox]);
 
   const dismissExtentSuggestion = useCallback(() => {
     setDismissedExtentKey(dataBBoxKey);
