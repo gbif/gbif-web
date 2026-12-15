@@ -108,6 +108,8 @@ export interface AdHocMapProps {
    * projection and style, and does not save its own. The position is reported here instead.
    */
   onPositionChange?: (position: { lat: number; lng: number; zoom: number }) => void;
+  /** Extra classes for the map canvas itself, merged over the defaults (e.g. to drop the border) */
+  mapClassName?: string;
   /** Initial projection. Takes precedence over the user's last choice and the site config. */
   defaultProjection?: ProjectionName;
   /** Initial basemap style, e.g. BRIGHT. Takes precedence over the user's last choice and the site config. */
@@ -162,6 +164,7 @@ export default function AdHocMap({
   onViewportChange,
   zoomToDataOnLoad,
   onPositionChange,
+  mapClassName,
   defaultProjection: defaultProjectionProp,
   defaultStyle: defaultStyleProp,
   tools,
@@ -640,7 +643,10 @@ export default function AdHocMap({
         defaultMapSettings={defaultMapSettings}
         onPositionChange={onPositionChange}
         overlays={overlays}
-        className="mapComponent g-relative [&>canvas:focus]:g-outline-none g-border g-border-solid g-border-slate-200 g-rounded g-flex g-flex-col g-h-full g-flex-auto g-z-0"
+        className={cn(
+          'mapComponent g-relative [&>canvas:focus]:g-outline-none g-border g-border-solid g-border-slate-200 g-rounded g-flex g-flex-col g-h-full g-flex-auto g-z-0',
+          mapClassName
+        )}
         onLoading={updateLoading}
         onTileError={failedTileHandler}
         onViewportChange={handleViewportChange}
