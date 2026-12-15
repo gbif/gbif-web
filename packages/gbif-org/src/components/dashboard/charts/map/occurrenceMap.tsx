@@ -2,17 +2,18 @@ import { ClientSideOnly } from '@/components/clientSideOnly';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardTitle } from '@/components/ui/smallCard';
-import type { Predicate } from '@/gql/graphql';
 import useQuery from '@/hooks/useQuery';
-import { DynamicLink } from '@/reactRouterPlugins';
+import { ExploreLink } from '@/components/maps/mapWidget/outer/controls/exploreLink';
 import { statsToBoundingBox } from '@/routes/occurrence/search/views/map/Map/dataExtentHelpers';
-import type { ProjectionName } from '@/routes/occurrence/search/views/map/Map/types';
+import {
+  PROJECTION_MAP,
+  type ProjectionName,
+} from '@/routes/occurrence/search/views/map/Map/types';
 import type { BoundingBox } from '@/types';
-import { boundingBoxToWKT } from '@/utils/boundingBoxToWKT';
-import { hash } from '@/utils/hash';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDeepCompareEffectNoCheck as useDeepCompareEffect } from 'use-deep-compare-effect';
+import React, { useCallback, useMemo, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
-import { CardHeader, FormattedNumber } from '../../shared';
+import { CardHeader } from '../../shared';
 
 const AdHocMap = React.lazy(() => import('@/routes/occurrence/search/views/map/Map/AdHocMap'));
 
@@ -76,28 +77,22 @@ export function OccurrenceMap({
   );
   const [view, setView] = useState<{ bbox: BoundingBox; projection: ProjectionName } | null>(null);
 
-  // the ad hoc map only shows georeferenced records
-  const mapPredicate = useMemo(
-    () =>
-      ({
-        type: 'and',
-        predicates: [predicate, { type: 'equals', key: 'hasCoordinate', value: true }].filter(
-          Boolean
-        ),
-      }) as unknown as Predicate,
-    [predicate]
-  );
-  const predicateId = hash(JSON.stringify({ mapPredicate, q }));
-
-  useEffect(() => {
+  useDeepCompareEffect(() => {
     load({
       keepDataWhileLoading: true,
-      variables: { predicate: mapPredicate, q },
+      // the ad hoc map only shows georeferenced records
+      variables: {
+        predicate: {
+          type: 'and',
+          predicates: [predicate, { type: 'equals', key: 'hasCoordinate', value: true }].filter(
+            Boolean
+          ),
+        },
+        q,
+      },
       queue: { name: 'dashboard' },
     });
-    // tracked via predicateId so an equal but new object does not refetch
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [predicateId, load]);
+  }, [predicate, q, load]);
 
   const result = data?.occurrenceSearch;
   const total = result?.documents?.total;
@@ -121,21 +116,14 @@ export function OccurrenceMap({
     []
   );
 
-  if (error) return null;
   if (typeof total === 'number' && total <= (visibilityThreshold ?? -1)) return null;
 
-  // Filtering by the viewport only makes sense for a non-polar, non-global view
-  const exploreAreaEnabled =
-    !!view &&
-    ['PLATE_CAREE', 'MERCATOR'].includes(view.projection) &&
-    view.bbox.right - view.bbox.left < 180;
-
   return (
-    <Card className={className}>
+    <Card className={className} error={!!error}>
       <ErrorBoundary debugTitle="OccurrenceMap" showReportButton={false} type="BLOCK">
         <CardHeader>
           <CardTitle>
-            <FormattedMessage id="dashboard.map" defaultMessage="Map" />
+            <FormattedMessage id="search.tabs.map" defaultMessage="Map" />
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -172,21 +160,12 @@ export function OccurrenceMap({
                 />
               )}
             </span>
-            {exploreParams && (
-              <DynamicLink
-                className="g-underline g-underline-offset-4 hover:g-text-slate-700"
-                pageId="occurrenceSearch"
-                searchParams={
-                  exploreAreaEnabled && view
-                    ? { ...exploreParams, geometry: boundingBoxToWKT(view.bbox) }
-                    : exploreParams
-                }
-              >
-                <FormattedMessage
-                  id={exploreAreaEnabled ? 'map.exploreArea' : 'map.explore'}
-                  defaultMessage={exploreAreaEnabled ? 'Explore area' : 'Explore'}
-                />
-              </DynamicLink>
+            {exploreParams && view && (
+              <ExploreLink
+                projection={PROJECTION_MAP[view.projection]}
+                boundingBox={view.bbox}
+                filterParams={{ ...exploreParams, view: 'map' }}
+              />
             )}
           </div>
         </CardContent>

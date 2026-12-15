@@ -424,7 +424,7 @@ export default function AdHocMap({
 
   return (
     <div className={cn(`g-flex-auto g-h-96 g-relative g-z-10`, className)} style={style} ref={ref}>
-      {pointSelection && listVisible && (
+      {listVisible && (
         <div className="gbif-resultList g-z-20 g-absolute g-start-0 g-top-0 g-m-2 g-w-96 g-max-w-full g-max-h-[calc(100%-2rem)] g-h-full">
           <ErrorBoundary type="CARD">
             <ListBox
@@ -619,7 +619,7 @@ export default function AdHocMap({
         onLoading={updateLoading}
         onTileError={failedTileHandler}
         onViewportChange={handleViewportChange}
-        onMapClick={pointSelection ? () => showList(false) : undefined}
+        onMapClick={() => showList(false)}
         onPointClick={
           pointSelection
             ? (data: PointClickData) => {
