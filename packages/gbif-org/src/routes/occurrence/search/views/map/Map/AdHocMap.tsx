@@ -103,6 +103,10 @@ export interface AdHocMapProps {
   dataBBox?: BoundingBox | null;
   /** Clicking a point opens a list of occurrences. Defaults to true. Set to false for a plain map. */
   pointSelection?: boolean;
+  /** Initial projection. Takes precedence over the user's last choice and the site config. */
+  defaultProjection?: ProjectionName;
+  /** Initial basemap style, e.g. BRIGHT. Takes precedence over the user's last choice and the site config. */
+  defaultStyle?: string;
   /** Called when the visible area changes, with the bounding box (EPSG:4326) and active projection */
   onViewportChange?: (bbox: BoundingBox, projection: ProjectionName) => void;
   tools:
@@ -146,6 +150,8 @@ export default function AdHocMap({
   dataBBox,
   pointSelection = true,
   onViewportChange,
+  defaultProjection: defaultProjectionProp,
+  defaultStyle: defaultStyleProp,
   tools,
   loading,
 }: AdHocMapProps) {
@@ -180,6 +186,7 @@ export default function AdHocMap({
   );
 
   let defaultProjection =
+    defaultProjectionProp ||
     (sessionStorage.getItem('defaultOccurrenceProjection') as ProjectionName) ||
     config?.maps?.mapStyles?.defaultProjection ||
     supportedProjections[0];
@@ -189,6 +196,7 @@ export default function AdHocMap({
   const [projection, setProjection] = useState<ProjectionName>(defaultProjection);
 
   let defaultStyle =
+    defaultStyleProp ||
     sessionStorage.getItem('defaultOccurrenceLayer') ||
     config?.maps?.mapStyles?.defaultMapStyle ||
     'BRIGHT';

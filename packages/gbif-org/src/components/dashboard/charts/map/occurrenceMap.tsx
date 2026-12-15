@@ -148,6 +148,8 @@ export function OccurrenceMap({
                   overlays={overlays}
                   dataBBox={dataBBox}
                   pointSelection={false}
+                  defaultProjection="PLATE_CAREE"
+                  defaultStyle="BRIGHT"
                   onViewportChange={handleViewportChange}
                   tools={{
                     draw: false,
