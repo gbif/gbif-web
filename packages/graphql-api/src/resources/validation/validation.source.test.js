@@ -42,3 +42,39 @@ describe('validation URLs', () => {
     ]);
   });
 });
+
+describe('validation reports', () => {
+  function sourceAnswering(answer) {
+    const source = new ValidationAPI({ apiValidator: 'https://validator.example.org/validation' });
+    source.context = {};
+    const urls = [];
+    source.get = (path) => {
+      urls.push(source.requestURL(path, { params: new URLSearchParams() }).href);
+      return answer();
+    };
+    return { source, urls };
+  }
+
+  it('reads attempt 1 of the report type from the configured validator', async () => {
+    const { source, urls } = sourceAnswering(() => Promise.resolve({ version: '1.0.0' }));
+    const report = await source.getValidationReport(KEY, { reportType: 'DWCDP_ANALYSIS' });
+    assert.deepStrictEqual(report, { version: '1.0.0' });
+    assert.deepStrictEqual(urls, [`https://validator.example.org/validation/${KEY}/validationreport/1/DWCDP_ANALYSIS`]);
+  });
+
+  it('answers null for a missing or empty report', async () => {
+    const notFound = { extensions: { response: { status: 404 } } };
+    assert.strictEqual(
+      await sourceAnswering(() => Promise.reject(notFound)).source.getValidationReport(KEY, {
+        reportType: 'DWCDP_ANALYSIS',
+      }),
+      null,
+    );
+    assert.strictEqual(
+      await sourceAnswering(() => Promise.resolve('')).source.getValidationReport(KEY, {
+        reportType: 'DWCDP_ANALYSIS',
+      }),
+      null,
+    );
+  });
+});

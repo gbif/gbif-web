@@ -1153,13 +1153,15 @@ function UnsupportedReportContent({
 
 type Props = {
   datasetKey: string;
+  // a report fetched elsewhere, e.g. by the data validator; skips the dataset lookups
+  report?: NonNullable<DatasetValidationReportQuery['dwdpValidationReport']>;
 };
 
 // Renders the full validation report — attempt picker, summary, per-section detail, the raw
 // JSON fallback for an unsupported report version — for a single dataset. Used by the
 // Validation report tool page (tools/validation-report/dataset/:key); the caller is
 // responsible for letting the user pick which dataset, this component just reports on it.
-export function DatasetValidationReport({ datasetKey }: Props) {
+export function DatasetValidationReport({ datasetKey, report: preloadedReport }: Props) {
   const { formatMessage } = useIntl();
   const showRail = useAbove(900);
 
@@ -1178,9 +1180,10 @@ export function DatasetValidationReport({ datasetKey }: Props) {
   const [crawlAttemptRequested, setCrawlAttemptRequested] = useState(false);
 
   useEffect(() => {
+    if (preloadedReport) return;
     loadCrawlAttempt({ variables: { datasetKey } });
     setCrawlAttemptRequested(true);
-  }, [loadCrawlAttempt, datasetKey]);
+  }, [loadCrawlAttempt, datasetKey, preloadedReport]);
 
   const latestAttempt = useMemo(
     () => parseLatestAttempt(crawlData?.dataset?.crawlAttempt),
@@ -1212,16 +1215,16 @@ export function DatasetValidationReport({ datasetKey }: Props) {
     // Wait for the crawl-attempt lookup to finish so we know whether to ask for a specific
     // attempt or (for datasets without a crawler-assigned attempt) fall back to leaving it out,
     // which the REST endpoint already treats as "give me the latest".
-    if (!crawlAttemptRequested || crawlLoading) return;
+    if (preloadedReport || !crawlAttemptRequested || crawlLoading) return;
     load({
       variables: {
         datasetKey,
         attempt: selectedAttempt !== undefined ? String(selectedAttempt) : undefined,
       },
     });
-  }, [load, datasetKey, crawlAttemptRequested, crawlLoading, selectedAttempt]);
+  }, [load, datasetKey, crawlAttemptRequested, crawlLoading, selectedAttempt, preloadedReport]);
 
-  const report = data?.dwdpValidationReport;
+  const report = preloadedReport ?? data?.dwdpValidationReport;
   const result = report?.result;
   const resources = useMemo(() => result?.resourceAnalysisResults ?? [], [result]);
   const descriptorIssues = useMemo(() => result?.descriptorValidation?.issues ?? [], [result]);
@@ -1238,7 +1241,7 @@ export function DatasetValidationReport({ datasetKey }: Props) {
     hideDefault: true,
   });
 
-  if (loading || !data) {
+  if (!preloadedReport && (loading || !data)) {
     return <CardListSkeleton />;
   }
 

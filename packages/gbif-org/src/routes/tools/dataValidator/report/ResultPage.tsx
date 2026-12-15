@@ -4,7 +4,7 @@ import { FormattedMessage } from 'react-intl';
 import { isInProgress } from '../data/pollingMachine';
 import { useValidation } from '../data/validationContext';
 import { ValidatorTabContainer } from '../tabLayout';
-import { getReportRenderer } from './reportRenderers';
+import { getReportRenderer, SEPARATE_REPORT_FORMATS } from './reportRenderers';
 import { ReportPageSkeleton, ReportSkeleton } from './ReportSkeleton';
 import {
   ContactingServer,
@@ -58,16 +58,18 @@ function ReportBody() {
   }
 
   const Renderer = getReportRenderer(validation.fileFormat);
-  const hasFiles = (validation.metrics?.files?.length ?? 0) > 0;
+  const separateReport = SEPARATE_REPORT_FORMATS.has(validation.fileFormat ?? '');
+  const hasFiles = !separateReport && (validation.metrics?.files?.length ?? 0) > 0;
   const generating = state.phase !== 'error' && isInProgress(validation.status);
   const hasSummary = !!Renderer && hasFiles;
+  const showReport = separateReport || hasFiles || validation.status === 'FINISHED';
 
   return (
     <>
       {state.phase === 'error' && <ValidationFailure state={state} />}
       <ValidationStatus validation={validation} hasSummary={hasSummary} />
       {generating && <GeneratingReport validation={validation} partial={!!Renderer && hasFiles} />}
-      {Renderer && (hasFiles || validation.status === 'FINISHED') && (
+      {Renderer && showReport && (
         <Suspense fallback={<ReportSkeleton withSteps={false} />}>
           <Renderer validation={validation} />
         </Suspense>

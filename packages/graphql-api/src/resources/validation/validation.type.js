@@ -36,6 +36,11 @@ const typeDef = gql`
     The EML of a validated Darwin Core Archive, as parsed by the validator.
     """
     eml: JSON @cacheControl(maxAge: 0, scope: PRIVATE)
+    """
+    The Darwin Core data package analysis of a DWCDP validation. Null for other formats and
+    until the analysis has been stored.
+    """
+    dwcdpReport: DwdpValidationReport @cacheControl(maxAge: 0, scope: PRIVATE)
   }
 
   type ValidationMetrics {

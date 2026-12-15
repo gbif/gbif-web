@@ -45,6 +45,16 @@ export default {
       info.cacheControl.setCacheHint({ maxAge: 0, scope: 'PRIVATE' });
       return dataSources.validationAPI.getEml(key);
     },
+    dwcdpReport: async ({ key, fileFormat }, args, { dataSources }, info) => {
+      info.cacheControl.setCacheHint({ maxAge: 0, scope: 'PRIVATE' });
+      if (fileFormat !== 'DWCDP') return null;
+      const report = await dataSources.validationAPI.getValidationReport(key, {
+        reportType: 'DWCDP_ANALYSIS',
+      });
+      if (!report) return null;
+      // DwdpValidationReport.datasetKey is non-null; a validation has no dataset, so it carries the validation key
+      return { ...report, datasetKey: key, attempt: '1', raw: report };
+    },
   },
   ValidationFile: {
     extension: ({ rowType }, args, { dataSources }) =>

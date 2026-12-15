@@ -46,6 +46,18 @@ class ValidationAPI extends RESTDataSource {
     });
   }
 
+  // the validator stores one report per attempt and type; it only runs attempt 1
+  async getValidationReport(key, { attempt = 1, reportType }) {
+    if (!isValidUuid(key)) throw new NotFoundError();
+    const report = await this.get(urlPath`/${key}/validationreport/${String(attempt)}/${reportType}`, undefined, {
+      cacheOptions: { ttl: 0 },
+    }).catch((err) => {
+      if (err?.extensions?.response?.status === 404) return null;
+      throw err;
+    });
+    return report && typeof report === 'object' ? report : null;
+  }
+
   async getEvaluationCategories() {
     return this.get('/enumeration/EvaluationCategory', undefined, {
       cacheOptions: { ttl: ONE_HOUR },

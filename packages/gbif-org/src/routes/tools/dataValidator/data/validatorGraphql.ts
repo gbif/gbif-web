@@ -1,4 +1,6 @@
 import type {
+  DataValidatorDwcdpReportQuery,
+  DataValidatorDwcdpReportQueryVariables,
   DataValidatorEmlQuery,
   DataValidatorEmlQueryVariables,
   DataValidatorStatusQuery,
@@ -78,6 +80,79 @@ const EML_QUERY = /* GraphQL */ `
     validation(key: $key) {
       key
       eml
+    }
+  }
+`;
+
+// the same selection as the dataset validation report, so the result fits that report's view
+const DWCDP_REPORT_QUERY = /* GraphQL */ `
+  query DataValidatorDwcdpReport($key: ID!) {
+    validation(key: $key) {
+      key
+      dwcdpReport {
+        datasetKey
+        attempt
+        version
+        metadata {
+          started
+          finished
+          valid
+        }
+        result {
+          descriptorValidation {
+            isValid
+            hasDataAnalysis
+            issues {
+              severity
+              violationType
+              message
+              detail
+              location
+            }
+          }
+          emlValidation {
+            isValid
+            isPresent
+            issues {
+              severity
+              violationType
+              message
+              detail
+              location
+            }
+          }
+          resourceAnalysisResults {
+            name
+            totalRows
+            columnStatistics {
+              name
+              populatedValues
+              uniqueValues
+            }
+            dataTypeViolations {
+              resource
+              field
+              declaredType
+              violationCount
+              sampleValues
+            }
+            foreignKeyViolations {
+              resource
+              fields
+              referenceResource
+              referenceFields
+              violationCount
+              sampleRows
+            }
+            primaryKeyViolation {
+              resource
+              fields
+              violationCount
+              sampleRows
+            }
+          }
+        }
+      }
     }
   }
 `;
@@ -171,4 +246,23 @@ export async function fetchEml({ key, ...base }: QueryBase & { key: string }): P
   >(base, EML_QUERY, { key });
   if (validation.eml == null) throw toError(errors);
   return validation.eml;
+}
+
+export type DwcdpReport = NonNullable<
+  NonNullable<DataValidatorDwcdpReportQuery['validation']>['dwcdpReport']
+>;
+
+// null until the validator has stored the analysis
+export async function fetchDwcdpReport({
+  key,
+  ...base
+}: QueryBase & { key: string }): Promise<DwcdpReport | null> {
+  if (!isValidationKey(key)) throw new ValidatorHttpError(404, 'Not a validation key');
+  const { validation, errors } = await queryValidation<
+    DataValidatorDwcdpReportQuery,
+    DataValidatorDwcdpReportQueryVariables
+  >(base, DWCDP_REPORT_QUERY, { key });
+  if (validation.dwcdpReport) return validation.dwcdpReport;
+  if (errors?.length) throw toError(errors, (errors[0] as { message?: string }).message);
+  return null;
 }
