@@ -719,12 +719,12 @@
     "name": "Ordret målomfang"
   },
   "identifiedBy": {
-    "description": "",
+    "description": "En liste (sammenkædet og adskilt) over navne på personer, grupper eller organisationer, der tildelte dwc:Taxon til emnet.",
     "name": "Identificeret af"
   },
   "identificationReferences": {
-    "description": "",
-    "name": ""
+    "description": "En liste (sammenkædet og adskilt) over referencer (publikation, global unik identifikator, URI), der bruges i dwc:Identification.",
+    "name": "Identifikationsreferencer"
   },
   "compilationTypes": {
     "description": "En erklæring, der angiver, om rapporterede data stammer fra indsamlingsbegivenheder, supplerende data indsamlet fra andre kilder eller en kombination af begge dele.",
@@ -739,63 +739,63 @@
     "name": "Lagertyper"
   },
   "protocolNames": {
-    "description": "",
-    "name": ""
+    "description": "Kategoriske beskrivende navne for de metoder, der bruges under dwc:Begivenhed.",
+    "name": "Protokolnavne"
   },
   "protocolDescriptions": {
-    "description": "",
-    "name": ""
+    "description": "En detaljeret beskrivelse af metoderne, der blev brugt under dwc:Begivenhed.",
+    "name": "Protokolbeskrivelser"
   },
   "protocolReferences": {
-    "description": "",
-    "name": ""
+    "description": "Referencerne til metoderne, der blev brugt under dwc:Begivenhed.",
+    "name": "Protokolreferencer"
   },
   "isAbundanceReported": {
-    "description": "",
-    "name": ""
+    "description": "Antallet af dwc:Organismer indsamlet eller observeret blev rapporteret.",
+    "name": "Er dækning rapporteret"
   },
   "isAbundanceCapReported": {
-    "description": "",
-    "name": ""
+    "description": "Et maksimalt antal dwc:Organismer blev rapporteret, som angivet eller begrænset af den anvendte protokol.",
+    "name": "Er maksimal dækning rapporteret"
   },
   "abundanceCap": {
-    "description": "",
-    "name": ""
+    "description": "Det rapporterede maksimale antal dwc:organismer.",
+    "name": "Maksimum dækgning"
   },
   "isVegetationCoverReported": {
-    "description": "",
-    "name": ""
+    "description": "Et vegetationsdække-mål blev rapporteret.",
+    "name": "Er vegetationsdækning rapporteret"
   },
   "isLeastSpecificTargetCategoryQuantityInclusive": {
-    "description": "",
-    "name": ""
+    "description": "Den samlede detekterede mængde for en dwc:Taxon (inklusive underkategorier heraf) i en dwc:begivenhed angives eksplicit i en enkelt post (dwc:organismQuantity value) for den dwc:Taxon.",
+    "name": "Er den mindste specifikke målkategori mængde inkluderende"
   },
   "hasVouchers": {
-    "description": "",
-    "name": ""
+    "description": "Der blev indsamlet prøvebeviser under dwc:begivenhed.",
+    "name": "Har bevis"
   },
   "voucherInstitutions": {
-    "description": "",
-    "name": ""
+    "description": "En liste (sammenkædet og adskilt) over navne eller akronymer på de institutioner, hvor vouchers indsamlet under dwc:Eventet blev deponeret.",
+    "name": "Bevisinstitutioner"
   },
   "hasMaterialSamples": {
-    "description": "",
-    "name": ""
+    "description": "Materialeprøver blev indsamlet under dwc:Begivenhed.",
+    "name": "Har materiale prøve"
   },
   "materialSampleTypes": {
-    "description": "",
-    "name": ""
+    "description": "En liste (sammenkædet og adskilt) over materialeprøver indsamlet under dwc:Begivenhed.",
+    "name": "Materialeprøvetyper"
   },
   "samplingPerformedBy": {
-    "description": "",
-    "name": ""
+    "description": "En person, gruppe eller organisation ansvarlig for at registrere dwc:Begivenhed.",
+    "name": "Prøvetagning udført af"
   },
   "isSamplingEffortReported": {
-    "description": "",
-    "name": ""
+    "description": "Indsamlingsindsatsen i forbindelse med dwc:Eventen blev rapporteret.",
+    "name": "Er indsamlingsindsatsen rapporteret"
   },
   "samplingEffortProtocol": {
-    "description": "",
+    "description": "En beskrivelse eller reference (publikation eller URL) til de metoder, der anvendes til at bestemme indsamlingsindsatsen.",
     "name": "Protokol for indsamlingsindsats"
   },
   "samplingEffortValue": {
