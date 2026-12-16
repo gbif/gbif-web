@@ -119,5 +119,6 @@ export const Iucn = lazyChart('Iucn');
 // Top-level
 export const DataQuality = lazyChart('DataQuality');
 export const OccurrenceSummary = lazyChart('OccurrenceSummary');
+export const OccurrenceMap = lazyChart('OccurrenceMap');
 export const TaxonRankCounts = lazyChart('TaxonRankCounts');
 export const OccurrenceTaxonomySunburst = lazyChart('OccurrenceTaxonomySunburst');

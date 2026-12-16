@@ -810,7 +810,7 @@ function getFilterFromOverlay(overlay: OccurrenceOverlay) {
 export type AdHocMapCoreProps = Omit<AdHocMapInternalProps, 'mapPosition' | 'theme'>;
 
 function MapWithHook(props: AdHocMapCoreProps) {
-  const mapPosition = useMapPosition(props.defaultMapSettings);
+  const mapPosition = useMapPosition(props.defaultMapSettings, props.onPositionChange);
   const config = useConfig();
   return <Map {...props} mapPosition={mapPosition} theme={config?.theme} />;
 }

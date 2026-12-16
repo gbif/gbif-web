@@ -101,6 +101,26 @@ export interface AdHocMapProps {
   onFeaturesChange?: (params: { features: string[] }) => void;
   /** Bounding box (EPSG:4326) of the current result set, used for "zoom to data extent" */
   dataBBox?: BoundingBox | null;
+  /** Clicking a point opens a list of occurrences. Defaults to true. Set to false for a plain map. */
+  pointSelection?: boolean;
+  /**
+   * Detaches the map from the state shared with other maps: it ignores the remembered position,
+   * projection and style, and does not save its own. The position is reported here instead.
+   */
+  onPositionChange?: (position: { lat: number; lng: number; zoom: number }) => void;
+  /** Extra classes for the map canvas itself, merged over the defaults (e.g. to drop the border) */
+  mapClassName?: string;
+  /** Initial projection. Takes precedence over the user's last choice and the site config. */
+  defaultProjection?: ProjectionName;
+  /** Initial basemap style, e.g. BRIGHT. Takes precedence over the user's last choice and the site config. */
+  defaultStyle?: string;
+  /**
+   * Once the map has loaded, zoom to `dataBBox` (or the whole world if there is none) instead of
+   * the position remembered from the last occurrence search.
+   */
+  zoomToDataOnLoad?: boolean;
+  /** Called when the visible area changes, with the bounding box (EPSG:4326) and active projection */
+  onViewportChange?: (bbox: BoundingBox, projection: ProjectionName) => void;
   tools:
     | boolean
     | {
@@ -140,6 +160,13 @@ export default function AdHocMap({
   features,
   onFeaturesChange,
   dataBBox,
+  pointSelection = true,
+  onViewportChange,
+  zoomToDataOnLoad,
+  onPositionChange,
+  mapClassName,
+  defaultProjection: defaultProjectionProp,
+  defaultStyle: defaultStyleProp,
   tools,
   loading,
 }: AdHocMapProps) {
@@ -174,7 +201,8 @@ export default function AdHocMap({
   );
 
   let defaultProjection =
-    (sessionStorage.getItem('defaultOccurrenceProjection') as ProjectionName) ||
+    defaultProjectionProp ||
+    (!onPositionChange && (sessionStorage.getItem('defaultOccurrenceProjection') as ProjectionName)) ||
     config?.maps?.mapStyles?.defaultProjection ||
     supportedProjections[0];
   if (!supportedProjections.includes(defaultProjection)) {
@@ -183,7 +211,8 @@ export default function AdHocMap({
   const [projection, setProjection] = useState<ProjectionName>(defaultProjection);
 
   let defaultStyle =
-    sessionStorage.getItem('defaultOccurrenceLayer') ||
+    defaultStyleProp ||
+    (!onPositionChange && sessionStorage.getItem('defaultOccurrenceLayer')) ||
     config?.maps?.mapStyles?.defaultMapStyle ||
     'BRIGHT';
   if (!mapStyles?.[defaultProjection]?.includes(defaultStyle)) {
@@ -209,9 +238,29 @@ export default function AdHocMap({
     ? `${dataBBox.top},${dataBBox.bottom},${dataBBox.left},${dataBBox.right}`
     : null;
 
+  const handleViewportChange = useCallback(
+    (bbox: BoundingBox) => {
+      setViewportBBox(bbox);
+      onViewportChange?.(bbox, projection);
+    },
+    [onViewportChange, projection]
+  );
+
   const zoomToDataExtent = useCallback(() => {
     if (dataBBox) broadcastEvent({ type: 'ZOOM_TO_EXTENT', bbox: dataBBox });
   }, [dataBBox]);
+
+  // the map reports its first viewport when it is ready to take events
+  const initialZoomDone = useRef(false);
+  useEffect(() => {
+    if (!zoomToDataOnLoad || initialZoomDone.current || !viewportBBox) return;
+    initialZoomDone.current = true;
+    broadcastEvent(
+      dataBBox
+        ? { type: 'ZOOM_TO_EXTENT', bbox: dataBBox }
+        : { type: 'ZOOM_TO', lat: 0, lng: 0, zoom: 0 }
+    );
+  }, [zoomToDataOnLoad, dataBBox, viewportBBox]);
 
   const dismissExtentSuggestion = useCallback(() => {
     setDismissedExtentKey(dataBBoxKey);
@@ -343,7 +392,7 @@ export default function AdHocMap({
         key={currentLayerId}
         onSelect={(event) => {
           setLayerId(currentLayerId);
-          sessionStorage.setItem('defaultOccurrenceLayer', currentLayerId);
+          if (!onPositionChange) sessionStorage.setItem('defaultOccurrenceLayer', currentLayerId);
           event.preventDefault();
         }}
       >
@@ -362,7 +411,7 @@ export default function AdHocMap({
         key={proj}
         onSelect={(event) => {
           setProjection(proj);
-          sessionStorage.setItem('defaultOccurrenceProjection', proj);
+          if (!onPositionChange) sessionStorage.setItem('defaultOccurrenceProjection', proj);
           event.preventDefault();
         }}
       >
@@ -592,15 +641,23 @@ export default function AdHocMap({
         mapConfig={mapConfiguration.mapConfig}
         latestEvent={latestEvent}
         defaultMapSettings={defaultMapSettings}
+        onPositionChange={onPositionChange}
         overlays={overlays}
-        className="mapComponent g-relative [&>canvas:focus]:g-outline-none g-border g-border-solid g-border-slate-200 g-rounded g-flex g-flex-col g-h-full g-flex-auto g-z-0"
+        className={cn(
+          'mapComponent g-relative [&>canvas:focus]:g-outline-none g-border g-border-solid g-border-slate-200 g-rounded g-flex g-flex-col g-h-full g-flex-auto g-z-0',
+          mapClassName
+        )}
         onLoading={updateLoading}
         onTileError={failedTileHandler}
-        onViewportChange={setViewportBBox}
+        onViewportChange={handleViewportChange}
         onMapClick={() => showList(false)}
-        onPointClick={(data: PointClickData) => {
-          loadPointData(data);
-        }}
+        onPointClick={
+          pointSelection
+            ? (data: PointClickData) => {
+                loadPointData(data);
+              }
+            : undefined
+        }
         listener={eventListener}
         registerPredicate={onOverlayTileError}
         containerHeight={height}

@@ -12,3 +12,4 @@ export { OccurrenceSummary } from './OccurrenceSummary';
 export { TaxonRankCounts } from './TaxonRankCounts';
 export { OccurrenceTaxonomySunburst } from './OccurrenceTaxonomySunburst';
 export { SequencePhylogeny } from './charts/sequencePhylogeny/SequencePhylogeny';
+export { OccurrenceMap } from './charts/map/occurrenceMap';
