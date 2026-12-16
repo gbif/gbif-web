@@ -5,6 +5,7 @@ export type Endpoints = {
   feedbackEndpoint: string;
   v1Endpoint: string;
   v2Endpoint: string;
+  validatorEndpoint: string;
   contentSearchEndpoint: string;
 };
 
@@ -17,6 +18,8 @@ export function getEndpoints(): Endpoints {
     feedbackEndpoint: import.meta.env.PUBLIC_FEEDBACK_ENDPOINT,
     v1Endpoint: import.meta.env.PUBLIC_API_V1,
     v2Endpoint: import.meta.env.PUBLIC_API_V2,
+    validatorEndpoint:
+      import.meta.env.PUBLIC_VALIDATOR_API || `${import.meta.env.PUBLIC_API_V1}/validation`,
   };
 
   return endpoints;

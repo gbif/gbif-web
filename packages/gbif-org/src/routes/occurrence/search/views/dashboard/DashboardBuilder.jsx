@@ -741,6 +741,7 @@ const chartGroups = {
       'identifiedById',
       'taxon',
       'taxa',
+      'taxonRankCounts',
       'verbatimTaxonId',
       'scientificName',
       'verbatimScientificName',

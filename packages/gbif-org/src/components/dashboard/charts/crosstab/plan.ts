@@ -167,7 +167,12 @@ function level(axis: AxisPlan, alias: string, size: number, inner?: string, page
   }
   const from = paged ? ', from: $from' : '';
   const checklist = dim.checklist ? ', checklistKey: $checklistKey' : '';
-  return `facet { ${alias}: ${dim.id}(size: ${size}${from}${checklist}) { key count label(language: $language) ${predicate} ${occurrences} } }`;
+  // Facets count by lineage, so a value counts its narrower concepts too: a vocabulary value comes
+  // with its concept, so it can be labelled with its path (Larva ❯ Caterpillar).
+  const concept = dim.hierarchical
+    ? `concept { title: uiLabel(language: $language) parents { name title: uiLabel(language: $language) } }`
+    : '';
+  return `facet { ${alias}: ${dim.id}(size: ${size}${from}${checklist}) { key count label(language: $language) ${concept} ${predicate} ${occurrences} } }`;
 }
 
 /** Rows come a page at a time when they are terms whose facet takes `from`. Histograms come whole. */
@@ -206,24 +211,9 @@ export function buildQuery(
   }
   rowValues: occurrenceSearch(q: $q, predicate: $rowValuePredicate) {
     documents(size: 0) { total }
-  }${concepts('rowConcepts', rows.dim)}${
-    sameVocabulary(rows.dim, cols.dim) ? '' : concepts('colConcepts', cols.dim)
   }
 }`;
 }
-
-/**
- * A vocabulary's concepts with their broader ones, so rows and columns can be labelled with their path
- * (Larva ❯ Caterpillar): facets count by lineage, so a value counts its narrower concepts too. The life
- * stage facet has no concept of its own, so the vocabulary is fetched whole (the biggest has about 50).
- */
-const concepts = (alias: 'rowConcepts' | 'colConcepts', dim: Dimension) =>
-  dim.hierarchical && dim.vocabulary
-    ? `
-  ${alias}: vocabularyConceptSearch(vocabulary: "${dim.vocabulary}", limit: 1000) {
-    results { name title: uiLabel(language: $language) parents { name title: uiLabel(language: $language) } }
-  }`
-    : '';
 
 /** The filter for `rowValues`: the table's, and records with a value in the row field. */
 export function rowValuePredicate(
@@ -265,6 +255,8 @@ type RawBucket = {
   key: string | number;
   count: number | string;
   label?: string | null;
+  /** A vocabulary value's concept and its broader ones. */
+  concept?: ConceptWithParents | null;
   /** A row's filter: the table's and the row's value. */
   _predicate?: unknown;
   occurrences?: Raw | null;
@@ -278,10 +270,6 @@ export type Raw = {
 export type CrosstabData = {
   /** In the table query: all records under the filter with a row value. */
   rowValues?: { documents?: { total?: number } } | null;
-  /** In the table query, for a vocabulary row field: its concepts and their broader ones. */
-  rowConcepts?: Concepts;
-  /** The same for a vocabulary column field, unless it is the rows' vocabulary. */
-  colConcepts?: Concepts;
   search?:
     | (Raw & {
         documents?: { total?: number };
@@ -294,6 +282,7 @@ type Bucket = {
   key: string | number;
   label: string;
   count: number;
+  concept?: ConceptWithParents | null;
   predicate?: unknown;
   occurrences?: Raw | null;
 };
@@ -305,6 +294,7 @@ function readBuckets(parent: Raw | null | undefined, alias: string, dim: Dimensi
     key: histogram ? Number(b.key) : b.key,
     label: b.label ?? String(b.key),
     count: Number(b.count) || 0,
+    concept: b.concept,
     predicate: b._predicate,
     occurrences: b.occurrences,
   }));
@@ -314,23 +304,8 @@ function readBuckets(parent: Raw | null | undefined, alias: string, dim: Dimensi
 const keyOf = (dim: Dimension, key: string | number) =>
   dim.kind === 'histogram' ? String(tidy(Number(key))) : String(key);
 
-type Concepts = { results?: Array<{ name: string } & ConceptWithParents> | null } | null;
-
-/** Both axes are the same vocabulary, so its concepts are fetched once. */
-const sameVocabulary = (a: Dimension, b: Dimension) =>
-  !!a.hierarchical && !!a.vocabulary && a.vocabulary === b.vocabulary;
-
-/** A vocabulary's concepts by name, for labelling the lines of an axis. */
-const byName = (concepts: Concepts | undefined) =>
-  new Map((concepts?.results ?? []).map((c) => [c.name, c]));
-
-/** The concepts of the column's vocabulary: fetched once when the rows have the same. */
-const columnConcepts = (data: CrosstabData | undefined, rows: AxisPlan, cols: AxisPlan) =>
-  byName(sameVocabulary(rows.dim, cols.dim) ? data?.rowConcepts : data?.colConcepts);
-
-/** A line with its broader concepts, when the vocabulary has the value. */
-function withPath(line: Line, concepts: Map<string, ConceptWithParents>): Line {
-  const concept = concepts.get(String(line.key));
+/** A line with its broader concepts, when its bucket has a concept. */
+function withPath(line: Line, concept?: ConceptWithParents | null): Line {
   if (!concept) return line;
   const names = conceptNames(line.label, concept);
   return { ...line, label: names[names.length - 1], path: names.slice(0, -1) };
@@ -414,12 +389,11 @@ function rowLines(
   let buckets = readBuckets(data?.search, 'rows', axis.dim);
   if (axis.dim.kind === 'histogram') buckets = fill(buckets.sort(byKeyOrder), axis.interval ?? 1);
   else if (axis.dim.byKey) buckets = [...buckets].sort(byKeyOrder);
-  const concepts = byName(data?.rowConcepts);
   // A row's own search counts its records exactly; the facet's count is approximate.
   buckets = buckets.map((b) => ({ ...b, count: num(b.occurrences?.documents?.total) ?? b.count }));
   return {
     buckets,
-    lines: buckets.map((b) => withPath(lineOf(axis, b, b.count, fmt), concepts)),
+    lines: buckets.map((b) => withPath(lineOf(axis, b, b.count, fmt), b.concept)),
   };
 }
 
@@ -490,7 +464,6 @@ export function shapeTable(
   }
 
   const index = new Map(colBuckets.map((b, j) => [keyOf(cols.dim, b.key), j]));
-  const colConcepts = columnConcepts(data, rows, cols);
   const counts = rowBuckets.map((_, i) => {
     const line = colBuckets.map(() => 0);
     for (const b of children[i]) {
@@ -512,7 +485,7 @@ export function shapeTable(
             sumOf(counts.map((r) => r[j])),
           fmt
         ),
-        colConcepts
+        b.concept
       )
     ),
     counts,
@@ -600,12 +573,11 @@ export function shapeRanked(
   const { buckets, lines } = rowLines(data, rows, fmt);
   const all = buckets.map((b) => readBuckets(b.occurrences, 'cols', cols.dim));
   const none = noValues(data, rows, cols, noValueData, buckets, all);
-  const colConcepts = columnConcepts(data, rows, cols);
   const out = lines.map((line, i): RankedRow => {
     const children = [...all[i]]
       .sort((a, b) => b.count - a.count || String(a.key).localeCompare(String(b.key)))
       .slice(0, LIMITS.rank);
-    const items = children.map((c) => withPath(lineOf(cols, c, c.count, fmt), colConcepts));
+    const items = children.map((c) => withPath(lineOf(cols, c, c.count, fmt), c.concept));
     return {
       ...line,
       items,

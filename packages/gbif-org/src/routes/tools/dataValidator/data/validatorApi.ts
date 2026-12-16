@@ -57,10 +57,10 @@ export function isHttpUrl(value: string): boolean {
 }
 
 // Submissions post to the REST API; results are read through GraphQL (validatorGraphql.ts).
-type RequestBase = { v1Endpoint: string; token: string; signal?: AbortSignal };
+type RequestBase = { validatorEndpoint: string; token: string; signal?: AbortSignal };
 
-function validationUrl(v1Endpoint: string, ...segments: string[]) {
-  return [v1Endpoint.replace(/\/$/, ''), 'validation', ...segments].join('/');
+function validationUrl(validatorEndpoint: string, ...segments: string[]) {
+  return [validatorEndpoint.replace(/\/$/, ''), ...segments].join('/');
 }
 
 function readKey(body: unknown): { key: string } {
@@ -74,7 +74,7 @@ export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 // XMLHttpRequest because fetch cannot report upload progress.
 export function submitFile({
-  v1Endpoint,
+  validatorEndpoint,
   token,
   file,
   onProgress,
@@ -89,7 +89,7 @@ export function submitFile({
       return;
     }
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', validationUrl(v1Endpoint));
+    xhr.open('POST', validationUrl(validatorEndpoint));
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     xhr.responseType = 'text';
 
@@ -121,14 +121,14 @@ export function submitFile({
 }
 
 export async function submitUrl({
-  v1Endpoint,
+  validatorEndpoint,
   token,
   fileUrl,
   signal,
 }: RequestBase & { fileUrl: string }): Promise<{ key: string }> {
   const body = new FormData();
   body.append('fileUrl', fileUrl.trim());
-  const response = await fetch(validationUrl(v1Endpoint, 'url'), {
+  const response = await fetch(validationUrl(validatorEndpoint, 'url'), {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body,

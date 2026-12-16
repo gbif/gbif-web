@@ -28,7 +28,7 @@ function toErrorKind(error: unknown): ValidatorErrorKind {
 
 export default function UploadPage() {
   const { getApiToken } = useUser();
-  const { v1Endpoint } = useConfig();
+  const { validatorEndpoint } = useConfig();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | undefined>();
@@ -91,18 +91,18 @@ export default function UploadPage() {
       }
       setProgress(0);
       run((token, signal) =>
-        submitFile({ v1Endpoint, token, file, signal, onProgress: setProgress })
+        submitFile({ validatorEndpoint, token, file, signal, onProgress: setProgress })
       );
     },
-    [run, v1Endpoint]
+    [run, validatorEndpoint]
   );
 
   const handleUrl = useCallback(
     (fileUrl: string) => {
       setProgress(undefined);
-      run((token, signal) => submitUrl({ v1Endpoint, token, fileUrl, signal }));
+      run((token, signal) => submitUrl({ validatorEndpoint, token, fileUrl, signal }));
     },
-    [run, v1Endpoint]
+    [run, validatorEndpoint]
   );
 
   return (

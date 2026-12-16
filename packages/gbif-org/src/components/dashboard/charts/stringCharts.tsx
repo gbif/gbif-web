@@ -98,16 +98,6 @@ export const InstitutionCodes = getStringChart({
   includeMapPredicate: true,
 });
 
-export const NucleotideSequenceTargetGene = getStringChart({
-  fieldName: 'nucleotideSequenceTargetGene',
-  multiValued: true,
-  title: (
-    <FormattedMessage id="filters.nucleotideSequenceTargetGene.name" defaultMessage="Target gene" />
-  ),
-  options: ['PIE', 'TABLE', 'COLUMN', 'MAP'],
-  includeMapPredicate: true,
-});
-
 export const NucleotideSequenceId = getStringChart({
   fieldName: 'nucleotideSequenceNucleotideSequenceID',
   multiValued: true,

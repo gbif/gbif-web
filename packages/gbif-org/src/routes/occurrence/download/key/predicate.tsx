@@ -498,6 +498,7 @@ export const PredicateDisplay = ({ predicate: predicateRaw }: { predicate: any }
           <span dir="auto" className="node-value discreet--very">
             {getTranslation(`downloadKey.predicate.${predicate.type}`, `"${predicate.type}"`)}
           </span>
+          <ChecklistLabel predicate={predicate} defaultChecklistKey={defaultChecklistKey} />
         </div>
       );
     case 'within':

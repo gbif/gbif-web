@@ -74,12 +74,6 @@ export function ProjectMetricsTab() {
               interactive={false}
               className="g-mb-2"
             />
-            <charts.Licenses
-              predicate={predicate}
-              visibilityThreshold={0}
-              defaultOption="PIE"
-              className="g-mb-2"
-            />
             <charts.Taxa predicate={predicate} className="g-mb-2" />
             <charts.Iucn predicate={predicate} visibilityThreshold={0} className="g-mb-2" />
             <charts.IucnCounts predicate={predicate} visibilityThreshold={0} className="g-mb-2" />
@@ -99,6 +93,12 @@ export function ProjectMetricsTab() {
               predicate={predicate}
               visibilityThreshold={1}
               options={['PIE', 'TABLE']}
+              className="g-mb-2"
+            />
+            <charts.Licenses
+              predicate={predicate}
+              visibilityThreshold={0}
+              defaultOption="PIE"
               className="g-mb-2"
             />
           </DashBoardLayout>

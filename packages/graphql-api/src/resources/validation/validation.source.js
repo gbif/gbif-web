@@ -9,7 +9,7 @@ const ONE_HOUR = 3600;
 class ValidationAPI extends RESTDataSource {
   constructor(config) {
     super();
-    this.baseURL = config.apiv1;
+    this.baseURL = config.apiValidator || `${config.apiv1}/validation`;
     this.config = config;
   }
 
@@ -25,7 +25,8 @@ class ValidationAPI extends RESTDataSource {
   }
 
   async getUsersValidation({ query }) {
-    return this.get(`/validation`, query, {
+    // the base URL itself: a '' path would add a trailing slash
+    return this.get(this.baseURL, query, {
       cacheOptions: { ttl: 0 },
     });
   }
@@ -33,20 +34,20 @@ class ValidationAPI extends RESTDataSource {
   // the job is polled while it runs, so a cached answer would freeze its status
   async getValidation(key) {
     if (!isValidUuid(key)) throw new NotFoundError();
-    return this.get(urlPath`/validation/${key}`, undefined, {
+    return this.get(urlPath`/${key}`, undefined, {
       cacheOptions: { ttl: 0 },
     });
   }
 
   async getEml(key) {
     if (!isValidUuid(key)) throw new NotFoundError();
-    return this.get(urlPath`/validation/${key}/eml`, undefined, {
+    return this.get(urlPath`/${key}/eml`, undefined, {
       cacheOptions: { ttl: 0 },
     });
   }
 
   async getEvaluationCategories() {
-    return this.get('/validation/enumeration/EvaluationCategory', undefined, {
+    return this.get('/enumeration/EvaluationCategory', undefined, {
       cacheOptions: { ttl: ONE_HOUR },
     });
   }

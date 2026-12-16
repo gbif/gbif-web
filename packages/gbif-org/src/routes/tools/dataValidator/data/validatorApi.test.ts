@@ -9,7 +9,7 @@ import {
 } from './validatorApi';
 
 const KEY = '4f0c7a40-1b2c-4d3e-8f90-0a1b2c3d4e5f';
-const v1Endpoint = 'https://api.test/v1';
+const validatorEndpoint = 'https://api.test/v1/orchestrator/validation';
 
 describe('validatorErrorKind', () => {
   it.each([
@@ -83,10 +83,10 @@ describe('submitUrl', () => {
   it('submits a URL as multipart fileUrl', async () => {
     fetchMock.mockResolvedValue(json({ key: KEY }));
     await expect(
-      submitUrl({ v1Endpoint, token: 't', fileUrl: ' https://example.org/a.zip ' })
+      submitUrl({ validatorEndpoint, token: 't', fileUrl: ' https://example.org/a.zip ' })
     ).resolves.toEqual({ key: KEY });
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe(`${v1Endpoint}/validation/url`);
+    expect(url).toBe(`${validatorEndpoint}/url`);
     expect(init.method).toBe('POST');
     expect((init.body as FormData).get('fileUrl')).toBe('https://example.org/a.zip');
   });
@@ -96,13 +96,13 @@ describe('submitUrl', () => {
       new Response('Unsupported file type: application/xml', { status: 400 })
     );
     await expect(
-      submitUrl({ v1Endpoint, token: 't', fileUrl: 'https://a.b' })
+      submitUrl({ validatorEndpoint, token: 't', fileUrl: 'https://a.b' })
     ).rejects.toMatchObject({ status: 400, body: 'Unsupported file type: application/xml' });
   });
 
   it('rejects a submit answer without a key', async () => {
     fetchMock.mockResolvedValue(json({}));
-    await expect(submitUrl({ v1Endpoint, token: 't', fileUrl: 'https://a.b' })).rejects.toThrow(
+    await expect(submitUrl({ validatorEndpoint, token: 't', fileUrl: 'https://a.b' })).rejects.toThrow(
       'key'
     );
   });
@@ -157,14 +157,14 @@ describe('submitFile', () => {
   it('posts the file as multipart and reports progress', async () => {
     const progress: number[] = [];
     const result = submitFile({
-      v1Endpoint,
+      validatorEndpoint,
       token: 't',
       file,
       onProgress: (p) => progress.push(p),
     });
     const xhr = FakeXhr.last;
     expect(xhr.method).toBe('POST');
-    expect(xhr.url).toBe(`${v1Endpoint}/validation`);
+    expect(xhr.url).toBe(`${validatorEndpoint}`);
     expect(xhr.headers.Authorization).toBe('Bearer t');
     expect((xhr.body?.get('file') as File).name).toBe('data.csv');
     xhr.upload.onprogress?.({ lengthComputable: true, loaded: 50, total: 200 });
@@ -175,7 +175,7 @@ describe('submitFile', () => {
   });
 
   it('rejects with the HTTP status', async () => {
-    const result = submitFile({ v1Endpoint, token: 't', file });
+    const result = submitFile({ validatorEndpoint, token: 't', file });
     FakeXhr.last.respond(413, { message: 'too large' });
     await expect(result).rejects.toMatchObject({
       status: 413,
@@ -185,7 +185,7 @@ describe('submitFile', () => {
 
   it('aborts with the signal', async () => {
     const controller = new AbortController();
-    const result = submitFile({ v1Endpoint, token: 't', file, signal: controller.signal });
+    const result = submitFile({ validatorEndpoint, token: 't', file, signal: controller.signal });
     controller.abort();
     await expect(result).rejects.toMatchObject({ name: 'AbortError' });
   });
@@ -195,7 +195,7 @@ describe('submitFile', () => {
     controller.abort();
     const sent = vi.spyOn(FakeXhr.prototype, 'send');
     await expect(
-      submitFile({ v1Endpoint, token: 't', file, signal: controller.signal })
+      submitFile({ validatorEndpoint, token: 't', file, signal: controller.signal })
     ).rejects.toMatchObject({ name: 'AbortError' });
     expect(sent).not.toHaveBeenCalled();
   });
