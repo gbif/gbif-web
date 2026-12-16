@@ -546,7 +546,7 @@
   },
   "city": {
     "name": "By",
-    "description": ""
+    "description": "By, hvor institutionen/samlingen kan findes."
   },
   "code": {
     "name": "Kode",
@@ -569,154 +569,154 @@
     "description": "En højere taxon at filtrere efter."
   },
   "issueEnum": {
-    "name": "",
+    "name": "Problemer og flag",
     "isNotNull": "Har problemer",
     "isNull": "Har ingen problemer",
     "description": "De typer af problemer eller flag af potentiel interesse, der opdages ved behandlingen af dataene."
   },
   "humboldtBooleans": {
     "name": "Humboldt-udvidelsen",
-    "description": ""
+    "description": "Udvidet støtte til Darwin Core Events relateret til økologiske registrer."
   },
   "siteCount": {
-    "description": "",
-    "name": ""
+    "description": "Samlet antal individuelle lokaliteter undersøgt under dwc:Begivenhed.",
+    "name": "Antal sider"
   },
   "siteNestingDescription": {
-    "description": "",
-    "name": ""
+    "description": "Tekstuel beskrivelse af det hierarkiske indsamlingsdesign.",
+    "name": "Beskrivelse af stedsindelejring"
   },
   "verbatimSiteDescriptions": {
-    "description": "",
-    "name": ""
+    "description": "Original tekstbeskrivelse af stedet/siderne.",
+    "name": "Ordrette beskrivelser af stedet"
   },
   "verbatimSiteNames": {
-    "description": "",
-    "name": ""
+    "description": "En liste (sammenkædet og adskilt) over oprindelige webstedsnavne.",
+    "name": "Ordret stedsnavne"
   },
   "geospatialScopeAreaValue": {
-    "description": "",
-    "name": ""
+    "description": "Den numeriske værdi for det samlede areal af dwc:Begivenheden geospatiale omfang.",
+    "name": "Geospatial omfangsområdeværdi"
   },
   "geospatialScopeAreaUnit": {
-    "description": "",
-    "name": ""
+    "description": "Enhederne knyttet til eco:geospatialScopeAreaValue",
+    "name": "Geospatial Scope Area Unit"
   },
   "totalAreaSampledValue": {
-    "description": "",
-    "name": ""
+    "description": "Den numeriske værdi for det samlede areal, der blev undersøgt under dwc:Event.",
+    "name": "Total arealprøvetagningsværdi"
   },
   "totalAreaSampledUnit": {
-    "description": "",
-    "name": ""
+    "description": "Enhederne knyttet til eco:totalAreaSampledValue",
+    "name": "Total prøveareal enhed"
   },
   "reportedWeather": {
-    "description": "",
-    "name": ""
+    "description": "En liste over vejr- eller klimaforhold til stede under dwc:Begivenhed.",
+    "name": "Rapporteret vejr"
   },
   "reportedExtremeConditions": {
-    "description": "",
-    "name": ""
+    "description": "En beskrivelse af eventuelle ekstreme vejr- eller miljøforhold, der kan have påvirket dwc:Begivenhed.",
+    "name": "Indberettede ekstreme forhold"
   },
   "targetHabitatScope": {
-    "description": "",
-    "name": ""
+    "description": "De habitater, prøvetagning er målrettet mod  under dwc:Begivenhed.",
+    "name": "Målhabitatets omfang"
   },
   "excludedHabitatScope": {
-    "description": "",
-    "name": ""
+    "description": "De habitater, der eksplicit er udelukket fra prøvetagning under dwc:Begivenhed.",
+    "name": "Udelukket habitatområde"
   },
   "eventDurationValue": {
-    "description": "",
-    "name": ""
+    "description": "Den numeriske værdi for varigheden af dwc:Begivenhed.",
+    "name": "Begivenhedsvarighed værdi"
   },
   "eventDurationUnit": {
-    "description": "",
-    "name": ""
+    "description": "Enhederne knyttet til eco:begivenhedvarighedværdi.",
+    "name": "Begivenhedsvarighedsenhed"
   },
   "targetTaxonomicScope": {
-    "description": "",
-    "name": ""
+    "description": "Den taksonomiske gruppe(r), prøvetagningen er målrettet mod under dwc:Begivenhed.",
+    "name": "Måltaksonomisk omfang"
   },
   "excludedTaxonomicScope": {
-    "description": "",
-    "name": ""
+    "description": "Den taksonomiske gruppe(r), der eksplicit er udelukket fra indsamling under dwc:Begivenhed.",
+    "name": "Udelukket taksonomisk anvendelsesområde"
   },
   "taxonCompletenessReported": {
-    "description": "",
-    "name": ""
+    "description": "Udtalelse om, hvorvidt den taksonomiske fuldstændighed af dwc:Begivenhed blev vurderet.",
+    "name": "Rapporteret taxon fuldstændighed"
   },
   "taxonCompletenessProtocols": {
-    "description": "",
-    "name": ""
+    "description": "En beskrivelse eller reference (publikation, URL) til de metoder, der bruges til at bestemme eco:taxonfuldstændighedrapporteret.",
+    "name": "Protokoller for taksonomisk fuldstændighed"
   },
   "isTaxonomicScopeFullyReported": {
-    "description": "",
-    "name": ""
+    "description": "Hver dwc:Organisme, der var inkluderet i det taksonomiske omfang, og som blev påvist under dwc:Begivenhed, blev rapporteret.",
+    "name": "Er taksonomisk rækkevidde fuldt ud rapporteret?"
   },
   "isAbsenceReported": {
-    "description": "",
-    "name": ""
+    "description": "Taksonomisk fravær blev rapporteret.",
+    "name": "Er fravær rapporteret"
   },
   "absentTaxa": {
-    "description": "",
-    "name": ""
+    "description": "En liste (sammenkædet og adskilt) over taxa, der rapporteres fraværende under dwc:Begivenhed.",
+    "name": "Fraværende taxa"
   },
   "hasNonTargetTaxa": {
-    "description": "",
-    "name": ""
+    "description": "En eller flere dwc:Organismer af taxa uden for det måltaksonomiske område (kombinationen af eco:targetTaxonomicScope og eco:excludedTaxonomicScope) blev påvist og rapporteret for denne dwc:Begivenhed.",
+    "name": "Har ikke-måltaxa"
   },
   "nonTargetTaxa": {
-    "description": "",
-    "name": ""
+    "description": "En liste (sammenkædet og adskilt) over taxa, der rapporteres under dwc:Event, og som ligger uden for det taksonomiske mål (kombinationen af eco:targetTaxonomicScope og eco:excludedTaxonomicScope).",
+    "name": "Ikke-måltaxa"
   },
   "areNonTargetTaxaFullyReported": {
-    "description": "",
-    "name": ""
+    "description": "Hver dwc:Organisme, der lå uden for det målrettede taksonomiske område (kombinationen af eco:targetTaxonomicScope og eco:excludedTaxonomicScope) og blev detekteret under dwc:Event, og som kunne detekteres ved hjælp af den givne protokol (angivet i eco:protocolDescriptions og dwc:samplingProtocol), blev rapporteret.",
+    "name": "Er ikke-måltaxa fuldt rapporteret"
   },
   "targetLifeStageScope": {
-    "description": "",
-    "name": ""
+    "description": "Aldersklasser eller livsstadier for dwc:Organismer målrettet til prøvetagning under dwc:Begivenhed.",
+    "name": "Målets livsfaseomfang"
   },
   "excludedLifeStageScope": {
-    "description": "",
-    "name": ""
+    "description": "Aldersklasser eller livsstadier for dwc:Organismer eksplicit udelukket fra prøvetagning under dwc:Hændelsen.",
+    "name": "Udelukket livsfase-omfang"
   },
   "isLifeStageScopeFullyReported": {
-    "description": "",
-    "name": ""
+    "description": "Hver dwc:organisme, der var inkluderet i livsfase-omfanget og blev påvist under dwc:Begivenhed, blev rapporteret.",
+    "name": "Er omfanget af livsfasen fuldt rapporteret"
   },
   "targetDegreeOfEstablishmentScope": {
-    "description": "",
-    "name": ""
+    "description": "Graderne af etablering af dwc:Organismer målrettet til prøvetagning under dwc:Begivenheden.",
+    "name": "Mål for etableringsgradens omfang"
   },
   "excludedDegreeOfEstablishmentScope": {
-    "description": "",
-    "name": ""
+    "description": "Etableringsgraderne af dwc:Organismer eksplicit udelukket fra indsamlingen under dwc:Hændelsen.",
+    "name": "Omfanget af undtagelsen vedrørende etableringsgraden"
   },
   "isDegreeOfEstablishmentScopeFullyReported": {
-    "description": "",
-    "name": ""
+    "description": "Hver dwc:organisme, der var inkluderet i livsfase-omfanget og blev påvist under dwc:Begivenhed, blev rapporteret.",
+    "name": "Er omfanget af etableringsgraden fuldt ud rapporteret?"
   },
   "targetGrowthFormScope": {
-    "description": "",
-    "name": ""
+    "description": "Graderne af etablering af dwc:Organismer målrettet til prøvetagning under dwc:Begivenheden.",
+    "name": "Målvækstformularens omfang"
   },
   "excludedGrowthFormScope": {
-    "description": "",
-    "name": ""
+    "description": "Vækstformer eller -habitus hos dwc:Organismer eksplicit udelukket fra indsamling under dwc:Begivenheden.",
+    "name": "Omfanget af udelukkede vækstformer"
   },
   "isGrowthFormScopeFullyReported": {
-    "description": "",
-    "name": ""
+    "description": "Hver dwc:Organisme, der var inkluderet i vækstformens omfang og blev påvist under dwc:begivenhed, blev rapporteret.",
+    "name": "Er anvendelsesområdet for vækstformen fuldt ud rapporteret?"
   },
   "hasNonTargetOrganisms": {
-    "description": "",
-    "name": ""
+    "description": "En eller flere dwc:Organismer uden for målorganismens omfang (eco:targetDegreeOfEstablishmentScope, eco:targetGrowthFormScope og eco:targetLifeStageScope) blev påvist og rapporteret for denne dwc:Begivenhed.",
+    "name": "Har ikke-målorganismer"
   },
   "verbatimTargetScope": {
-    "description": "",
-    "name": ""
+    "description": "Den ordrette oprindelige beskrivelse af dwc:Begivenhed omfang.",
+    "name": "Ordret målomfang"
   },
   "identifiedBy": {
     "description": "",
@@ -727,16 +727,16 @@
     "name": ""
   },
   "compilationTypes": {
-    "description": "",
-    "name": ""
+    "description": "En erklæring, der angiver, om rapporterede data stammer fra indsamlingsbegivenheder, supplerende data indsamlet fra andre kilder eller en kombination af begge dele.",
+    "name": "Kompilationstyper"
   },
   "compilationSourceTypes": {
-    "description": "",
-    "name": ""
+    "description": "De typer datakilder, der bidrager til den rapporterede kompilation.",
+    "name": "Kildetyper til kompilering"
   },
   "inventoryTypes": {
-    "description": "",
-    "name": ""
+    "description": "De typer af søgeprocesser, der bruges til at foretage lagerstatus.",
+    "name": "Lagertyper"
   },
   "protocolNames": {
     "description": "",
@@ -796,14 +796,14 @@
   },
   "samplingEffortProtocol": {
     "description": "",
-    "name": ""
+    "name": "Protokol for indsamlingsindsats"
   },
   "samplingEffortValue": {
-    "description": "",
-    "name": ""
+    "description": "Den numeriske værdi for den indsamlingsindsats, der er brugt under dwc:Event.",
+    "name": "Værdi for prøvetagningsindsatsen"
   },
   "samplingEffortUnit": {
-    "description": "",
-    "name": ""
+    "description": "Enhederne knyttet til eco:begivenhedvarighedværdi.",
+    "name": "Samplingsindsatsenhed"
   }
 }
