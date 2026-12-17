@@ -47,5 +47,6 @@
   "AUTHORSHIP_REMOVED": "作者已移除",
   "DOI_NOT_FOUND": "找不到 Doi",
   "DOI_UNRESOLVED": "Doi無法解析",
-  "NO_SPECIES_INCLUDED": "不包括任何物種"
+  "NO_SPECIES_INCLUDED": "不包括任何物種",
+  "MATCHING_AMBIGUOUS": "模糊匹配"
 }
