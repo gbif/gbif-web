@@ -97,7 +97,7 @@ export default function DatasetPhylogenyTree({
         <div className="g-text-sm g-text-slate-600">Unable to load the tree: {error.message}</div>
       ) : !data ? (
         <div
-          className="g-flex g-flex-col g-items-center g-justify-center g-gap-3 g-rounded-xl g-border g-border-slate-200 g-bg-slate-50 g-text-sm g-text-slate-600"
+          className="g-flex g-flex-col g-items-center g-justify-center g-gap-3 g-rounded g-border g-border-slate-200 g-bg-slate-50 g-text-sm g-text-slate-600"
           style={{ height: 760 }}
         >
           <Spinner className="g-h-8 g-w-8" />

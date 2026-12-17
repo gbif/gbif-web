@@ -1,4 +1,5 @@
-import { useLink } from '@/reactRouterPlugins/dynamicLink';
+import { Card } from '@/components/ui/largeCard';
+import { useLink, type LinkData } from '@/reactRouterPlugins/dynamicLink';
 import { splitInternalLabel, type SidecarBinding, type TreeModel } from '@canopy/io';
 import {
   TreeView,
@@ -11,7 +12,8 @@ import { defaultControls } from '@canopy/viewer';
 import '@canopy/viewer/gbif.css';
 import '@canopy/viewer/viewer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { createPath, useNavigate, type Path, type To } from 'react-router-dom';
+import './treeCard.css';
 import {
   BoxedButton,
   ClickActionSelect,
@@ -25,6 +27,14 @@ import {
 } from './treeToolbar';
 import { OVERVIEW_ROWS, useTreeEditor } from './useTreeEditor';
 import { useTreeSearch } from './useTreeSearch';
+
+/** The issues GBIF met matching a name to the taxonomy (the CSV's matchIssues, e.g. TAXON_MATCH_HIGHERRANK), as readable words. */
+const matchIssues = (value: unknown): string[] =>
+  String(value ?? '')
+    .split(/[;,|]/)
+    .map((i) => i.trim())
+    .filter(Boolean)
+    .map((i) => i.toLowerCase().replace(/_/g, ' '));
 
 /** The label as the tree has it, readable: Newick writes a space as an underscore. */
 const original = (label: string): string => label.replace(/_/g, ' ');
@@ -79,7 +89,7 @@ export function TreeCard({
   const [phylogram, setPhylogram] = useState(true);
   const [clickAction, setClickAction] = useState<ClickAction>('inspect');
   const [showLegend, setShowLegend] = useState(true);
-  const [showOverview, setShowOverview] = useState(false);
+  const [showOverview, setShowOverview] = useState(true);
   const [showTooltips, setShowTooltips] = useState(true);
   const [alignLabels, setAlignLabels] = useState(false);
   const [namedNodeMarkers, setNamedNodeMarkers] = useState(true);
@@ -124,11 +134,27 @@ export function TreeCard({
     return {
       name: p < 0 ? undefined : binding.get(p, 'scientificName'),
       key: p < 0 ? undefined : binding.get(p, 'taxonKey'),
+      issues: p < 0 ? [] : matchIssues(binding.get(p, 'matchIssues')),
     };
   };
-  const openTaxon = (key: string) => {
-    const { to } = createLink({ pageId: 'taxonKey', variables: { key } });
-    navigate(to ?? `/species/${encodeURIComponent(key)}`);
+  // The node menu is the viewer's own DOM, with buttons for items, and its onSelect does not get the click that chose the item. So the
+  // modifier keys of every click in the card are noted (capture phase, before the menu handles it) for Ctrl/Cmd/Shift + click to open a tab.
+  const newTab = useRef(false);
+  // Links come from createLink (what DynamicLink uses), so they follow the portal's own pages: a link can be a router path or a plain
+  // href (a page that is custom or redirects elsewhere, as on a hosted portal), and null when the portal has no such page.
+  const taxonLink = (key: string) => createLink({ pageId: 'taxonKey', variables: { key } });
+  const occurrenceLink = (key: string) =>
+    createLink({ pageId: 'occurrenceSearch', searchParams: { taxonKey: key } });
+  const visit = ({ to, type }: LinkData) => {
+    if (!to) return;
+    if (newTab.current)
+      window.open(
+        typeof to === 'string' ? to : createPath(to as Partial<Path>),
+        '_blank',
+        'noopener'
+      );
+    else if (type === 'href' && typeof to === 'string') window.location.href = to;
+    else navigate(to as To);
   };
 
   // ---- clicks: with Inspect the node menu opens; any other action acts on the click at once, with no menu and no selection
@@ -201,11 +227,25 @@ export function TreeCard({
       return e.node === 0 && !e.isTip && !e.collapsed ? rootItems() : null;
     if (clickAction !== 'inspect') return null;
     const shownRoot = e.node === 0; // the root of what is shown: the tree's, or the clade shown alone
-    const key = match(e.node).key;
-    const taxon: NodeMenuItem[] =
-      key === undefined
-        ? []
-        : [{ id: 'taxon', label: 'Open taxon page', onSelect: () => openTaxon(String(key)) }];
+    const { key, issues } = match(e.node);
+    const taxon: NodeMenuItem[] = [];
+    if (key !== undefined) {
+      const taxonPage = taxonLink(String(key));
+      const occurrencePage = occurrenceLink(String(key));
+      if (taxonPage.to)
+        taxon.push({
+          id: 'taxon',
+          label: 'Open taxon page',
+          hint: issues.length ? issues.join(', ') : undefined, // drawn as a chip (treeCard.css)
+          onSelect: () => visit(taxonPage),
+        });
+      if (occurrencePage.to)
+        taxon.push({
+          id: 'occurrences',
+          label: 'Search occurrences',
+          onSelect: () => visit(occurrencePage),
+        });
+    }
     const expand = {
       id: 'expand',
       label: 'Expand',
@@ -265,7 +305,7 @@ export function TreeCard({
   const tooltip = (e: TreeNodeEvent) => {
     const v = editor.toTree(e.node);
     if (e.run || v < 0) return null;
-    const { name, key } = match(e.node);
+    const { name, key, issues } = match(e.node);
     const own = e.isTip ? tree.labels[v] : splitInternalLabel(tree.labels[v]).name;
     return (
       <div className="g-text-sm">
@@ -273,6 +313,18 @@ export function TreeCard({
         {own && own !== String(name) && <div className="g-text-slate-500">{original(own)}</div>}
         {!e.isTip && <div className="g-text-slate-500">{e.tipCount.toLocaleString('en')} tips</div>}
         {key !== undefined && <div className="g-text-slate-500">Taxon key: {String(key)}</div>}
+        {issues.length > 0 && (
+          <div className="g-mt-1 g-flex g-flex-wrap g-gap-1">
+            {issues.map((i) => (
+              <span
+                key={i}
+                className="g-rounded-full g-bg-amber-100 g-px-2 g-text-xs g-text-amber-800"
+              >
+                {i}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     );
   };
@@ -329,10 +381,13 @@ export function TreeCard({
   ];
 
   return (
-    <div
+    <Card
       ref={card}
       onKeyDown={onKeyDown}
-      className="g-relative g-overflow-hidden g-rounded-xl g-border g-border-slate-200 g-bg-white g-shadow-sm"
+      onClickCapture={(e) => {
+        newTab.current = e.metaKey || e.ctrlKey || e.shiftKey;
+      }}
+      className="g-relative g-overflow-hidden"
       // the canvas takes the pane's grey as its background
       style={{ '--phylo-background': '#f8fafc' } as React.CSSProperties}
     >
@@ -490,6 +545,6 @@ export function TreeCard({
           </button>
         </div>
       )}
-    </div>
+    </Card>
   );
 }
