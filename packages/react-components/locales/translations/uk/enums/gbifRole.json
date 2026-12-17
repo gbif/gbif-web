@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "",
     "NODE_MANAGER": "Керівник осередку",
-    "NODE_STAFF": "Співробітники осередку"
+    "NODE_STAFF": "Співробітники осередку",
+    "GRSCICOLL_EDITOR": ""
   }
 }
