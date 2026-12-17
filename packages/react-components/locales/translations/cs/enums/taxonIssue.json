@@ -24,5 +24,6 @@
   "HOMOTYPIC_CONSOLIDATION": "Homotypická konsolidace",
   "MULTIPLE_BASIONYMS": "Více basionymů",
   "PUBLISHED_YEAR_CONFLICT": "Rozpor v roce vydání",
-  "NO_SPECIES_INCLUDED": "Nezahrnuty žádné druhy"
+  "NO_SPECIES_INCLUDED": "Nezahrnuty žádné druhy",
+  "MATCHING_AMBIGUOUS": "Nejednoznačná shoda"
 }
