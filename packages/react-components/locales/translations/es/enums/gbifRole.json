@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "Jefe de delegación suplente",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "Contacto administrativo del Jefe de Delegación",
     "NODE_MANAGER": "Administrador del nodo",
-    "NODE_STAFF": "Personal del nodo"
+    "NODE_STAFF": "Personal del nodo",
+    "GRSCICOLL_EDITOR": ""
   }
 }

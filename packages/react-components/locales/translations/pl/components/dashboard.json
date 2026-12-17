@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Liczba stwierdzeń",
   "addNew": "Nowe",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "Usuń pustą grupę",
   "newGroup": "Dodaj nową grupę",
   "invalidLayoutWarning": "Układ został stworzony z myślą o większym ekranie.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "Gatunki sklasyfikowane jako bliskie zagrożenia (NT) lub gatunki o wyższym ryzyku zgodnie z Czerwoną listą gatunków zagrożonych IUCN.",
   "metricsFromGbifData": "Te miary są oparte na danych udostępnionych przez GBIF",
   "notVocabularyWarning": "Współfinansowany przez",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Współfinansowany przez",
+  "taxonRankCounts": "",
   "showMoreInfo": "",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "Zliczenie",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "Inne",
+    "noValue": "",
+    "total": "Ogółem",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "Szerokość geograficzna",
+      "longitude": "Długość geograficzna"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",

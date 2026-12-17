@@ -186,6 +186,190 @@
         "create": "Créer",
         "edit": "Modifier"
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "Démarrer une nouvelle validation",
+      "coreRowType": "Type de ligne du coeur",
+      "description": "Le validateur de données GBIF est un service qui permet à n’importe qui avec un jeu de données pertinent pour GBIF de recevoir un rapport sur la rectitude syntaxique et la validité du contenu figurant dans le jeu de données.",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "Le fichier n’a pas pu être traité, ou il peut être manquant si vous aviez fourni une URL.",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "Type de fichier non pris en charge. Le fichier n’a pas pu être traité."
+      },
+      "fetchFileFromLocation": "Récupérer le fichier depuis sa localisation",
+      "fileFormat": {
+        "title": "Format de fichier",
+        "DWCA": "Archive Darwin Core",
+        "TABULAR": "Fichier tabulaire (.csv, .tsv)",
+        "SPREADSHEET": "Tableur (.xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "Certains problèmes ont été détectés par le validateur :",
+      "fileHasNoIssues": "Aucun problème dans le fichier",
+      "fileSize": "Taille du fichier",
+      "fileSizeLimit": "Taille maximale du fichier : 100 Mo",
+      "fileType": {
+        "EXTENSION": {
+          "title": "Extensions"
+        },
+        "METADATA": {
+          "description": "Métadonnées décrivant les données en EML (Ecological Metadata Language)",
+          "title": "Document de métadonnées"
+        },
+        "META_DESCRIPTOR": {
+          "description": "Annotation sémantique décrivant la structure des données (fichiers, colonnes, etc.)",
+          "title": "Descripteur de Meta"
+        },
+        "title": "Type de ligne"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "Le fichier peut être indexé par GBIF",
+      "interpretedCounts": {
+        "indexed": "Nombre d'enregistrements indexés"
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "Catégorie",
+        "issue": "Problème",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "Aucun problème trouvé",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "Le fichier ne peut être indexé par GBIF",
+      "numberOfLines": "Nombre de lignes",
+      "or": "ou",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "Sélectionner un fichier",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "Statut",
+        "SUBMITTED": "Envoi du fichier",
+        "ACCEPTED": "La validation a commencé",
+        "RUNNING": "Validation en cours",
+        "FINISHED": "Validation terminée",
+        "FAILED": "La validation a échoué. Veuillez vérifier le type de fichier, ou si vous avez soumis une url, veuillez vérifier que le fichier existe à l’emplacement.",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "Soumettre",
+      "summary": "",
+      "tabs": {
+        "metadata": "Les métadonnées",
+        "myValidations": "",
+        "newValidation": "Nouvelle validation",
+        "report": "Rapport"
+      },
+      "termsFrequency": {
+        "count": "Compte",
+        "interpreted": "Interprété",
+        "percentage": "Pourcentage",
+        "term": "Terme",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "Rapport de validation",
+      "category": {
+        "RESOURCE_STRUCTURE": "Structure de la ressource",
+        "RESOURCE_INTEGRITY": "Intégrité de la ressource",
+        "RECORD_STRUCTURE": "Structure de l'enregistrement",
+        "OCC_INTERPRETATION_BASED": "Interprétation d'occurrence GBIF",
+        "METADATA_CONTENT": "Contenu de métadonnées",
+        "CLB_INTERPRETATION_BASED": "Interprétation de taxon GBIF"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "Archive Darwin Core non-lisible",
+        "DWCA_META_XML_NOT_FOUND": "Fichier Meta.xml introuvable",
+        "DWCA_META_XML_SCHEMA": "Échec du schéma de validation du Meta.xml",
+        "RECORD_IDENTIFIER_NOT_FOUND": "Aucun identifiant d'enregistrement n'a été trouvé au sein du fichier",
+        "CORE_ROWTYPE_UNDETERMINED": "Aucun rowType n'a pu être trouvé ou déterminé",
+        "EML_NOT_FOUND": "Aucun document EML n'a été trouvé",
+        "EML_GBIF_SCHEMA": "Le document EML n'est pas valide par rapport au schéma",
+        "UNKNOWN_ROWTYPE": "Le rowType utilisé pour le coeur/extension est inconnu",
+        "REQUIRED_TERM_MISSING": "Un terme requis pour le coeur/extension est manquant",
+        "COLUMN_MISMATCH": "Incompatibilité de colonne",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "Violation du référentiel d'intégrité de l'enregistrement",
+        "UNKNOWN_TERM": "Terme inconnu",
+        "DUPLICATED_TERM": "Terme dupliqué",
+        "TITLE_MISSING_OR_TOO_SHORT": "Le titre du jeu de données est manquant ou trop court",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "Le créateur de la ressource est manquant ou incomplet",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "La description du jeu de données est manquant ou trop court",
+        "LICENSE_MISSING_OR_UNKNOWN": "La licence ne peut pas être analysée, n’est pas pris en charge par le GBIF ou est simplement absente",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "Enregistrement non-identifié de manière unique",
+        "UNREADABLE_SECTION_ERROR": "Erreur de section non-lisible",
+        "UNHANDLED_ERROR": "Erreur inattendue",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "Téléversement de l'archive",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }

@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "Zástupce vedoucího delegace",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "Vedoucí delegace, administrativní kontakt",
     "NODE_MANAGER": "Správce uzlu",
-    "NODE_STAFF": "Zaměstnanci uzlu"
+    "NODE_STAFF": "Zaměstnanci uzlu",
+    "GRSCICOLL_EDITOR": ""
   }
 }

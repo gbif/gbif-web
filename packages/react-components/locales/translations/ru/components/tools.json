@@ -186,6 +186,190 @@
         "create": "Создать",
         "edit": "Редактировать"
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "Начать новую проверку",
+      "coreRowType": "Тип строки в соответствии с ядром стандарта",
+      "description": "Валидатор данных GBIF - это сервис, который позволяет любому обладателю соответствующего GBIF набора данных получить отчёт о синтаксической правильности и валидности содержимого набора данных.",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "Файл не может быть обработан, или он может отсутствовать, если указан URL-адрес.",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "Неподдерживаемый тип файла. Файл не может быть обработан."
+      },
+      "fetchFileFromLocation": "Извлечь файл из местоположения",
+      "fileFormat": {
+        "title": "Формат файла",
+        "DWCA": "Архив Darwin Core",
+        "TABULAR": "Табличный Файл (.csv, .tsv)",
+        "SPREADSHEET": "Таблица (.xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "В результате проверки были обнаружены некоторые проблемы:",
+      "fileHasNoIssues": "Фай не содержит некорректных сведений",
+      "fileSize": "Размер файла",
+      "fileSizeLimit": "Максимальный размер файла: 100 mb",
+      "fileType": {
+        "EXTENSION": {
+          "title": "Расширения"
+        },
+        "METADATA": {
+          "description": "Метаданные, описывающие данные в EML (язык экологических метаданных)",
+          "title": "Документ с метаданными"
+        },
+        "META_DESCRIPTOR": {
+          "description": "Семантическая аннотация, описывающая структуру данных (файлы, столбцы, и т. д.)",
+          "title": "Мета-дескриптор"
+        },
+        "title": "Тип строк"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "Этот файл может быть проиндексирован GBIF",
+      "interpretedCounts": {
+        "indexed": "Число проиндексированных записей"
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "Замечание",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "Проблемы не найдены",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "Этот файл не может быть проиндексирован GBIF",
+      "numberOfLines": "Количество строк",
+      "or": "или",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "Выберите файл",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "Статус",
+        "SUBMITTED": "Отправка файла",
+        "ACCEPTED": "Проверка началась",
+        "RUNNING": "Проверка в прогрессе",
+        "FINISHED": "Проверка завершена",
+        "FAILED": "Проверка не удалась. Пожалуйста, проверьте тип файла, или если вы ввели Url-адрес, пожалуйста, проверьте, что файл существует в указанном месте.",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "Отправить",
+      "summary": "",
+      "tabs": {
+        "metadata": "Метаданные",
+        "myValidations": "",
+        "newValidation": "Новая проверка",
+        "report": "Отчет"
+      },
+      "termsFrequency": {
+        "count": "Количество",
+        "interpreted": "Интерпретировано",
+        "percentage": "Процент",
+        "term": "Термин",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "Отчёт о проверке",
+      "category": {
+        "RESOURCE_STRUCTURE": "Структура ресурса",
+        "RESOURCE_INTEGRITY": "Целостность ресурса",
+        "RECORD_STRUCTURE": "Структура Записи",
+        "OCC_INTERPRETATION_BASED": "Интерпретация Находки в GBIF",
+        "METADATA_CONTENT": "Метаданные",
+        "CLB_INTERPRETATION_BASED": "По таксономии GBIF"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "Архив Darwin Core не читается",
+        "DWCA_META_XML_NOT_FOUND": "Файл meta.xml не найден",
+        "DWCA_META_XML_SCHEMA": "Сбой проверки схемы meta.xml",
+        "RECORD_IDENTIFIER_NOT_FOUND": "Идентификатор записи не был найден в файле",
+        "CORE_ROWTYPE_UNDETERMINED": "ТипСтроки не может быть найден или определён",
+        "EML_NOT_FOUND": "Документ EML не найден",
+        "EML_GBIF_SCHEMA": "Документ EML не проверяется по схеме",
+        "UNKNOWN_ROWTYPE": "Типстроки, используемый для ядра/расширения, неизвестен",
+        "REQUIRED_TERM_MISSING": "Требуемый термин для ядра стандарта или его расширения отсутствует",
+        "COLUMN_MISMATCH": "Несоответствие столбцов",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "Нарушение ссылочной целостности записи",
+        "UNKNOWN_TERM": "Неизвестный термин",
+        "DUPLICATED_TERM": "Дублирование терминов",
+        "TITLE_MISSING_OR_TOO_SHORT": "Название набора данных отсутствует или слишком короткое",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "Создатель ресурса отсутствует или является неполным",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "Описание набора данных отсутствует или слишком короткое",
+        "LICENSE_MISSING_OR_UNKNOWN": "Лицензия не может быть проанализирована, не поддерживается GBIF или просто отсутствует",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "Запись не идентифицирована однозначно",
+        "UNREADABLE_SECTION_ERROR": "Ошибка чтения раздела",
+        "UNHANDLED_ERROR": "Необработанная ошибка",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "Выгрузка архива",
+          "FINISHED": "Архив выгружен",
+          "PENDING": "Выгрузить архив",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }

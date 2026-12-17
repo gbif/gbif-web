@@ -186,6 +186,190 @@
         "create": "Utwórz",
         "edit": "Edytuj"
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "Rozpocznij nową walidację",
+      "coreRowType": "Kluczowy typ wiersza",
+      "description": "Walidator danych GBIF to usługa umożliwiająca każdej osobie dysponującej zbiorem danych będących obiektem zainteresowania GBIF otrzymanie raportu dotyczącego poprawności składniowej i zawartości zebranej w zbiorze danych.",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "Nie można przetworzyć pliku lub może go brakować, jeśli podano adres URL.",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "Nieobsługiwany typ pliku. Plik nie mógł zostać przetworzony."
+      },
+      "fetchFileFromLocation": "Pobierz plik z lokalizacji",
+      "fileFormat": {
+        "title": "Format pliku",
+        "DWCA": "Darwin Core Archive",
+        "TABULAR": "Plik tabelaryczny (.csv, .tsv)",
+        "SPREADSHEET": "Arkusz kalkulacyjny (.xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "Walidator wykrył następujące problemy:",
+      "fileHasNoIssues": "Nie znaleziono problemów w pliku",
+      "fileSize": "Rozmiar pliku",
+      "fileSizeLimit": "Limit rozmiaru pliku: 100 mb",
+      "fileType": {
+        "EXTENSION": {
+          "title": "Rozszerzenia"
+        },
+        "METADATA": {
+          "description": "Metadane opisujące dane w EML (Ecological Metadata Language)",
+          "title": "Zbiór metadanych"
+        },
+        "META_DESCRIPTOR": {
+          "description": "Adnotacja semantyczna opisująca strukturę danych (pliki, kolumny itp.)",
+          "title": "Meta deskryptor"
+        },
+        "title": "Typ wiersza"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "Plik może być zindeksowany przez GBIF",
+      "interpretedCounts": {
+        "indexed": "Liczba zindeksowanych rekordów"
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "Problem",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "Nie znaleziono problemów",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "Plik nie może być zindeksowany przez GBIF",
+      "numberOfLines": "Liczba linii",
+      "or": "lub",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "Wybierz plik",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "Status",
+        "SUBMITTED": "Wysyłanie pliku",
+        "ACCEPTED": "Walidacja rozpoczęta",
+        "RUNNING": "Walidacja w toku",
+        "FINISHED": "Walidacja zakończona",
+        "FAILED": "Weryfikacja się nie powiodła. Sprawdź rodzaj pliku, lub jeśli udostępniasz adres URL, sprawdź, czy podany plik istnieje w tej lokalizacji.",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "Wyślij",
+      "summary": "",
+      "tabs": {
+        "metadata": "Metadane",
+        "myValidations": "",
+        "newValidation": "Nowa walidacja",
+        "report": "Raport"
+      },
+      "termsFrequency": {
+        "count": "Zliczenie",
+        "interpreted": "Zinterpretowany",
+        "percentage": "Procent",
+        "term": "Pojęcie",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "Raport walidacji",
+      "category": {
+        "RESOURCE_STRUCTURE": "Struktura zasobów",
+        "RESOURCE_INTEGRITY": "Integralność zasobów",
+        "RECORD_STRUCTURE": "Struktura rekordów",
+        "OCC_INTERPRETATION_BASED": "Interpretacja wystąpień GBIF",
+        "METADATA_CONTENT": "Zawartość metadanych",
+        "CLB_INTERPRETATION_BASED": "Interpretacja taksonów GBIF"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "Darwin Core Archive nieczytelny",
+        "DWCA_META_XML_NOT_FOUND": "Nie znaleziono pliku Meta.xml ",
+        "DWCA_META_XML_SCHEMA": "Nie powiodła się walidacja schematu Meta.xml",
+        "RECORD_IDENTIFIER_NOT_FOUND": "Nie znaleziono identyfikatora rekordu w pliku",
+        "CORE_ROWTYPE_UNDETERMINED": "Nie można znaleźć ani określić 'rowType' ",
+        "EML_NOT_FOUND": "Nie znaleziono dokumentu EML",
+        "EML_GBIF_SCHEMA": "Dokument EML nie jest weryfikowany względem schematu",
+        "UNKNOWN_ROWTYPE": "Termin 'rowType' użyty dla rdzenia/rozszerzenia jest nieznany",
+        "REQUIRED_TERM_MISSING": "Brak wymaganego terminu dla rdzenia/rozszerzenia",
+        "COLUMN_MISMATCH": "Niezgodność kolumn",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "Naruszenie integralności referencyjnej rekordu",
+        "UNKNOWN_TERM": "Pojęcie nieznane",
+        "DUPLICATED_TERM": "Pojęcie zduplikowane",
+        "TITLE_MISSING_OR_TOO_SHORT": "Brak tytułu bazy danych lub jest on zbyt krótki",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "Brak twórcy zasobu lub jest on niekompletny",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "Brak opisu bazy danych lub jest on zbyt krótki",
+        "LICENSE_MISSING_OR_UNKNOWN": "Licencji nie można przeanalizować, nie jest ona obsługiwana przez GBIF lub po prostu jej brakuje",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "Rekord nie został jednoznacznie zidentyfikowany",
+        "UNREADABLE_SECTION_ERROR": "Błąd sekcji nieczytelnej",
+        "UNHANDLED_ERROR": "Nieoczekiwany błąd",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "Archiwum przesyłane",
+          "FINISHED": "Archiwum przesłane",
+          "PENDING": "Prześlij archiwum",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }

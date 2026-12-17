@@ -95,5 +95,6 @@
   "VERNACULAR_NAME_INVALID": "至少有一個附加到此名稱使用的普通名延伸集紀錄為無效。",
   "DESCRIPTION_INVALID": "至少有一個附加到此名稱使用的描述延伸集紀錄為無效。",
   "REFERENCES_URI_INVALID": "給定 dc: 參考資料的 url 無效。",
-  "UNHANDLED_ERROR": "發生未處理的錯誤"
+  "UNHANDLED_ERROR": "發生未處理的錯誤",
+  "REPL_ENCLOSING_QUOTE": "移除名稱中的引號"
 }

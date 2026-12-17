@@ -186,6 +186,190 @@
         "create": "",
         "edit": ""
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "",
+      "coreRowType": "",
+      "description": "",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": ""
+      },
+      "fetchFileFromLocation": "",
+      "fileFormat": {
+        "title": "Bestandsformaat",
+        "DWCA": "Darwin Core Archief",
+        "TABULAR": "",
+        "SPREADSHEET": "",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "",
+      "fileHasNoIssues": "Geen problemen in het bestand gevonden",
+      "fileSize": "Bestandsgrootte",
+      "fileSizeLimit": "",
+      "fileType": {
+        "EXTENSION": {
+          "title": "Extensies"
+        },
+        "METADATA": {
+          "description": "",
+          "title": "Metadata document"
+        },
+        "META_DESCRIPTOR": {
+          "description": "",
+          "title": ""
+        },
+        "title": "Rij type"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "",
+      "interpretedCounts": {
+        "indexed": ""
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "Geen problemen gevonden",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "",
+      "numberOfLines": "",
+      "or": "of",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "Bestand selecteren",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "Status",
+        "SUBMITTED": "Bestand aan het versturen",
+        "ACCEPTED": "Validatie begonnen",
+        "RUNNING": "Validatie in uitvoering",
+        "FINISHED": "Validatie voltooid",
+        "FAILED": "",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "Indienen",
+      "summary": "",
+      "tabs": {
+        "metadata": "Metadata",
+        "myValidations": "",
+        "newValidation": "Nieuwe validatie",
+        "report": ""
+      },
+      "termsFrequency": {
+        "count": "",
+        "interpreted": "",
+        "percentage": "Percentage",
+        "term": "",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "Validatie rapport",
+      "category": {
+        "RESOURCE_STRUCTURE": "",
+        "RESOURCE_INTEGRITY": "",
+        "RECORD_STRUCTURE": "",
+        "OCC_INTERPRETATION_BASED": "",
+        "METADATA_CONTENT": "Metadata context",
+        "CLB_INTERPRETATION_BASED": ""
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "Darwin Core Archief onleesbaar",
+        "DWCA_META_XML_NOT_FOUND": "Meta.xml bestand niet gevonden",
+        "DWCA_META_XML_SCHEMA": "",
+        "RECORD_IDENTIFIER_NOT_FOUND": "",
+        "CORE_ROWTYPE_UNDETERMINED": "",
+        "EML_NOT_FOUND": "Geen EML-document kon gevonden worden. ",
+        "EML_GBIF_SCHEMA": "",
+        "UNKNOWN_ROWTYPE": "",
+        "REQUIRED_TERM_MISSING": "",
+        "COLUMN_MISMATCH": "",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "",
+        "UNKNOWN_TERM": "Onbekende term",
+        "DUPLICATED_TERM": "Gedupliceerde term",
+        "TITLE_MISSING_OR_TOO_SHORT": "De titel van de dataset is niet aanwezig of te kort. ",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "",
+        "LICENSE_MISSING_OR_UNKNOWN": "",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "",
+        "UNREADABLE_SECTION_ERROR": "",
+        "UNHANDLED_ERROR": "Fout niet afgehandeld",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "Archief aan het uploaden",
+          "FINISHED": "Archief geüpload",
+          "PENDING": "Archief uploaden",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }

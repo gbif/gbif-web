@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Antal observationer",
   "addNew": "Ny",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "Fjern tom gruppe",
   "newGroup": "Tilføj ny gruppe",
   "invalidLayoutWarning": "Layoutet blev lavet til en større skærm.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "Arter som er kategoriseret som Næsten truet (NT) eller i højere risiko i følge IUCN Rødliste over truede arter.",
   "metricsFromGbifData": "Disse nøgletal er baseret på data, der er delt via GBIF",
   "notVocabularyWarning": "Ikke-fortolket felt. Det samme koncept kan forekomme med flere stavemåder.",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Taksonomisk opdeling",
+  "taxonRankCounts": "",
   "showMoreInfo": "Vis mere information",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "",
+    "noValue": "",
+    "total": "I alt",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "Breddegrad",
+      "longitude": "Længdegrad"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "Hver række angiver antallet af forekomstoptegnelser, der har en bestemt egenskab, blandt alle optegnelser, der matcher det aktuelle filter. Søjlen viser den samme andel.",

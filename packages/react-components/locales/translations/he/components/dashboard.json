@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "מספר תצפיות",
   "addNew": "חדש",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "הסר קבוצה ריקה",
   "newGroup": "הוסף קבוצה חדשה",
   "invalidLayoutWarning": "הפריסה נבנתה למסך גדול יותר.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "",
   "metricsFromGbifData": "מדדים אלה מבוססים על רשומות ששותפו דרך GBIF",
   "notVocabularyWarning": "מומן במשותף על ידי",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "מומן במשותף על ידי",
+  "taxonRankCounts": "",
   "showMoreInfo": "",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "",
+    "noValue": "",
+    "total": "",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "קו רוחב",
+      "longitude": "קו אורך"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",

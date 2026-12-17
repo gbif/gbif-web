@@ -98,5 +98,7 @@
   "VERNACULAR_NAME_INVALID": "Al menos un registro de la extensión de nombre vernáculo adjunto a este uso de nombre no es válido.",
   "DESCRIPTION_INVALID": "Al menos un registro de la extensión de descripción adjunto al uso de este nombre no es válido.",
   "REFERENCES_URI_INVALID": "Un uri inválido es dado para dc:references.",
-  "UNHANDLED_ERROR": "Se produjo un error no controlado"
+  "UNHANDLED_ERROR": "Se produjo un error no controlado",
+  "LC_MONOMIAL": "Coincidencia de monomios en minúsculas",
+  "REPL_ENCLOSING_QUOTE": "Se eliminaron las comillas que envolvían el nombre"
 }

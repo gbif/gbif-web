@@ -138,5 +138,6 @@
   "MISSING_AUTHORSHIP": "Falta la autoría",
   "MISSPELLING_CONSOLIDATION": "Consolidación de errores ortográficos",
   "BAD_BASIONYM_AUTHORSHIP": "Autoría del basónimo incorrecta",
-  "DISTRIBUTION_GAZETTEER_CONFLICT": "Conflicto en el nomenclátor geográfico de distribución"
+  "DISTRIBUTION_GAZETTEER_CONFLICT": "Conflicto en el nomenclátor geográfico de distribución",
+  "MATCHING_AMBIGUOUS": "Coincidencia ambigua"
 }

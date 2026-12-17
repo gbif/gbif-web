@@ -7,5 +7,6 @@
   "CLASSIFICATION_NOT_APPLIED": "Klasyfikacja niezastosowana",
   "VERNACULAR_NAME_INVALID": "Niepoprawna nazwa lokalna",
   "DISTRIBUTION_INVALID": "Niepoprawna dystrybucja",
-  "NO_SPECIES_INCLUDED": "Brak wspomnianych gatunków"
+  "NO_SPECIES_INCLUDED": "Brak wspomnianych gatunków",
+  "MATCHING_AMBIGUOUS": "Niejednoznaczne dopasowanie"
 }

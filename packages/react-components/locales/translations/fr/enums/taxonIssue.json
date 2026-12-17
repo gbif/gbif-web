@@ -72,5 +72,6 @@
   "DISTRIBUTION_INVALID": "Distribution non valide",
   "DISTRIBUTION_AREA_INVALID": "Aire de distribution non valide",
   "DISTRIBUTION_STATUS_INVALID": "Statut de distribution non valide",
-  "NO_SPECIES_INCLUDED": "Aucune espèce incluse"
+  "NO_SPECIES_INCLUDED": "Aucune espèce incluse",
+  "MATCHING_AMBIGUOUS": "Correspondance ambigüe"
 }

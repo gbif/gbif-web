@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Кількість знахідок",
   "addNew": "",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "",
   "newGroup": "",
   "invalidLayoutWarning": "",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "",
   "metricsFromGbifData": "Ці показники спираються на записи, що поширені GBIF",
   "notVocabularyWarning": "Фінансується спільно",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Фінансується спільно",
+  "taxonRankCounts": "",
   "showMoreInfo": "",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "Кількість",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "Інше",
+    "noValue": "",
+    "total": "Загалом",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "Широта",
+      "longitude": "Довгота"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",

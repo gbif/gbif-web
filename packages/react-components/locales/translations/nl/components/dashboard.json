@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Aantal gebeurtenissen",
   "addNew": "",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "",
   "newGroup": "",
   "invalidLayoutWarning": "",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "",
   "metricsFromGbifData": "",
   "notVocabularyWarning": "Co-Gefinancierd door",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Co-Gefinancierd door",
+  "taxonRankCounts": "",
   "showMoreInfo": "",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "Andere",
+    "noValue": "",
+    "total": "Totaal",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "Breedtegraad",
+      "longitude": "Lengtegraad"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",

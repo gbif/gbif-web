@@ -186,6 +186,190 @@
         "create": "",
         "edit": ""
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "إبدأ عملية تدقيق صحة جديدة",
+      "coreRowType": "نوع الصف الاساسي",
+      "description": "محقق بيانات المرفق العالمي لمعلومات التنوع الحيوي عبارة عن خدمة تجيز لأي شخص لديه مجموعة بيانات ذات صلة بالمرفق العالمي لمعلومات التنوع الحيوي من تلقي تقرير عن صحة قواعد النحو في اللغة وتقرير صلاحية المحتوى المدرج ضمن مجموعة البيانات.",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "تعذرت معالجة الملف، أو قد يكون مفقوداً إذا قمت بتوفير عنوان URL.",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "نوع الملف غير مدعوم. لم يكن بالامكان معالجة الملف."
+      },
+      "fetchFileFromLocation": "جلب الملف من الموقع",
+      "fileFormat": {
+        "title": "صيفة الملف",
+        "DWCA": "ارشيف داروين الاساسي",
+        "TABULAR": "ملف جدولي (csv, .tsv.)",
+        "SPREADSHEET": "صفحة بيانات (xlsx.)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "بعض المشاكل تم كشفها من قبل المُتحقق:",
+      "fileHasNoIssues": "لم يتم العثور على مشاكل في الملف",
+      "fileSize": "",
+      "fileSizeLimit": "حدود حجم الملف: 100 ميغابايت",
+      "fileType": {
+        "EXTENSION": {
+          "title": "اللاحقات"
+        },
+        "METADATA": {
+          "description": "البيانات الوصفية التي تصف البيانات في EML (لغة بيانات وصفية بيئية)",
+          "title": "وثيقة بيانات وصفية"
+        },
+        "META_DESCRIPTOR": {
+          "description": "شروحات الدلالات اللفظية التي تصف كيف تمت هيكلة البيانات (الملفات، الأعمدة،  الخ)",
+          "title": "واصف التعريف"
+        },
+        "title": "نوع الصف"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "يمكن فهرسة الملف من قبل المرفق العالمي لمعلومات التنوع الحيوي",
+      "interpretedCounts": {
+        "indexed": ""
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "مشكلة",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "لا توجد مشاكل",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "لا يمكن فهرسة الملف من قبل المرفق العالمي لمعلومات التنوع الحيوي",
+      "numberOfLines": "عدد السطور",
+      "or": "أو",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "اختر ملف",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "الحالة",
+        "SUBMITTED": "إرسال ملف",
+        "ACCEPTED": "تم البدء بالتحقق",
+        "RUNNING": "التحقق جاري",
+        "FINISHED": " اكتمل التحقق",
+        "FAILED": "فشلت عملية التحقق. الرجاء التأكد من نوع الملف، أو إذا قمت بإرسال عنوان url، الرجاء التأكد من وجود الملف في الموقع.",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "تسليم",
+      "summary": "",
+      "tabs": {
+        "metadata": "بيانات وصفية",
+        "myValidations": "",
+        "newValidation": "تحقق جديد",
+        "report": "تقرير"
+      },
+      "termsFrequency": {
+        "count": "احصاء",
+        "interpreted": "فسرت",
+        "percentage": "النسبة المئوية",
+        "term": "مصطلح",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "تقرير تحقق",
+      "category": {
+        "RESOURCE_STRUCTURE": "بنية المورد",
+        "RESOURCE_INTEGRITY": "تكامل المورد",
+        "RECORD_STRUCTURE": "بنية السجل",
+        "OCC_INTERPRETATION_BASED": "تأويل التكرار ل GBIF",
+        "METADATA_CONTENT": "محتوي البيانات الوصفية",
+        "CLB_INTERPRETATION_BASED": "تأويل الوحدة التصنيفية في المرفق العالمي لمعلومات التنوع الحيوي"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "أرشيف داروين الأساسي غير قابل للقراءة",
+        "DWCA_META_XML_NOT_FOUND": "لم يتم العثور على ملف Meta-xml",
+        "DWCA_META_XML_SCHEMA": "فشل التحقق من مخطط Meta-xml",
+        "RECORD_IDENTIFIER_NOT_FOUND": "لم يتم العثور على معرف السجل ضمن الملف",
+        "CORE_ROWTYPE_UNDETERMINED": "لم يتم العثور او تحديد نوع السطر",
+        "EML_NOT_FOUND": "لم يتم العثور على وثيقة EML",
+        "EML_GBIF_SCHEMA": "مستند EML  لا يثبت صحة المخطط",
+        "UNKNOWN_ROWTYPE": "نوع السطر المستخدم ل المركز/الفرع مجهول",
+        "REQUIRED_TERM_MISSING": "المصطلح المطلوب للمركز/الفرع مفقود",
+        "COLUMN_MISMATCH": "عدم تطابق العمود",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "مخالفة السلامة المرجعية للسجل",
+        "UNKNOWN_TERM": "مصطلح غير معروف",
+        "DUPLICATED_TERM": "مصطلح مكرر",
+        "TITLE_MISSING_OR_TOO_SHORT": "عنوان مجموعة البيانات مفقود أو مختصر جداً",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "منشىء المورد مفقود أو غير مكتمل",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "توصيف مجموعة البيانات مفقود او مختصر جدا",
+        "LICENSE_MISSING_OR_UNKNOWN": "لا يمكن تحليل الرخصة، أو أنها غير مدعومة من قبل المرفق العالمي لمعلومات التنوع الحيوي أو أنها ببساطة مفقودة",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "السجل ليس معرفا بشكل مميز",
+        "UNREADABLE_SECTION_ERROR": "خطأ في القسم غير مقروء",
+        "UNHANDLED_ERROR": "",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }

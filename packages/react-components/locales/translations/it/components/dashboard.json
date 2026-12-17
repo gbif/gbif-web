@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "",
   "addNew": "",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "",
   "newGroup": "",
   "invalidLayoutWarning": "",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "",
   "metricsFromGbifData": "",
   "notVocabularyWarning": "Cofinanziato da",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Cofinanziato da",
+  "taxonRankCounts": "",
   "showMoreInfo": "",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "",
+    "noValue": "",
+    "total": "",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "",
+      "longitude": ""
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",

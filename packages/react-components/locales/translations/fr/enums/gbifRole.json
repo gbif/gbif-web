@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "Chef de délégation suppléant",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "Contact administratif du chef de délégation",
     "NODE_MANAGER": "Le responsable du point nodal",
-    "NODE_STAFF": "Le personnel du point nodal"
+    "NODE_STAFF": "Le personnel du point nodal",
+    "GRSCICOLL_EDITOR": ""
   }
 }

@@ -186,6 +186,190 @@
         "create": "Crear",
         "edit": "Editar"
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "Comenzar una nueva validación",
+      "coreRowType": "Tipo de filas del núcleo",
+      "description": "El validador de datos es un servicio que permite a cualquier persona, con un conjunto de datos relevante para GBIF, recibir un informe sobre la corrección sintáctica y la validez del contenido dentro del conjunto de datos.",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "El archivo no se pudo procesar, o puede estar perdido si ingresó una dirección URL.",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "Tipo no admitido de archivo. El archivo podría no ser procesado."
+      },
+      "fetchFileFromLocation": "Descargar archivo desde ubicación",
+      "fileFormat": {
+        "title": "Formato del archivo",
+        "DWCA": "Archivo Darwin Core",
+        "TABULAR": "Archivo de texto (.cvs, .tsv)",
+        "SPREADSHEET": "Hoja de cálculo (.xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "Nombre del archivo",
+      "fileHasIssues": "Algunos problemas fueron detectados por el validador:",
+      "fileHasNoIssues": "No se encontraron problemas en el archivo",
+      "fileSize": "Tamaño del archivo",
+      "fileSizeLimit": "Límite de tamaño del archivo: 100 mb",
+      "fileType": {
+        "EXTENSION": {
+          "title": "Extensiones"
+        },
+        "METADATA": {
+          "description": "Metadatos que describen los datos en EML (Lenguaje de Metadatos Ecológicos)",
+          "title": "Documento de metadatos"
+        },
+        "META_DESCRIPTOR": {
+          "description": "Anotación semántica que describe la estructura de los datos (archivos, columnas, etc.)",
+          "title": "Meta descriptor"
+        },
+        "title": "Tipo de fila"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "El archivo puede ser indexado por GBIF",
+      "interpretedCounts": {
+        "indexed": "Número de registros digitalizados"
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "Categoría",
+        "issue": "Problema/tema",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "No se han encontrado problemas",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "El archivo no puede ser indexado por GBIF",
+      "numberOfLines": "Número de líneas",
+      "or": "o",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "Seleccionar archivo",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "Estado",
+        "SUBMITTED": "Enviando documento",
+        "ACCEPTED": "La validación comezó",
+        "RUNNING": "Validación en progreso",
+        "FINISHED": "Validación completa",
+        "FAILED": "La validación falló. Por favor, compruebe el tipo de archivo o si envió una dirección URL, por favor, compruebe que el archivo existe en esa ubicación.",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "Enviar",
+      "summary": "",
+      "tabs": {
+        "metadata": "Metadatos",
+        "myValidations": "",
+        "newValidation": "Nueva validación",
+        "report": "Informe"
+      },
+      "termsFrequency": {
+        "count": "Conteo",
+        "interpreted": "Interpretado",
+        "percentage": "Porcentaje",
+        "term": "Término",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "Informe de validación",
+      "category": {
+        "RESOURCE_STRUCTURE": "Estructura del recurso",
+        "RESOURCE_INTEGRITY": "Integridad de los registros",
+        "RECORD_STRUCTURE": "Estructura del recurso",
+        "OCC_INTERPRETATION_BASED": "Interpretación de registro de GBIF",
+        "METADATA_CONTENT": "Contenido de metadatos",
+        "CLB_INTERPRETATION_BASED": "Interpretación taxonómica de GBIF"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "Archivo de Darwin Core ilegible",
+        "DWCA_META_XML_NOT_FOUND": "No se encontró el archivo Meta.xml",
+        "DWCA_META_XML_SCHEMA": "El esquema de validación de meta.xml falló",
+        "RECORD_IDENTIFIER_NOT_FOUND": "No se encontró ningún identificador de registro en el archivo",
+        "CORE_ROWTYPE_UNDETERMINED": "No se encontró o determinó un rowType",
+        "EML_NOT_FOUND": "No se encontró un documento EML",
+        "EML_GBIF_SCHEMA": "El documento EML no es compatible con el esquema",
+        "UNKNOWN_ROWTYPE": "El rowType utilizado para el núcleo/extensión es desconocido",
+        "REQUIRED_TERM_MISSING": "Falta un término requerido para el núcleo / extensión",
+        "COLUMN_MISMATCH": "Desajuste de columna",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "Violación de la integridad referencial del registro",
+        "UNKNOWN_TERM": "Término desconocido",
+        "DUPLICATED_TERM": "Término duplicado",
+        "TITLE_MISSING_OR_TOO_SHORT": "Título del conjunto de datos ausente o muy corto",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "El creador del recurso está ausente o incompleto",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "La descripción del conjunto de datos está ausente o es demasiado corta",
+        "LICENSE_MISSING_OR_UNKNOWN": "La licencia no puede ser analizada, no es compatible con GBIF o simplemente falta",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "Registro no identificado de forma única",
+        "UNREADABLE_SECTION_ERROR": "Error de sección ilegible",
+        "UNHANDLED_ERROR": "Error no controlado",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "Cargando archivo",
+          "FINISHED": "Archivo cargado",
+          "PENDING": "Subir archivo",
+          "FAILED": "No se pudo cargar",
+          "QUEUED": "Carga en cola"
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "Verificando el formato del archivo",
+          "FINISHED": "Formato del archivo verificado",
+          "PENDING": "Verificar el formato del archivo",
+          "FAILED": "No se ha podido verificar el formato del archivo.",
+          "QUEUED": "Verificación de archivo en cola",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "Extrayendo los datos",
+          "FINISHED": "Datos extraídos",
+          "PENDING": "Extraer datos",
+          "FAILED": "Extracción fallida",
+          "QUEUED": "Extracción en cola"
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "Interpretando los datos",
+          "FINISHED": "Datos interrpretados",
+          "PENDING": "Interpretar datos",
+          "FAILED": "Interpretación de datos fallida",
+          "QUEUED": "Interpretación de datos en cola"
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "Generando resumen",
+          "FINISHED": "",
+          "PENDING": "Generar resumen",
+          "FAILED": "Generación de resumen fallida",
+          "QUEUED": "Generación de resumen en cola"
+        }
+      }
     }
   }
 }

@@ -1,3 +1,22 @@
 {
-  "DATA_MANAGEMENT": "데이터 관리"
+  "AGRICULTURE": "농업",
+  "BIODIVERSITY_SCIENCE": "생물다양성 과학",
+  "BIOGEOGRAPHY": "생물지리학",
+  "CITIZEN_SCIENCE": "시민 과학",
+  "CLIMATE_CHANGE": "기후변화",
+  "CONSERVATION": "보전",
+  "DATA_MANAGEMENT": "데이터 관리",
+  "DATA_PAPER": "데이터 논문",
+  "ECOLOGY": "생태학",
+  "ECOSYSTEM_SERVICES": "생태계 서비스",
+  "EVOLUTION": "진화",
+  "FRESHWATER": "담수",
+  "HUMAN_HEALTH": "인류 보건",
+  "INVASIVES": "침입종",
+  "MARINE": "해양",
+  "PHYLOGENETICS": "계통발생학",
+  "SPECIES_DISTRIBUTIONS": "종 분포",
+  "INFRASTRUCTURE": "인프라",
+  "DNA": "DNA",
+  "TAXONOMY": "분류학"
 }

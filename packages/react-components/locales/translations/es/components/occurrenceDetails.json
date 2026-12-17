@@ -824,6 +824,9 @@
         "samplingEffortValue": "Valor del esfuerzo de muestreo",
         "samplingEffortUnit": "Unidad de esfuerzo de muestreo"
       }
+    },
+    "releve": {
+      "name": ""
     }
   }
 }

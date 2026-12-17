@@ -183,8 +183,192 @@
       "tooManyRows": "",
       "fileReadFailed": "",
       "tab": {
-        "create": "",
+        "create": "Erstellen",
         "edit": ""
+      }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "",
+      "coreRowType": "",
+      "description": "",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": ""
+      },
+      "fetchFileFromLocation": "",
+      "fileFormat": {
+        "title": "",
+        "DWCA": "",
+        "TABULAR": "",
+        "SPREADSHEET": "",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "",
+      "fileHasNoIssues": "",
+      "fileSize": "",
+      "fileSizeLimit": "",
+      "fileType": {
+        "EXTENSION": {
+          "title": ""
+        },
+        "METADATA": {
+          "description": "",
+          "title": ""
+        },
+        "META_DESCRIPTOR": {
+          "description": "",
+          "title": ""
+        },
+        "title": ""
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "",
+      "interpretedCounts": {
+        "indexed": ""
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "",
+      "numberOfLines": "",
+      "or": "",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "",
+        "SUBMITTED": "",
+        "ACCEPTED": "",
+        "RUNNING": "",
+        "FINISHED": "",
+        "FAILED": "",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "",
+      "summary": "",
+      "tabs": {
+        "metadata": "Metadaten",
+        "myValidations": "",
+        "newValidation": "",
+        "report": ""
+      },
+      "termsFrequency": {
+        "count": "",
+        "interpreted": "",
+        "percentage": "",
+        "term": "",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "",
+      "category": {
+        "RESOURCE_STRUCTURE": "",
+        "RESOURCE_INTEGRITY": "",
+        "RECORD_STRUCTURE": "",
+        "OCC_INTERPRETATION_BASED": "",
+        "METADATA_CONTENT": "",
+        "CLB_INTERPRETATION_BASED": ""
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "",
+        "DWCA_META_XML_NOT_FOUND": "",
+        "DWCA_META_XML_SCHEMA": "",
+        "RECORD_IDENTIFIER_NOT_FOUND": "",
+        "CORE_ROWTYPE_UNDETERMINED": "",
+        "EML_NOT_FOUND": "",
+        "EML_GBIF_SCHEMA": "",
+        "UNKNOWN_ROWTYPE": "",
+        "REQUIRED_TERM_MISSING": "",
+        "COLUMN_MISMATCH": "",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "",
+        "UNKNOWN_TERM": "",
+        "DUPLICATED_TERM": "",
+        "TITLE_MISSING_OR_TOO_SHORT": "",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "",
+        "LICENSE_MISSING_OR_UNKNOWN": "",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "",
+        "UNREADABLE_SECTION_ERROR": "",
+        "UNHANDLED_ERROR": "",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
       }
     }
   }

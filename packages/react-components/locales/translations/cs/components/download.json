@@ -53,8 +53,8 @@
     },
     "downloadOptions": {
       "title": "Možnosti stažení",
-      "chooseChecklist": "",
-      "chooseChecklistDescription": "",
+      "chooseChecklist": "Vyberte kontrolní seznam",
+      "chooseChecklistDescription": "Vyberte taxonomický kontrolní seznam pro organizaci názvů taxonů ve vašem stahování",
       "content": {
         "rawData": "Nezpracovaná data",
         "interpretedData": "Interpretovaná data",

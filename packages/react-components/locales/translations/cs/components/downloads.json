@@ -46,7 +46,7 @@
     "filterApplied": "Použitý filtr {DATE}",
     "query": "Dotaz",
     "rerunQuery": "Znovu spustit dotaz",
-    "complexPredicateWarning": "",
+    "complexPredicateWarning": "Predikát je příliš složitý na to, aby byl v uživatelském rozhraní převeden na běžné filtry. To se stane i v případě, že původní stažení použilo kontrolní seznam, který se již nepoužívá. Místo toho se zobrazí jako komplexní dotaz, který lze upravit jako JSON.",
     "postpone": "Odložení vymazání",
     "deleteDownload": "Smazat stažení",
     "tellUs": "Řekněte nám o použití",
@@ -67,7 +67,7 @@
     "downloadStarted": "Stahování bylo zahájeno a v současné době se zpracovává.",
     "downloadExpectTime": "Počítejte s tím, že stahování potrvá až 3 hodiny. Většina stahování bude dokončena do 15 minut.",
     "notificationEmailAddresses": "Jakmile budou výsledky připraveny, bude vám zaslán oznamovací e-mail s odkazem ke stažení na následující adresu: ",
-    "sqlGeneratedUsingPredicate": "",
+    "sqlGeneratedUsingPredicate": "Tento SQL dotaz byl vygenerován pomocí tohoto predikátu",
     "status": {
       "PREPARING": "Ve frontě",
       "SUSPENDED": "Pozastaveno",
@@ -75,10 +75,10 @@
       "CANCELLED": "Zrušeno",
       "KILLED": "Zabito"
     },
-    "usedChecklistKey": "",
+    "usedChecklistKey": "{checklistName} bylo použit k vyplnění taxonomických sloupců ve staženém souboru",
     "predicate": {
       "checklist": "Kontrolní seznam",
-      "tooManyLabelResolutions": "",
+      "tooManyLabelResolutions": "Zobrazení tohoto dotazu v čitelné podobě by vyžadovalo {count} vyhledávání štítků, překračující limit {max}. Pro snížení zátěže našich služeb je místo toho zobrazen jako raw JSON.",
       "joinDescriptions": {
         "and": "Všichni musí podat žádost",
         "or": "Alespoň jeden z nich musí splňovat podmínky",
@@ -90,7 +90,7 @@
       "isNotNull": "Je určeno",
       "isNull": "Není určeno",
       "within": "Souřadnice v rámci",
-      "geoDistance": "",
+      "geoDistance": "Vzdálenost od bodu",
       "keys": {
         "EVENT_ID": "ID události",
         "DECIMAL_LONGITUDE": "Desetinná zeměpisná délka",
@@ -99,7 +99,7 @@
         "DATASET_NAME": "Název datové sady",
         "GEOLOGICAL_TIME": "Geologický čas",
         "ISLAND": "Ostrov",
-        "INSTITUTION_KEY": "",
+        "INSTITUTION_KEY": "Instituce GRSciColl",
         "GADM_LEVEL_0_GID": "",
         "GADM_LEVEL_2_GID": "",
         "LATEST_AGE_OR_HIGHEST_STAGE": "Poslední věk nebo nejvyšší stupeň",
@@ -153,7 +153,7 @@
         "GADM_LEVEL_3_GID": "",
         "EARLIEST_AGE_OR_LOWEST_STAGE": "Nejstarší věk nebo nejnižší stupeň",
         "DEGREE_OF_ESTABLISHMENT": "Stupeň zavedení",
-        "DATASET_CATEGORY": "",
+        "DATASET_CATEGORY": "Kategorie datové sady",
         "DEPTH": "Hloubka",
         "RELATIVE_ORGANISM_QUANTITY": "Relativní množství organismů",
         "ORGANISM_ID": "ID organismu",
@@ -191,7 +191,7 @@
         "RECORD_NUMBER": "Číslo záznamu",
         "PUBLISHING_ORG": "Vydavatelská organizace",
         "PROGRAMME": "Program",
-        "COLLECTION_KEY": "",
+        "COLLECTION_KEY": "Sbírka GrSciColl",
         "LICENSE": "Licence",
         "LAST_INTERPRETED": "Poslední interpretace",
         "KINGDOM_KEY": "Říše",
@@ -265,21 +265,21 @@
   },
   "occurrenceDownloadFlow": {
     "back": "Zpět",
-    "slowDown": "",
-    "unableToCreateDownload": "",
-    "invalidDownloadRequest": "",
-    "notAuthorizedForDownload": "",
-    "downloadServiceUnavailable": "",
+    "slowDown": "Probíhá příliš mnoho souběžných stahování. Zkuste to prosím později.",
+    "unableToCreateDownload": "Nelze vytvořit odkaz ke stažení. Zkuste to prosím později.",
+    "invalidDownloadRequest": "Žádost o stažení byla zamítnuta jako neplatná. Zkontrolujte prosím svůj dotaz a zkuste to znovu.",
+    "notAuthorizedForDownload": "Abyste mohli vytvořit odkaz ke stažení, musíte být přihlášeni. Přihlaste se prosím a zkuste to znovu.",
+    "downloadServiceUnavailable": "Služba stahování je momentálně nedostupná. Zkuste to prosím později.",
     "backToFormatSelection": "Zpět na výběr formátu",
     "backToConfiguration": "Zpět na konfiguraci",
     "estimatedSize": "Rovná se {from}",
     "configure": "Konfigurovat",
-    "continueToTerms": "",
-    "downloadSummary": "",
-    "weAlsoSupport": "",
-    "sqlDownloadsLink": "",
+    "continueToTerms": "Pokračovat na Podmínky",
+    "downloadSummary": "Stáhnout shrnutí",
+    "weAlsoSupport": "Podporujeme také {link}",
+    "sqlDownloadsLink": "SQL stahování",
     "extensions": "Rozšíření",
-    "selectAdditionalExtensions": "",
+    "selectAdditionalExtensions": "Vyberte další datová rozšíření, která chcete zahrnout",
     "nExtensionsSelected": "",
     "selectAll": "Vybrat vše",
     "deselectAll": "Zrušit výběr",
@@ -288,59 +288,59 @@
     "csvDelimiter": "CSV oddělovač",
     "taxonomy": "Taxonomie",
     "tabDelimiter": "TAB",
-    "progressLabel": "",
+    "progressLabel": "Pokrok",
     "termsAndConditions": "Podmínky užití",
-    "reviewAndAccept": "",
-    "dataCitationTitle": "",
-    "dataCitationText": "",
-    "dataUseAgreementTitle": "",
-    "dataUseAgreementText": "",
-    "largeDownloadAcknowledgment": "",
-    "largeDownloadEstimatedSize": "",
-    "largeDownloadConnectionSpeed": "",
-    "largeDownloadDiskSpace": "",
-    "largeDownloadRowCount": "",
+    "reviewAndAccept": "Před stažením si prosím přečtěte a přijměte podmínky",
+    "dataCitationTitle": "Citace dat",
+    "dataCitationText": "Stažením těchto dat souhlasíte s tím, že:\n– budete dodržovat [pokyny pro citování](/citation-guidelines#occDataDownload) pro data zprostředkovaná organizací GBIF,\n– při citování nebo odkazování na tato data v jakékoli publikaci vždy uvedete DOI přidělené staženému souboru",
+    "dataUseAgreementTitle": "Smlouva o používání dat",
+    "dataUseAgreementText": "Stažením těchto dat potvrzujete, že jste si přečetli a přijali podmínky [smlouvy o používání dat](/terms/data-user)",
+    "largeDownloadAcknowledgment": "Potvrzení o stažení velkého souboru",
+    "largeDownloadEstimatedSize": "Odhadovaná velikost tohoto souboru ke stažení je {size}.",
+    "largeDownloadConnectionSpeed": "Při připojení k internetu o rychlosti {speed} Mb/s by stažení trvalo přibližně {time}.",
+    "largeDownloadDiskSpace": "Jakmile soubor stáhnete, budete k rozbalení dat potřebovat přibližně {size} volného místa na disku.",
+    "largeDownloadRowCount": "Datová sada obsahuje {count} datových řádků.",
     "largeDownloadExcelWarning": "Data nebude možné zobrazit ani analyzovat v aplikaci Excel nebo podobných aplikacích. Soubor dat této velikosti je obtížné analyzovat na běžném počítači. Pravděpodobně budete potřebovat přístup ke službě distribuovaných výpočtů nebo k nástrojům \"Big Data\".",
-    "termsStatus": "",
-    "createDownload": "",
-    "completeRequirements": "",
+    "termsStatus": "Stav podmínek",
+    "createDownload": "Vytvořit odkaz ke stažení",
+    "completeRequirements": "Pro pokračování prosím splňte všechny požadavky",
     "steps": {
       "quality": {
         "name": "Rovná se {from}",
-        "description": ""
+        "description": "Použít filtry kvality"
       },
       "filter": {
         "name": "Filtr",
-        "description": ""
+        "description": "Sestavte predikát filtru"
       },
       "sql": {
         "name": "SQL",
-        "description": ""
+        "description": "Napište dotaz v jazyce SQL"
       },
       "format": {
         "name": "Formát",
-        "description": ""
+        "description": "Vyberte formát souboru ke stažení"
       },
       "configure": {
         "name": "Konfigurovat",
-        "description": ""
+        "description": "Nastavení možností a polí"
       },
       "terms": {
         "name": "Podmínky",
-        "description": ""
+        "description": "Souhlasím s podmínkami a stáhnu si soubor"
       }
     },
     "downloadFormats": {
       "SIMPLE_CSV": {
-        "title": "",
-        "description": ""
+        "title": "Jednoduchá data o výskytu",
+        "description": "Jeden CSV soubor oddělený tabulátory se standardizovanými, interpretovanými daty výskytu."
       },
       "DWCA": {
         "title": "Archiv Darwin Core",
-        "description": ""
+        "description": "Více souborů (jádro, surové hodnoty, interpretovaná data, přípony) pro detailní nebo specializované použití. Stahování lze přizpůsobit výběrem konkrétních přípon."
       },
       "FASTA_ARCHIVE": {
-        "title": "",
+        "title": "Archiv FASTA",
         "description": ""
       },
       "SPECIES_LIST": {

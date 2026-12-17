@@ -186,6 +186,190 @@
         "create": "",
         "edit": ""
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "Розпочати нову валідацію",
+      "coreRowType": "Тип рядка ядра",
+      "description": "Валідатор даних GBIF – це сервіс, що дозволяє будь-кому з GBIF-відповідним набором даних отримати звіт про синтаксичну коректність і валідність вмісту цього набору даних.",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "Файл не може бути опрацьований або ж він відсутній, якщо ви надали URL.",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "Непідтримуваний тип файлу. Файл не може бути опрацьований."
+      },
+      "fetchFileFromLocation": "Завантажити файл з локації",
+      "fileFormat": {
+        "title": "Формат файлу",
+        "DWCA": "Архів Darwin Core",
+        "TABULAR": "Табульований файл (.csv, .tsv)",
+        "SPREADSHEET": "Електронна таблиця (.xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "В результаті перевірки були виявлені деякі проблеми:",
+      "fileHasNoIssues": "У файлі не знайдено проблем",
+      "fileSize": "",
+      "fileSizeLimit": "Максимальний розмір файлу: 100 МБ",
+      "fileType": {
+        "EXTENSION": {
+          "title": "Розширення"
+        },
+        "METADATA": {
+          "description": "Метадані, що описують дані в EML (Ecological Metadata Language)",
+          "title": "Документ з метаданими"
+        },
+        "META_DESCRIPTOR": {
+          "description": "Семантична анотація, що описує структуру даних (файли, стовпці тощо)",
+          "title": "Мета-дескриптор"
+        },
+        "title": "Тип рядка"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "Цей файл може бути проіндексований GBIF",
+      "interpretedCounts": {
+        "indexed": ""
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "Проблема",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "Проблем не знайдено",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "Цей файл не може бути проіндексований GBIF",
+      "numberOfLines": "Кількість рядків",
+      "or": "або",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "Вибрати файл",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "Статус",
+        "SUBMITTED": "Надсилання файлу",
+        "ACCEPTED": "Валідація розпочалася",
+        "RUNNING": "Валідація триває",
+        "FINISHED": "Валідацію завершено",
+        "FAILED": "Валідація не вдалася. Будь ласка, перевірте тип файлу або ж, якщо ви надали URL-адресу, перевірте чи файл існує за цією адресою.",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "Надіслати",
+      "summary": "",
+      "tabs": {
+        "metadata": "Метадані",
+        "myValidations": "",
+        "newValidation": "Нова валідація",
+        "report": "Звіт"
+      },
+      "termsFrequency": {
+        "count": "Кількість",
+        "interpreted": "Проінтерпретовано",
+        "percentage": "Відсоток",
+        "term": "Термін",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "Звіт про валідацію",
+      "category": {
+        "RESOURCE_STRUCTURE": "Структура ресурсу",
+        "RESOURCE_INTEGRITY": "Цілісність ресурсу",
+        "RECORD_STRUCTURE": "Структура запису",
+        "OCC_INTERPRETATION_BASED": "Інтерпретація знахідки GBIF",
+        "METADATA_CONTENT": "Вміст метаданих",
+        "CLB_INTERPRETATION_BASED": "Інтерпретація таксона GBIF"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "Архів Darwin Core не читається",
+        "DWCA_META_XML_NOT_FOUND": "Файл Meta.xml не знайдено",
+        "DWCA_META_XML_SCHEMA": "Помилка при валідації схеми Meta.xml",
+        "RECORD_IDENTIFIER_NOT_FOUND": "Ідентифікатор запису не знайдено у файлі",
+        "CORE_ROWTYPE_UNDETERMINED": "Не знайдено або не розпізнано rowType",
+        "EML_NOT_FOUND": "Документ EML не знайдено",
+        "EML_GBIF_SCHEMA": "Документ EML не проходить валідацію щодо схеми",
+        "UNKNOWN_ROWTYPE": "rowType, використаний для ядра/розширення невідомий",
+        "REQUIRED_TERM_MISSING": "Відсутній необхідний термін для ядра/розширення",
+        "COLUMN_MISMATCH": "Невідповідність стовпців",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "Цілісність посилання(ь) запису порушено",
+        "UNKNOWN_TERM": "Невідома термін",
+        "DUPLICATED_TERM": "Дубльований термін",
+        "TITLE_MISSING_OR_TOO_SHORT": "Назва набору даних відсутня або занадто коротка",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "Творець ресурсу відсутній або його відомості неповні",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "Опис набору даних відсутній або занадто короткий",
+        "LICENSE_MISSING_OR_UNKNOWN": "Ліцензія не може бути проаналізована, не підтримується GBIF або ж просто відсутня",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "Запис не ідентифіковано як унікальний",
+        "UNREADABLE_SECTION_ERROR": "Помилка зчитування розділу",
+        "UNHANDLED_ERROR": "",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }

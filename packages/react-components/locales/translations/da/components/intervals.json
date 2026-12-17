@@ -1,49 +1,49 @@
 {
   "description": {
-    "lt": "",
-    "lte": "",
-    "gt": "",
-    "gte": "",
-    "e": "",
-    "between": ""
+    "lt": "Mindre end {to}",
+    "lte": "Mindre eller lig {to}",
+    "gt": "Større end {from}",
+    "gte": "Større eller lige {from}",
+    "e": "Lig med {from}",
+    "between": "Fra {from} til {to}"
   },
   "compact": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "{from} til {to}",
+    "lt": "Under {to}",
+    "gt": "Over {from}",
+    "e": "{from}"
   },
   "compactMeters": {
-    "between": "",
+    "between": "{from}m to {to}m",
     "lt": "Under {to}m",
     "gt": "Over {from}m",
-    "e": ""
+    "e": "{from}m"
   },
   "compactBasePairs": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "{from} bp til {to} BP",
+    "lt": "Under {to} bp",
+    "gt": "Over {from} bp",
+    "e": "{from} bp"
   },
   "compactTime": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "{from} til {to}",
+    "lt": "Før {to}",
+    "gt": "Efter {from}",
+    "e": "{from}"
   },
   "geoTime": {
-    "between": "",
-    "lt": "",
-    "lte": "",
-    "gt": "",
-    "gte": "",
-    "e": ""
+    "between": "{from} til {to}",
+    "lt": "Før {to}",
+    "lte": "Før eller lig med {to}",
+    "gt": "Efter {from}",
+    "gte": "Efter eller lig {from}",
+    "e": "Inkluderer {from}"
   },
   "year": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": "",
+    "between": "År {from} til {to}",
+    "lt": "Før år {to}",
+    "gt": "Efter året {from}",
+    "e": "År er {from}",
     "select": {
       "equals": "Er",
       "between": "Mellem",
@@ -52,51 +52,51 @@
     }
   },
   "coordinateUncertainty": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "Koordinatusikkerhed {from}m to {to}m",
+    "lt": "Koordinatusikkerhed under {to}m",
+    "gt": "Koordinatusikkerhed over {from}m",
+    "e": "Koordinatusikkerhed er {from}m"
   },
   "depth": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "Dybde {from} til {to}",
+    "lt": "Dybde under {to}",
+    "gt": "Dybde over {from}",
+    "e": "Dybden er {from}"
   },
   "organismQuantity": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "Organismemængde {from} til {to}",
+    "lt": "Organismemængde under {to}",
+    "gt": "Organismemængde over {from}",
+    "e": "Organismemængde er {from}"
   },
   "sampleSizeValue": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "Indsamlingsstørrelseværdi er {from} til {to}",
+    "lt": "Indsamlingsstørrelseværdi er under {to}",
+    "gt": "Indsamlingsstørrelseværdi er over {from}",
+    "e": "Indsamlingsstørrelseværdi er {from}"
   },
   "relativeOrganismQuantity": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "Relativ organismemængde {from} til {to}",
+    "lt": "Relativ organismemængde under {to}",
+    "gt": "Relativ organismemængde over {from}",
+    "e": "Relativ organismemængde er {from}"
   },
   "elevation": {
-    "between": "",
-    "lt": "",
-    "gt": "",
-    "e": ""
+    "between": "Elevation {from} til {to}",
+    "lt": "Elevation under {to}",
+    "gt": "Elevation over {from}",
+    "e": "Elevation er {from}"
   },
   "geoDistance": {
-    "short": "",
-    "description": ""
+    "short": "Indenfor {distance} af {latitude},{longitude}",
+    "description": "Breddegrad {latitude}, længdegrad: {longitude}, afstand: {distance}"
   },
   "units": {
     "name": {
-      "km": "",
-      "m": "",
-      "mi": "",
-      "ft": ""
+      "km": "kilometer",
+      "m": "meter",
+      "mi": "mil",
+      "ft": "fødder"
     }
   }
 }

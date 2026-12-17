@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "Alternatywny przewodniczący delegacji",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "Kierownik delegacji kontakt administracyjny",
     "NODE_MANAGER": "Menedżer węzła",
-    "NODE_STAFF": "Pracownicy węzła"
+    "NODE_STAFF": "Pracownicy węzła",
+    "GRSCICOLL_EDITOR": ""
   }
 }

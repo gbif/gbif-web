@@ -1,1 +1,6 @@
-{}
+{
+  "StillImage": "정지 이미지",
+  "MovingImage": "움직이는 이미지",
+  "InteractiveResource": "인터랙티브 리소스",
+  "Sound": "소리"
+}

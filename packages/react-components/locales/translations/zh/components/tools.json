@@ -186,6 +186,190 @@
         "create": "",
         "edit": "编辑"
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "开始新的验证",
+      "coreRowType": "核心行类型",
+      "description": "GBIF数据验证器是一项数据服务。它允许任何有GBIF相关数据集的人接受数据集内内容的综合正确性和有效性的报告。",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "无法处理文件，或者如果您提供了URL，信息可能丢失。",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "不支持的文件类型。文件无法处理。"
+      },
+      "fetchFileFromLocation": "从位置获取文件",
+      "fileFormat": {
+        "title": "文件格式",
+        "DWCA": "达尔文核心（Darwin Core Archive）",
+        "TABULAR": "表格文件 (. csv,. tsv)",
+        "SPREADSHEET": "表格 (xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "文件名",
+      "fileHasIssues": "验证器检测到一些问题：",
+      "fileHasNoIssues": "在文档中未找到资料。",
+      "fileSize": "文件大小",
+      "fileSizeLimit": "文件大小限制：100 mb",
+      "fileType": {
+        "EXTENSION": {
+          "title": "扩展"
+        },
+        "METADATA": {
+          "description": "描述EML（生态元数据语言）数据的元数据",
+          "title": "元数据文档"
+        },
+        "META_DESCRIPTOR": {
+          "description": "描述数据结构的语义注释（文件、列等）",
+          "title": "元描述符"
+        },
+        "title": "行类型"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "GBIF 可为该文件编制索引",
+      "interpretedCounts": {
+        "indexed": "已编制索引的记录数量"
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "问题",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "没有发现资源",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "GBIF 无法为该文件编制索引",
+      "numberOfLines": "行数",
+      "or": "或",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "选择文件",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "状态",
+        "SUBMITTED": "正在发送文件",
+        "ACCEPTED": "验证已开始",
+        "RUNNING": "正在进行验证",
+        "FINISHED": "验证完成",
+        "FAILED": "验证失败。请检查文件类型。如您提交了 URL，请检查文件是否存在于该位置。",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "提交",
+      "summary": "",
+      "tabs": {
+        "metadata": "元数据",
+        "myValidations": "",
+        "newValidation": "新验证",
+        "report": "报告"
+      },
+      "termsFrequency": {
+        "count": "次数",
+        "interpreted": "解释",
+        "percentage": "百分比",
+        "term": "术语",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "校验报告",
+      "category": {
+        "RESOURCE_STRUCTURE": "资源结构",
+        "RESOURCE_INTEGRITY": "资源完整性",
+        "RECORD_STRUCTURE": "记录结构",
+        "OCC_INTERPRETATION_BASED": "GBIF出现记录解析",
+        "METADATA_CONTENT": "元数据内容",
+        "CLB_INTERPRETATION_BASED": "GBF分类群解释"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "无法读取达尔文核心集档案",
+        "DWCA_META_XML_NOT_FOUND": "找不到 meta. xml 文件",
+        "DWCA_META_XML_SCHEMA": "Meta.xml 格式验证失败",
+        "RECORD_IDENTIFIER_NOT_FOUND": "在文件中找不到记录识别码",
+        "CORE_ROWTYPE_UNDETERMINED": "找不到或无法确定列类型",
+        "EML_NOT_FOUND": "找不到 EML 文档",
+        "EML_GBIF_SCHEMA": "EML文件没通过格式进行验证",
+        "UNKNOWN_ROWTYPE": "核心集／延伸集的列类型未知",
+        "REQUIRED_TERM_MISSING": "缺少核心集／延伸集所需术语",
+        "COLUMN_MISMATCH": "列不匹配",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "违反记录参考的完整性",
+        "UNKNOWN_TERM": "未知术语",
+        "DUPLICATED_TERM": "重复的术语",
+        "TITLE_MISSING_OR_TOO_SHORT": "数据集的标题缺失或太短",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "资源创建者丢失或不完整",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "数据集的描述缺失或太短",
+        "LICENSE_MISSING_OR_UNKNOWN": "许可证无法解析，GBIF不支持或仅丢失",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "未唯一标识的记录",
+        "UNREADABLE_SECTION_ERROR": "不可读部分错误",
+        "UNHANDLED_ERROR": "未处理的错误",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "上传档案",
+          "FINISHED": "已上传的档案",
+          "PENDING": "上载档案",
+          "FAILED": "上传失败",
+          "QUEUED": "上传排队中"
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "验证归档格式",
+          "FINISHED": "归档格式已验证",
+          "PENDING": "验证归档格式",
+          "FAILED": "验证归档格式失败",
+          "QUEUED": "归档验证已排队",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "提取数据",
+          "FINISHED": "数据已提取",
+          "PENDING": "提取数据",
+          "FAILED": "提取失败",
+          "QUEUED": "提取任务已排队"
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "数据解析",
+          "FINISHED": "数据已解析",
+          "PENDING": "数据解析",
+          "FAILED": "数据解析失败",
+          "QUEUED": "数据解析排队中"
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }

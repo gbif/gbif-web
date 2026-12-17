@@ -1,6 +1,6 @@
 {
   "speciesSearch": {
-    "title": "",
-    "description": ""
+    "title": "Vyhledávání taxonů",
+    "description": "Vyhledávání taxonů v databázi GBIF. Volný a otevřený přístup k údajům o biologické rozmanitosti."
   }
 }

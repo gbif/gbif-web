@@ -186,6 +186,190 @@
         "create": "建立",
         "edit": "編輯"
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "開始新驗證",
+      "coreRowType": "核心集列類型",
+      "description": "GBIF 資料驗證為一項服務，提供所有 GBIF 相關資料集持有者關於資料集語法正確性、資料內容有效性報告。",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "無法處理該檔案，或者可能是您提供的 URL 遺失。",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "不支援的檔案類型。無法處理該檔案。"
+      },
+      "fetchFileFromLocation": "從位址獲取檔案",
+      "fileFormat": {
+        "title": "檔案格式",
+        "DWCA": "達爾文核心集檔案",
+        "TABULAR": "表格檔 (. csv,. tsv)",
+        "SPREADSHEET": "試算表 (. xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "檔案名稱",
+      "fileHasIssues": "驗證程式檢測到一些問題：",
+      "fileHasNoIssues": "在檔案中未找到任何問題",
+      "fileSize": "檔案大小",
+      "fileSizeLimit": "檔案大小限制： 100 mb",
+      "fileType": {
+        "EXTENSION": {
+          "title": "延伸集"
+        },
+        "METADATA": {
+          "description": "詮釋資料描述 EML 的資料（生態詮釋資料語言）",
+          "title": "詮釋資料文件"
+        },
+        "META_DESCRIPTOR": {
+          "description": "用來描述資料如何建構的語義註記 （檔案、欄等）",
+          "title": "描述標籤"
+        },
+        "title": "列類型"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "GBIF 能處理此檔案",
+      "interpretedCounts": {
+        "indexed": "索引紀錄的數量"
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "問題",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "未找到問題",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "GBIF 無法處理此檔案",
+      "numberOfLines": "行數",
+      "or": "或",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "選擇檔案",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "狀態",
+        "SUBMITTED": "正在傳送檔案",
+        "ACCEPTED": "開始驗證",
+        "RUNNING": "驗證中",
+        "FINISHED": "驗證完成",
+        "FAILED": "驗證失敗。請確認檔案形式，如您送出的是 URL，請確認檔案的位址。",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "送出",
+      "summary": "",
+      "tabs": {
+        "metadata": "詮釋資料",
+        "myValidations": "",
+        "newValidation": "新驗證",
+        "report": "報告"
+      },
+      "termsFrequency": {
+        "count": "計數",
+        "interpreted": "已解析",
+        "percentage": "百分比",
+        "term": "條款",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "驗證報告",
+      "category": {
+        "RESOURCE_STRUCTURE": "資源結構",
+        "RESOURCE_INTEGRITY": "資源完整性",
+        "RECORD_STRUCTURE": "紀錄結構",
+        "OCC_INTERPRETATION_BASED": "GBIF 出現紀錄解析",
+        "METADATA_CONTENT": "詮釋資料內容",
+        "CLB_INTERPRETATION_BASED": "GBIF 分類群解析"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "無法讀取達爾文核心集檔案",
+        "DWCA_META_XML_NOT_FOUND": "找不到 meta. xml 檔",
+        "DWCA_META_XML_SCHEMA": "meta.xml 格式驗證失敗",
+        "RECORD_IDENTIFIER_NOT_FOUND": "在檔案中找不到紀錄識別碼",
+        "CORE_ROWTYPE_UNDETERMINED": "找不到或無法確定列類型",
+        "EML_NOT_FOUND": "找不到 EML 文件",
+        "EML_GBIF_SCHEMA": "EML 檔案不針對格式進行驗證",
+        "UNKNOWN_ROWTYPE": "核心集／延伸集為未知的列類型",
+        "REQUIRED_TERM_MISSING": "缺少核心集／延伸集必要名稱",
+        "COLUMN_MISMATCH": "無吻合欄位",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "違反紀錄參考之完整性",
+        "UNKNOWN_TERM": "未知名稱",
+        "DUPLICATED_TERM": "重複名稱",
+        "TITLE_MISSING_OR_TOO_SHORT": "資料集標題遺漏或名稱太短",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "資源建立者不明或不完整",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "資料集的描述遺漏或描述太短",
+        "LICENSE_MISSING_OR_UNKNOWN": "無法處理授權，GBIF 不支援或授權不存在",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "非唯一識別的記錄",
+        "UNREADABLE_SECTION_ERROR": "部分錯誤無法讀取",
+        "UNHANDLED_ERROR": "未處理的錯誤",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "歸檔上傳中",
+          "FINISHED": "歸檔已上傳",
+          "PENDING": "上傳歸檔",
+          "FAILED": "上傳失敗",
+          "QUEUED": "等待上傳"
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "正在驗證存檔格式",
+          "FINISHED": "存檔格式已驗證",
+          "PENDING": "驗證存檔格式",
+          "FAILED": "無法驗證存檔格式",
+          "QUEUED": "等待驗證存檔",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "擷取資料",
+          "FINISHED": "資料已擷取",
+          "PENDING": "擷取資料",
+          "FAILED": "擷取失敗",
+          "QUEUED": "等待擷取"
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "正在解讀資料",
+          "FINISHED": "資料已解讀",
+          "PENDING": "解讀資料",
+          "FAILED": "資料解讀失敗",
+          "QUEUED": "等待解讀資料"
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "摘要產生中",
+          "FINISHED": "",
+          "PENDING": "產生摘要",
+          "FAILED": "摘要產生失敗",
+          "QUEUED": "等待摘要產生"
+        }
+      }
     }
   }
 }

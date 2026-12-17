@@ -1,1 +1,16 @@
-{}
+{
+  "journal": "저널 논문",
+  "book": "단행본",
+  "book_section": "단행본 섹션",
+  "working_paper": "프리프린트",
+  "report": "보고서",
+  "web_page": "웹페이지",
+  "thesis": "학위 논문",
+  "magazine_article": "잡지 기사",
+  "patent": "특허",
+  "newspaper_article": "신문 기사",
+  "computer_program": "컴퓨터 프로그램",
+  "television_broadcast": "TV 방송",
+  "film": "영상",
+  "bill": "법안"
+}

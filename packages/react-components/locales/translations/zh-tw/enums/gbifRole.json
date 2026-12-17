@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "候補首席代表",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "首席代表行政聯絡人",
     "NODE_MANAGER": "節點經理",
-    "NODE_STAFF": "節點成員"
+    "NODE_STAFF": "節點成員",
+    "GRSCICOLL_EDITOR": ""
   }
 }

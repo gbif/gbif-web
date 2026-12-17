@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Número de registros biológicos",
   "addNew": "Nuevo",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "Eliminar grupo vacío",
   "newGroup": "Añadir nuevo grupo",
   "invalidLayoutWarning": "El diseño fue creado para una pantalla más grande.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "Especies categorizadas como «Casi Amenazadas» (NT) o con un riesgo mayor según la Lista Roja de Especies Amenazadas de la UICN.",
   "metricsFromGbifData": "Estas métricas se basan en los registros compartidos a través de GBIF",
   "notVocabularyWarning": "Campo sin interpretar. El mismo concepto puede aparecer con diferentes ortografías.",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Desglose taxonómico",
+  "taxonRankCounts": "",
   "showMoreInfo": "Mostrar más información",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "Conteo",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "Otro",
+    "noValue": "",
+    "total": "Total",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "Latitud",
+      "longitude": "Longitud"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "Cada fila cuenta los registros que presentan una propiedad determinada, de entre todos los registros que cumplen con el filtro actual. La barra muestra la misma proporción.",

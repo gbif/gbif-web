@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "",
     "NODE_MANAGER": "مدير عقدة ربط",
-    "NODE_STAFF": "موظف عقدة الربط"
+    "NODE_STAFF": "موظف عقدة الربط",
+    "GRSCICOLL_EDITOR": ""
   }
 }

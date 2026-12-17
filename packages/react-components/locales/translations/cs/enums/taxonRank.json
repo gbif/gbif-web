@@ -1,5 +1,8 @@
 {
+  "SUPERDOMAIN": "Superdoména",
   "DOMAIN": "Doména",
+  "SUBDOMAIN": "Subdoména",
+  "INFRADOMAIN": "Infradoména",
   "EMPIRE": "Říše",
   "SUPERKINGDOM": "Nadříše",
   "KINGDOM": "Říše",

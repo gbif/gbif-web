@@ -186,6 +186,190 @@
         "create": "作成する",
         "edit": "編集"
       }
+    },
+    "dataValidator": {
+      "aboutRowType": "",
+      "backToValidator": "新しい検証を開始します。",
+      "coreRowType": "コアのrowType",
+      "description": "GBIFデータ検証は、GBIFに適合したデータセットがあれば誰でも利用可能なサービスです。データセットの中身について構文の正確さや妥当性を検証しレポートとして受け取ることができます。",
+      "dropHere": "",
+      "errors": {
+        "badRequest": "ファイルを処理できませんでした。URL を指定した場合はファイルが見つからなかった可能性があります。",
+        "generic": "",
+        "notFound": "",
+        "tooLarge": "",
+        "tooManyRunning": "",
+        "unauthorized": "",
+        "unsupported": "ファイルの種類がサポートされていません。ファイルを処理できませんでした。"
+      },
+      "fetchFileFromLocation": "ファイルのURLを指定",
+      "fileFormat": {
+        "title": "ファイル形式",
+        "DWCA": "ダーウィンコアアーカイブ",
+        "TABULAR": "表形式のファイル (.csv、.tsv)",
+        "SPREADSHEET": "スプレッドシート (.xlsx)",
+        "COLDP": "",
+        "XML": ""
+      },
+      "fileName": "",
+      "fileHasIssues": "検証によっていくつかの問題が検出されました。",
+      "fileHasNoIssues": "このファイルに問題は見つかりませんでした。",
+      "fileSize": "",
+      "fileSizeLimit": "ファイル サイズの制限: 100MB",
+      "fileType": {
+        "EXTENSION": {
+          "title": "拡張モジュール"
+        },
+        "METADATA": {
+          "description": "EML（Ecological Metadata Language）形式でデータを記述したメタデータ",
+          "title": "メタデータドキュメント"
+        },
+        "META_DESCRIPTOR": {
+          "description": "セマンティック注釈によるデータ構造（ファイル、列など）の説明",
+          "title": "メタ記述子"
+        },
+        "title": "行の種類（rowType）"
+      },
+      "generatingReport": "",
+      "generatingReportEmpty": "",
+      "generatingReportPartial": "",
+      "generatingReportRevisit": "",
+      "indexeable": "このファイルはGBIFのインデックスを作成できます。",
+      "interpretedCounts": {
+        "indexed": ""
+      },
+      "invalidUrl": "",
+      "issueFacts": {
+        "category": "",
+        "issue": "問題",
+        "severity": ""
+      },
+      "issues": "",
+      "loginMessage": "",
+      "loginTitle": "",
+      "loginToSeeReport": "",
+      "loginToSeeReportMessage": "",
+      "loginToSeeValidations": "",
+      "metadataUnavailable": "",
+      "noIssuesFound": "問題は見つかりませんでした。",
+      "noMetadata": "",
+      "noResults": "",
+      "notIndexeable": "このファイルはGBIFのインデックスを作成できません。",
+      "numberOfLines": "行数",
+      "or": "または",
+      "recordId": "",
+      "reportRetention": "",
+      "selectFile": "ファイルを選択",
+      "status": {
+        "CONTACTING_SERVER": "",
+        "title": "ステータス",
+        "SUBMITTED": "ファイルを送信中",
+        "ACCEPTED": "検証開始",
+        "RUNNING": "検証進行中",
+        "FINISHED": "検証完了",
+        "FAILED": "検証に失敗しました。ファイルの種類を確認するか、URLを選択した場合は該当のファイルが指定した場所に存在するか確認してください。",
+        "QUEUED": "",
+        "WAITING_FOR_CHECKLISTBANK": "",
+        "DOWNLOADING": "",
+        "ABORTED": "",
+        "NOT_FOUND": ""
+      },
+      "submit": "送信",
+      "summary": "",
+      "tabs": {
+        "metadata": "メタデータ",
+        "myValidations": "",
+        "newValidation": "新規の検証",
+        "report": "報告書"
+      },
+      "termsFrequency": {
+        "count": "件数",
+        "interpreted": "解釈された",
+        "percentage": "割合（％）",
+        "term": "用語",
+        "title": ""
+      },
+      "uploading": "",
+      "urlPlaceholder": "",
+      "validationFailed": "",
+      "validationReport": "検証レポート",
+      "category": {
+        "RESOURCE_STRUCTURE": "リソース構造",
+        "RESOURCE_INTEGRITY": "リソースの整合性",
+        "RECORD_STRUCTURE": "レコード構造",
+        "OCC_INTERPRETATION_BASED": "GBIFオカレンスの解釈",
+        "METADATA_CONTENT": "メタデータコンテンツ",
+        "CLB_INTERPRETATION_BASED": "GBIF分類群の解釈"
+      },
+      "issueType": {
+        "DWCA_UNREADABLE": "ダーウィンコアアーカイブを読み込みできません",
+        "DWCA_META_XML_NOT_FOUND": "Meta.xml ファイルが見つかりません",
+        "DWCA_META_XML_SCHEMA": "Meta.xml スキーマ検証に失敗しました",
+        "RECORD_IDENTIFIER_NOT_FOUND": "ファイル内でレコードIDが見つかりませんでした。",
+        "CORE_ROWTYPE_UNDETERMINED": "rowTypeが見つかりませんでした。またはrowTypeを決定することができませんでした。",
+        "EML_NOT_FOUND": "EML ドキュメントが見つかりませんでした。",
+        "EML_GBIF_SCHEMA": "このEMLドキュメントではスキーマ検証を実行できません。",
+        "UNKNOWN_ROWTYPE": "コア／拡張に使われているrowTypeが不明です。",
+        "REQUIRED_TERM_MISSING": "コア／拡張に必要な用語が見つかりません。",
+        "COLUMN_MISMATCH": "列の不一致",
+        "RECORD_REFERENTIAL_INTEGRITY_VIOLATION": "レコードの参照整合性違反",
+        "UNKNOWN_TERM": "不明な用語",
+        "DUPLICATED_TERM": "重複している用語",
+        "TITLE_MISSING_OR_TOO_SHORT": "データセットのタイトルが見つからないか、短すぎます。",
+        "RESOURCE_CONTACTS_MISSING_OR_INCOMPLETE": "リソース作成者が見つからないか、不完全な情報となっています。",
+        "DESCRIPTION_MISSING_OR_TOO_SHORT": "データセットのタイトルが見つからないか、短すぎます。",
+        "LICENSE_MISSING_OR_UNKNOWN": "ライセンスを解析できません。GBIFでサポートされていないライセンスであるか、ライセンス情報そのものが見つかりません。",
+        "RECORD_NOT_UNIQUELY_IDENTIFIED": "レコードが一意ではありません。",
+        "UNREADABLE_SECTION_ERROR": "読み取りができないセクションのエラー",
+        "UNHANDLED_ERROR": "",
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+      },
+      "steps": {
+        "notRun": "",
+        "VALIDATOR_UPLOAD_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VALIDATE_ARCHIVE": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": "",
+          "WAITING_FOR_CHECKLISTBANK": ""
+        },
+        "VALIDATOR_DWCA_TO_VERBATIM": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_VERBATIM_TO_INTERPRETED": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        },
+        "VALIDATOR_COLLECT_METRICS": {
+          "RUNNING": "",
+          "FINISHED": "",
+          "PENDING": "",
+          "FAILED": "",
+          "QUEUED": ""
+        }
+      }
     }
   }
 }
