@@ -4,173 +4,173 @@
     "description": "요소에 대한 간략한 설명은 여기 위치해야 합니다"
   },
   "category": {
-    "name": "",
-    "description": ""
+    "name": "카테고리",
+    "description": "DatasetCategory 어휘를 기반으로 한 데이터셋의 카테고리"
   },
   "locationId": {
     "name": "위치 ID",
-    "description": ""
+    "description": "게시자는 해당 위치에 ID를 할당할지 여부를 선택할 수 있습니다. 이 필드는 정규화되지 않으므로, 게시자가 제공한 그대로 데이터를 검색하게 됩니다."
   },
   "hasCoordinate": {
-    "name": "",
-    "description": ""
+    "name": "좌표 있음",
+    "description": "해당 기록에 좌표가 있는지 여부."
   },
   "hasGeospatialIssues": {
-    "name": "",
-    "description": ""
+    "name": "지리공간적 이슈가 있음",
+    "description": "해당 기록에 지리공간적 이슈가 있는지 여부."
   },
   "collectionKey": {
-    "name": "",
-    "description": ""
+    "name": "GRSciColl 컬렉션",
+    "description": "이 기록과 일치하는 GrSciColl에 있는 컬렉션은 다음과 같습니다"
   },
   "predicate": {
-    "name": "",
-    "description": ""
+    "name": "복합 쿼리",
+    "description": "기록을 필터링하기 위한 복합 쿼리입니다."
   },
   "taxonomicStatus": {
-    "name": "",
-    "description": ""
+    "name": "상태",
+    "description": "설명에 명시된 소장 표본의 수입니다. 이 수치는 디지털화되어 공유된 기록의 수를 나타내는 것은 아닙니다."
   },
   "taxonRank": {
-    "name": "",
-    "description": ""
+    "name": "순위",
+    "description": "설명에 명시된 소장 표본의 수입니다. 이 수치는 디지털화되어 공유된 기록의 수를 나타내는 것은 아닙니다."
   },
   "numberSpecimens": {
-    "name": "",
-    "description": ""
+    "name": "표본 수",
+    "description": "설명에 명시된 소장 표본의 수입니다. 이 수치는 디지털화되어 공유된 기록의 수를 나타내는 것은 아닙니다."
   },
   "specimensInGbif": {
-    "name": "",
-    "description": ""
+    "name": "GBIF에 수록된 표본",
+    "description": "GBIF에 게시되었으며 해당 기관 항목과 연결된 표본 기록의 수."
   },
   "iucnRedListCategory": {
-    "name": "",
-    "description": ""
+    "name": "IUCN 적색목록 범주",
+    "description": "IUCN 멸종위기종 적색목록은 분류군의 멸종 위기 정도에 따라 분류군을 그룹화합니다."
   },
   "geoDistance": {
-    "name": "",
-    "description": "",
+    "name": "좌표로부터의 거리",
+    "description": "특정 지점에서 주어진 거리 내에 있는 기록 필터링",
     "placeholderLat": "위도",
     "placeholderLon": "경도",
-    "placeholderDist": ""
+    "placeholderDist": "거리"
   },
   "geometry": {
     "name": "위치",
-    "description": "",
+    "description": "지정된 기하학적 영역 내의 기록 필터링. 이 영역은 점, 선, 다각형 또는 경계 상자일 수 있습니다.",
     "placeholderLat": "위도",
     "placeholderLon": "경도",
-    "placeholderDist": ""
+    "placeholderDist": "거리"
   },
   "relevance": {
-    "name": "",
-    "description": ""
+    "name": "관련도",
+    "description": "문헌에서 GBIF가 어떻게 활용되고 있는지"
   },
   "topics": {
-    "name": "",
-    "description": ""
+    "name": "주제",
+    "description": "기록의 주제는 무엇인지"
   },
   "audiences": {
     "name": "대상",
-    "description": ""
+    "description": "리소스의 대상 독자는 누구인지"
   },
   "biostratigraphy": {
     "name": "생물층서학",
-    "description": ""
+    "description": "기록의 생물층서학적 맥락"
   },
   "lithostratigraphy": {
     "name": "암석층서학",
-    "description": ""
+    "description": "기록의 암석층서학적 맥락"
   },
   "geologicalTime": {
     "name": "지질학적 시간",
-    "description": ""
+    "description": "기록의 지질학적 시기적 맥락"
   },
   "purposes": {
-    "name": "",
-    "description": ""
+    "name": "주제",
+    "description": "리소스의 목적은 무엇인지"
   },
   "eventDate": {
     "name": "이벤트 날짜",
-    "description": ""
+    "description": "기록이 언제 수집되거나 관찰되었는지"
   },
   "gbifId": {
     "name": "GBIF ID",
-    "description": ""
+    "description": "GBIF 데이터베이스 내 해당 기록의 고유 식별자"
   },
   "organismQuantityType": {
     "name": "유기체 양 유형",
-    "description": ""
+    "description": "“유기체 수”에 대한 측정 유형"
   },
   "datasetCategory": {
-    "name": "",
-    "description": ""
+    "name": "데이터셋 카테고리",
+    "description": "DatasetCategory 어휘를 기준으로 발생 기록이 속하는 데이터셋의 카테고리입니다. 예를 들어 시민 과학, eDNA, DNA 참조 라이브러리가 있습니다."
   },
   "pathway": {
-    "name": "",
-    "description": ""
+    "name": "경로",
+    "description": "유기체가 유입된 경로"
   },
   "associatedSequences": {
     "name": "관련 서열",
-    "description": ""
+    "description": "기록과 관련된 모든 시퀀스를 식별하는 식별자. 일반적으로 URL입니다."
   },
   "degreeOfEstablishment": {
-    "name": "",
-    "description": ""
+    "name": "정착 정도",
+    "description": "유기체가 환경에 얼마나 잘 정착되어 있는지의 정도."
   },
   "endDayOfYear": {
     "name": "연도 종료시점",
-    "description": ""
+    "description": "이벤트가 종료된 연도의 날짜"
   },
   "startDayOfYear": {
     "name": "연도 시작시점",
-    "description": ""
+    "description": "이벤트가 시작된 연도의 날짜"
   },
   "previousIdentifications": {
     "name": "이전 동정",
-    "description": ""
+    "description": "기록과 관련된 과거 분류군 식별 정보"
   },
   "lastInterpreted": {
-    "name": "",
-    "description": ""
+    "name": "마지막으로 해석된 날짜",
+    "description": "기록의 마지막 해석 시점."
   },
   "alternativeCode": {
-    "name": "",
-    "description": ""
+    "name": "대체 코드",
+    "description": "다른 맥락에서 동일한 기록에 대해 이미 사용 중인 추가 코드(예: 과거에 사용되었던 코드)."
   },
   "identifier": {
-    "name": "",
+    "name": "식별자",
     "description": "요소에 대한 간략한 설명은 여기 위치해야 합니다"
   },
   "institutionType": {
     "name": "유형",
-    "description": ""
+    "description": "기관 유형 (박물관, 식물표본관 등)"
   },
   "discipline": {
     "name": "",
     "description": ""
   },
   "collectionContentType": {
-    "name": "",
-    "description": ""
+    "name": "콘텐츠 유형",
+    "description": "컬렉션에서 사용할 수 있는 객체의 유형"
   },
   "preservationType": {
-    "name": "",
-    "description": ""
+    "name": "보존 유형",
+    "description": "컬렉션에서 사용 가능한 객체를 보존하는 데 사용된 방법"
   },
   "biomeType": {
-    "name": "",
-    "description": ""
+    "name": "생물군계 유형",
+    "description": "유기체가 속한 생물군계의 유형"
   },
   "objectClassification": {
-    "name": "",
-    "description": ""
+    "name": "객체 분류",
+    "description": "컬렉션 내 객체의 분류"
   },
   "taxonKey": {
-    "name": "",
-    "description": ""
+    "name": "학명",
+    "description": "‘Catalogue of Life eXtended Release(COL XR)’에 수록된 학명입니다. 이 이름들은 데이터셋 간 검색을 용이하게 하기 위해 표준화되었습니다. 원래 제공된 이름이 잘못 해석되었거나 알려지지 않은 경우도 있을 수 있습니다. 제공된 이름 그대로 검색하려면 “원문 그대로의 학명” 필터를 사용하십시오."
   },
   "taxonKeyGrSciColl": {
-    "name": "",
+    "name": "학명",
     "description": ""
   },
   "basisOfRecord": {
@@ -278,7 +278,7 @@
     "description": ""
   },
   "year": {
-    "name": "연",
+    "name": "연도",
     "description": ""
   },
   "sampleSizeUnit": {
