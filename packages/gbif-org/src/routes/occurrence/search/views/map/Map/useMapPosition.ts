@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { OccurrenceSearchMetadata } from '@/contexts/search';
 
 /** Map bounds constraints */
@@ -48,6 +48,9 @@ export function useMapPosition(
    */
   onPositionChange?: (position: MapState) => void
 ): MapPosition {
+  // when detached, the last reported position stands in for session storage
+  const lastPosition = useRef<MapState | null>(null);
+
   /**
    * Retrieves the stored map position from session storage
    * Falls back to default settings if no stored position exists
@@ -55,6 +58,7 @@ export function useMapPosition(
    */
   const getStoredPosition = useCallback(
     ({ maxLat = 90, minLat = -90 }: { maxLat?: number; minLat?: number } = {}): MapState => {
+      if (onPositionChange && lastPosition.current) return lastPosition.current;
       const stored = (key: string) => (onPositionChange ? null : sessionStorage.getItem(key));
       let zoom = Number(stored(STORAGE_KEYS.MAP_ZOOM) || defaultMapSettings?.zoom || 0);
       zoom = Math.min(Math.max(MAP_BOUNDS.MIN_ZOOM, zoom), MAP_BOUNDS.MAX_ZOOM);
@@ -78,7 +82,10 @@ export function useMapPosition(
    */
   const savePosition = useCallback(
     (position: MapState) => {
-      if (onPositionChange) return onPositionChange(position);
+      if (onPositionChange) {
+        lastPosition.current = position;
+        return onPositionChange(position);
+      }
       sessionStorage.setItem(STORAGE_KEYS.MAP_ZOOM, position.zoom.toString());
       sessionStorage.setItem(STORAGE_KEYS.MAP_LNG, position.lng.toString());
       sessionStorage.setItem(STORAGE_KEYS.MAP_LAT, position.lat.toString());
