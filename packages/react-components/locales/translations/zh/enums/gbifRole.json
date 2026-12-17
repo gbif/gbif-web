@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "",
     "NODE_MANAGER": "节点经理",
-    "NODE_STAFF": "节点工作人员"
+    "NODE_STAFF": "节点工作人员",
+    "GRSCICOLL_EDITOR": ""
   }
 }
