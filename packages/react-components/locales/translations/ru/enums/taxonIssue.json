@@ -85,5 +85,6 @@
   "SYNONYM_WITH_TAXON_PROPERTY": "Синоним свойства таксона",
   "NOMINOTYPICAL_AUTHORSHIP_DIFFERS": "Номотипическое авторство отличается",
   "NOMENCLATURAL_CODE_DIFFERS": "Код номенклатуры отличается",
-  "MISSING_AUTHORSHIP": "Не указано авторство"
+  "MISSING_AUTHORSHIP": "Не указано авторство",
+  "MATCHING_AMBIGUOUS": "Неоднозначное соответствие"
 }
