@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "发生次数",
   "addNew": "",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "",
   "newGroup": "",
   "invalidLayoutWarning": "",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "根据《世界自然保护联盟（IUCN）濒危物种红色名录》，被归类为近危（NT）或更高风险的物种。",
   "metricsFromGbifData": "这些指标基于通过GBIF共享的记录",
   "notVocabularyWarning": "联合资助方：",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "联合资助方：",
+  "taxonRankCounts": "",
   "showMoreInfo": "",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "次数",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "其它",
+    "noValue": "",
+    "total": "总计",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "纬度",
+      "longitude": "经度"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",
