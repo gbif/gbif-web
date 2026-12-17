@@ -1,3 +1,4 @@
 {
-  "noResults": "DNA 참조 라이브러리가 발견되지 않았습니다."
+  "noResults": "DNA 참조 라이브러리가 발견되지 않았습니다.",
+  "truncated": "첫 번째 {total, plural, other {#개의 라이브러리가 표시됩니다}}, 따라서 목록이 불완전할 수 있습니다."
 }
