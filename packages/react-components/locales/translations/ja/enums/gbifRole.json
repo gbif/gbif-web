@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "団長代表代理",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "代表団長の事務連絡担当者",
     "NODE_MANAGER": "ノード マネージャー",
-    "NODE_STAFF": "ノード スタッフ"
+    "NODE_STAFF": "ノード スタッフ",
+    "GRSCICOLL_EDITOR": ""
   }
 }
