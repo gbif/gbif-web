@@ -1,19 +1,13 @@
 import { Card } from '@/components/ui/largeCard';
-import { useLink, type LinkData } from '@/reactRouterPlugins/dynamicLink';
+import { useLink } from '@/reactRouterPlugins/dynamicLink';
 import { splitInternalLabel, type SidecarBinding, type TreeModel } from '@canopy/io';
-import {
-  TreeView,
-  type NodeMenuItem,
-  type TreeNodeEvent,
-  type TreeViewHandle,
-} from '@canopy/react';
+import { TreeView, type TreeNodeEvent, type TreeViewHandle } from '@canopy/react';
 import * as ops from '@canopy/tree-ops';
 import { defaultControls } from '@canopy/viewer';
 import '@canopy/viewer/gbif.css';
 import '@canopy/viewer/viewer.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPath, useNavigate, type Path, type To } from 'react-router-dom';
-import './treeCard.css';
+import { NodeMenu, type NodeMenuEntry, type NodeMenuState } from './nodeMenu';
 import {
   BoxedButton,
   ClickActionSelect,
@@ -71,7 +65,6 @@ export function TreeCard({
 }) {
   const treeRef = useRef<TreeViewHandle>(null);
   const card = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
   const createLink = useLink();
 
   const [note, setNote] = useState<string | null>(null);
@@ -95,6 +88,7 @@ export function TreeCard({
   const [namedNodeMarkers, setNamedNodeMarkers] = useState(true);
   const [truncate, setTruncate] = useState(false);
   const [labelMode, setLabelMode] = useState<'none' | 'support' | 'length'>('none');
+  const [menu, setMenu] = useState<NodeMenuState | null>(null);
   const [pick, setPick] = useState<{ node: number; x: number; y: number } | null>(null); // the node of `tree` the palette is for
   const colourStep = useRef(0);
 
@@ -137,32 +131,18 @@ export function TreeCard({
       issues: p < 0 ? [] : matchIssues(binding.get(p, 'matchIssues')),
     };
   };
-  // The node menu is the viewer's own DOM, with buttons for items, and its onSelect does not get the click that chose the item. So the
-  // modifier keys of every click in the card are noted (capture phase, before the menu handles it) for Ctrl/Cmd/Shift + click to open a tab.
-  const newTab = useRef(false);
   // Links come from createLink (what DynamicLink uses), so they follow the portal's own pages: a link can be a router path or a plain
-  // href (a page that is custom or redirects elsewhere, as on a hosted portal), and null when the portal has no such page.
+  // href (a page that is custom or redirects elsewhere, as on a hosted portal), and has no `to` when the portal has no such page.
   const taxonLink = (key: string) => createLink({ pageId: 'taxonKey', variables: { key } });
   const occurrenceLink = (key: string) =>
     createLink({ pageId: 'occurrenceSearch', searchParams: { taxonKey: key } });
-  const visit = ({ to, type }: LinkData) => {
-    if (!to) return;
-    if (newTab.current)
-      window.open(
-        typeof to === 'string' ? to : createPath(to as Partial<Path>),
-        '_blank',
-        'noopener'
-      );
-    else if (type === 'href' && typeof to === 'string') window.location.href = to;
-    else navigate(to as To);
-  };
 
   // ---- clicks: with Inspect the node menu opens; any other action acts on the click at once, with no menu and no selection
   const paint = (v: number, colour: string | null) => {
     const rest = editor.clades.filter((c) => c.node !== v);
     editor.setClades(colour === null ? rest : [...rest, { node: v, colour }]);
   };
-  const rootItems = (): NodeMenuItem[] => [
+  const rootEntries = (): NodeMenuEntry[] => [
     ...(shown.tipCount > OVERVIEW_ROWS
       ? [
           {
@@ -177,18 +157,100 @@ export function TreeCard({
       : []),
   ];
 
+  /** What a click on this tip or clade offers (`at`: where the menu opens, for the palette of Colour…). */
+  const menuEntries = (e: TreeNodeEvent, at: { x: number; y: number }): NodeMenuEntry[] => {
+    const v = editor.toTree(e.node);
+    if (e.run || v < 0) return [];
+    if (clickAction === 'collapse')
+      return e.node === 0 && !e.isTip && !e.collapsed ? rootEntries() : [];
+    if (clickAction !== 'inspect') return [];
+    const shownRoot = e.node === 0; // the root of what is shown: the tree's, or the clade shown alone
+    const { key, issues } = match(e.node);
+    const taxon: NodeMenuEntry[] = [];
+    if (key !== undefined) {
+      const taxonPage = taxonLink(String(key));
+      const occurrencePage = occurrenceLink(String(key));
+      if (taxonPage.to)
+        taxon.push({ id: 'taxon', label: 'Open taxon page', chips: issues, link: taxonPage });
+      if (occurrencePage.to)
+        taxon.push({ id: 'occurrences', label: 'Search occurrences', link: occurrencePage });
+    }
+    const expand = {
+      id: 'expand',
+      label: 'Expand',
+      onSelect: () => editor.setCollapsed((cs) => cs.filter((c) => c !== v)),
+    };
+    const collapse = {
+      id: 'collapse',
+      label: 'Collapse',
+      onSelect: () => editor.setCollapsed((cs) => [...cs, v]),
+    };
+    const only = {
+      id: 'subtree',
+      label: 'Show only',
+      onSelect: () => editor.navigate(ops.focusOn(tree, focus, v)),
+    };
+    const reroot = {
+      id: 'reroot',
+      label: 'Reroot here',
+      onSelect: () => editor.apply((t) => ops.reroot(t, v), 'Reroot'),
+    };
+    const colour = {
+      id: 'colour',
+      label: 'Colour…',
+      onSelect: () => setPick({ node: v, ...at }),
+    };
+    if (e.collapsed)
+      return [expand, ...taxon, { ...only, onSelect: () => editor.jumpInto(v) }, colour];
+    // inside a clade shown alone a reroot would split it
+    const canReroot = !ops.canGoUp(focus) || shownRoot;
+    if (e.isTip) return [...taxon, ...(canReroot ? [reroot] : []), colour];
+    const entries: NodeMenuEntry[] = [];
+    if (shownRoot && ops.canGoUp(focus)) {
+      entries.push({
+        id: 'up',
+        label: 'Up one level',
+        onSelect: () => editor.navigate(ops.focusUp(tree, focus)),
+      });
+      entries.push({
+        id: 'root',
+        label: 'Back to root',
+        onSelect: () => editor.navigate(ops.NO_FOCUS),
+      });
+    }
+    entries.push(...taxon);
+    if (shownRoot) entries.push(...rootEntries());
+    if (v === 0) return [...entries, colour];
+    if (!shownRoot) entries.push(collapse, only);
+    if (canReroot) entries.push(reroot);
+    entries.push(colour);
+    return entries;
+  };
+
+  const openMenu = (e: TreeNodeEvent) => {
+    const r = card.current?.getBoundingClientRect();
+    const at = { x: r ? e.clientX - r.left : 16, y: r ? e.clientY - r.top : 92 };
+    const entries = menuEntries(e, at);
+    if (!entries.length) return;
+    setMenu({
+      ...at,
+      entries,
+      title: e.isTip ? original(e.tipId ?? '') : `Clade, ${e.tipCount.toLocaleString('en')} tips`,
+    });
+  };
+
   const onToolClick = (e: TreeNodeEvent) => {
-    if (clickAction === 'inspect') return;
-    // the root of what is shown with Collapse: its menu (Collapse to 50 clades, Expand all) opens, when it has any
+    if (clickAction === 'inspect') return openMenu(e);
+    // the root of what is shown with Collapse: a menu (Collapse to 50 clades, Expand all) opens, when it has any entry
     if (
       clickAction === 'collapse' &&
       e.node === 0 &&
       !e.isTip &&
       !e.collapsed &&
       !e.run &&
-      rootItems().length > 0
+      rootEntries().length > 0
     )
-      return;
+      return openMenu(e);
     e.preventDefault();
     if (e.run) return setNote('Zoom in: this is a run of small clades drawn as one');
     const v = editor.toTree(e.node);
@@ -218,87 +280,6 @@ export function TreeCard({
             : PALETTE[(colourStep.current++ * COLOUR_STRIDE) % PALETTE.length]
         );
     }
-  };
-
-  const nodeMenu = (e: TreeNodeEvent): NodeMenuItem[] | null => {
-    const v = editor.toTree(e.node);
-    if (e.run || v < 0) return null;
-    if (clickAction === 'collapse')
-      return e.node === 0 && !e.isTip && !e.collapsed ? rootItems() : null;
-    if (clickAction !== 'inspect') return null;
-    const shownRoot = e.node === 0; // the root of what is shown: the tree's, or the clade shown alone
-    const { key, issues } = match(e.node);
-    const taxon: NodeMenuItem[] = [];
-    if (key !== undefined) {
-      const taxonPage = taxonLink(String(key));
-      const occurrencePage = occurrenceLink(String(key));
-      if (taxonPage.to)
-        taxon.push({
-          id: 'taxon',
-          label: 'Open taxon page',
-          hint: issues.length ? issues.join(', ') : undefined, // drawn as a chip (treeCard.css)
-          onSelect: () => visit(taxonPage),
-        });
-      if (occurrencePage.to)
-        taxon.push({
-          id: 'occurrences',
-          label: 'Search occurrences',
-          onSelect: () => visit(occurrencePage),
-        });
-    }
-    const expand = {
-      id: 'expand',
-      label: 'Expand',
-      onSelect: () => editor.setCollapsed((cs) => cs.filter((c) => c !== v)),
-    };
-    const collapse = {
-      id: 'collapse',
-      label: 'Collapse',
-      onSelect: () => editor.setCollapsed((cs) => [...cs, v]),
-    };
-    const only = {
-      id: 'subtree',
-      label: 'Show only',
-      onSelect: () => editor.navigate(ops.focusOn(tree, focus, v)),
-    };
-    const reroot = {
-      id: 'reroot',
-      label: 'Reroot here',
-      onSelect: () => editor.apply((t) => ops.reroot(t, v), 'Reroot'),
-    };
-    const colour = {
-      id: 'colour',
-      label: 'Colour…',
-      onSelect: (ev: { clientX: number; clientY: number }) => {
-        const r = card.current?.getBoundingClientRect();
-        setPick({ node: v, x: r ? ev.clientX - r.left : 16, y: r ? ev.clientY - r.top : 92 });
-      },
-    };
-    if (e.collapsed)
-      return [expand, ...taxon, { ...only, onSelect: () => editor.jumpInto(v) }, colour];
-    // inside a clade shown alone a reroot would split it
-    const canReroot = !ops.canGoUp(focus) || shownRoot;
-    if (e.isTip) return [...taxon, ...(canReroot ? [reroot] : []), colour];
-    const items: NodeMenuItem[] = [];
-    if (shownRoot && ops.canGoUp(focus)) {
-      items.push({
-        id: 'up',
-        label: 'Up one level',
-        onSelect: () => editor.navigate(ops.focusUp(tree, focus)),
-      });
-      items.push({
-        id: 'root',
-        label: 'Back to root',
-        onSelect: () => editor.navigate(ops.NO_FOCUS),
-      });
-    }
-    items.push(...taxon);
-    if (shownRoot) items.push(...rootItems());
-    if (v === 0) return [...items, colour];
-    if (!shownRoot) items.push(collapse, only);
-    if (canReroot) items.push(reroot);
-    items.push(colour);
-    return items;
   };
 
   // the hover box: the node as the tree has it, and as GBIF matched it
@@ -334,6 +315,7 @@ export function TreeCard({
       e.preventDefault();
       search.setOpen(true);
     } else if (e.key === 'Escape') {
+      if (menu) return; // closes the menu, and nothing else
       if (pick) setPick(null);
       else if (clickAction !== 'inspect') setClickAction('inspect');
       else if (search.open) search.close();
@@ -384,9 +366,6 @@ export function TreeCard({
     <Card
       ref={card}
       onKeyDown={onKeyDown}
-      onClickCapture={(e) => {
-        newTab.current = e.metaKey || e.ctrlKey || e.shiftKey;
-      }}
       className="g-relative g-overflow-hidden"
       // the canvas takes the pane's grey as its background
       style={{ '--phylo-background': '#f8fafc' } as React.CSSProperties}
@@ -476,7 +455,6 @@ export function TreeCard({
             highlightStyle: 'dim',
           }}
           tooltip={showTooltips ? tooltip : false}
-          nodeMenu={nodeMenu}
           onNodeClick={onToolClick}
           onTipClick={onToolClick}
         />
@@ -500,6 +478,11 @@ export function TreeCard({
           </div>
         )}
       </div>
+      <NodeMenu
+        menu={menu}
+        onClose={() => setMenu(null)}
+        onCloseAutoFocus={() => treeRef.current?.renderer()?.focus()}
+      />
       {pick && pick.node < tree.nodeCount && (
         <div
           role="dialog"
