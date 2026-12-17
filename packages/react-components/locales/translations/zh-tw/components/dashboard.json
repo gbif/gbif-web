@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "出現記錄數目",
   "addNew": "新",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "移除空白群組",
   "newGroup": "新增群組",
   "invalidLayoutWarning": "此模版是為更大的螢幕設計的。",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "根據 IUCN 瀕危物種紅皮書，被列為近危 (NT) 或更高風險的物種。",
   "metricsFromGbifData": "這些指標是來自GBIF所共享的紀錄",
   "notVocabularyWarning": "共同資助單位",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "共同資助單位",
+  "taxonRankCounts": "",
   "showMoreInfo": "顯示更多資訊",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "計數",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "其它",
+    "noValue": "",
+    "total": "總計",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "緯度",
+      "longitude": "經度"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",
