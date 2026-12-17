@@ -98,5 +98,6 @@
   "VERNACULAR_NAME_INVALID": "Alespoň jeden záznam s příponou místního názvu připojený k tomuto použití názvu je neplatný.",
   "DESCRIPTION_INVALID": "Alespoň jeden záznam rozšíření popisu připojený k tomuto použití názvu je neplatný.",
   "REFERENCES_URI_INVALID": "Pro dc:references je zadáno neplatné uri.",
-  "UNHANDLED_ERROR": "Došlo k neošetřené chybě"
+  "UNHANDLED_ERROR": "Došlo k neošetřené chybě",
+  "REPL_ENCLOSING_QUOTE": "Odstraněny uvozovky z názvu"
 }
