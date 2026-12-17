@@ -824,6 +824,9 @@
         "samplingEffortValue": "Усилия, затраченные на отбор проб",
         "samplingEffortUnit": "Единицы усилий отбора проб"
       }
+    },
+    "releve": {
+      "name": ""
     }
   }
 }
