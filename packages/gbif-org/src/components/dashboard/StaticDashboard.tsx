@@ -84,6 +84,10 @@ const lookup: Record<string, React.FC<any>> = {
   occurrenceSummary: ({ predicate, ...props }) => (
     <charts.OccurrenceSummary predicate={predicate} {...props} />
   ),
+  // exploreParams makes the map link to occurrence search: the portal's own, or gbif.org if it has none
+  occurrenceMap: ({ predicate, ...props }) => (
+    <charts.OccurrenceMap predicate={predicate} exploreParams={{}} {...props} />
+  ),
   collectionKey: ({ predicate, ...props }) => (
     <charts.Collections predicate={predicate} {...props} />
   ),
