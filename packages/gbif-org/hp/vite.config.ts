@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
+import { canopyAliases } from '../gbif/config/canopyAliases.mjs';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -33,8 +34,6 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, '../src'),
-    },
+    alias: [{ find: '@', replacement: path.resolve(__dirname, '../src') }, ...canopyAliases],
   },
 });

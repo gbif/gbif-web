@@ -5,6 +5,7 @@ import { createRequire } from 'module';
 import { fileURLToPath, URL } from 'url';
 import { defineConfig, UserConfig } from 'vite';
 import { BUILD_INFO_FILE, resolveCommit } from './config/buildInfo.mjs';
+import { canopyAliases } from './config/canopyAliases.mjs';
 
 // `queue-promise` does `require('events')`, which the browser doesn't have. We resolve `events`
 // to the npm `events` polyfill (a transitive dep, API-compatible with Node's built-in) via a
@@ -12,10 +13,6 @@ import { BUILD_INFO_FILE, resolveCommit } from './config/buildInfo.mjs';
 // that prepended a 75 KB shim to every transformed file's output during dev — adding ~9s to the
 // SSR cold start (~895 source files × banner injection).
 const eventsPolyfill = createRequire(import.meta.url).resolve('events/');
-
-// canopy (the phylogenetic tree viewer) is installed from GitHub as a single monorepo package, and its packages are not built:
-// they are TypeScript source, so we point the @canopy/* names at that source. Remove this when they are published to npm.
-const canopyPackages = fileURLToPath(new URL('../node_modules/canopy/packages', import.meta.url));
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command, isSsrBuild }) => {
@@ -109,14 +106,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
       alias: [
         { find: '@', replacement: fileURLToPath(new URL('../src', import.meta.url)) },
         { find: /^events$/, replacement: eventsPolyfill },
-        {
-          find: /^@canopy\/(io|viewer|react)\/(.+\.css)$/,
-          replacement: `${canopyPackages}/$1/css/$2`,
-        },
-        {
-          find: /^@canopy\/(io|viewer|react|tree-ops)$/,
-          replacement: `${canopyPackages}/$1/src/index.ts`,
-        },
+        ...canopyAliases,
       ],
     },
   };
