@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "Stedfortrædende delegationsleder",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "Leder af delegationen administrative kontakt",
     "NODE_MANAGER": "Node-administrator",
-    "NODE_STAFF": "Node-medarbejdere"
+    "NODE_STAFF": "Node-medarbejdere",
+    "GRSCICOLL_EDITOR": ""
   }
 }
