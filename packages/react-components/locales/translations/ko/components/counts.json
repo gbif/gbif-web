@@ -41,7 +41,7 @@
   "nResultsWithImages": "이미지를 가진 {total, plural, one {# 결과} other {# 결과}}",
   "gbifOverlapPercent": "GBIF 근간과 중복되는 {percent}%",
   "colOverlapPercent": "생명의 범주가 중복되는 {percent}%",
-  "nPublishedDatasets": "{total, plural, one {# 출판된 데이터셋} other {# 출판된 데이터셋}}",
+  "nPublishedDatasets": "{total, plural, one {# 게시된 데이터셋} other {# 게시된 데이터셋}}",
   "nDatasets": "{total, plural, one {# 데이터셋} other {# 데이터셋}}",
   "nPublishers": "{total, plural, one {# 게시자} other {# 게시자}}",
   "nEndorsedPublishers": "{total, plural, one {# 보증된 게시자} other {# 보증된 게시자}}",
