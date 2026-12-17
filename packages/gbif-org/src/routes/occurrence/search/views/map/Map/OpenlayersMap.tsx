@@ -61,6 +61,8 @@ class Map extends Component<AdHocMapInternalProps, State> {
   myRef: React.RefObject<HTMLDivElement>;
   map?: OlMap;
   mapLoaded = false;
+  // the projection the current view was created for
+  viewEpsg?: Projection;
   filterVectorLayer?: VectorLayer<VectorSource>;
   drawingInteractions: DrawingInteractions = null;
   moveendKey: EventsKey | null = null;
@@ -99,6 +101,7 @@ class Map extends Component<AdHocMapInternalProps, State> {
     };
 
     this.map = new OlMap(mapConfig);
+    this.viewEpsg = this.props.mapConfig?.projection || 'EPSG_3031';
     this.updateEntireMap();
     this.mapLoaded = true;
     this.addLayers();
@@ -523,10 +526,13 @@ class Map extends Component<AdHocMapInternalProps, State> {
       );
     }
 
-    // update projection
-    const mapPos = this.props.mapPosition.getStoredPosition();
-    const newView = currentProjection.getView(mapPos.lat, mapPos.lng, mapPos.zoom);
-    this.map.setView(newView);
+    // Only recreate the view when the projection changed. The initial view is created on mount, and
+    // this runs asynchronously, so resetting it here would undo any zoom made in the meantime.
+    if (this.viewEpsg !== epsg) {
+      const mapPos = this.props.mapPosition.getStoredPosition();
+      this.map.setView(currentProjection.getView(mapPos.lat, mapPos.lng, mapPos.zoom));
+      this.viewEpsg = epsg;
+    }
 
     this.addLayers();
     this.updateFilterGeometries();
