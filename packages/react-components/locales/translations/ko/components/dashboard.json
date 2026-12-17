@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "출현 숫자",
   "addNew": "신규",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "빈 그룹 삭제",
   "newGroup": "새 그룹 추가",
   "invalidLayoutWarning": "레이아웃이 더 큰 스크린을 위해 만들어졌습니다.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "IUCN 적색목록에 따라 준위협(NT) 혹은 더 위기에 처한 것으로 분류된 종",
   "metricsFromGbifData": "이 수치는 GBIF를 통해 공유된 기록에 기반합니다.",
   "notVocabularyWarning": "해석이 없는 항목. 동일한 개념이 여러 가지 표기로 나타날 수 있습니다.",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "분류학적 내역",
+  "taxonRankCounts": "",
   "showMoreInfo": "더 많은 정보 보기",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "",
+    "noValue": "",
+    "total": "",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "위도",
+      "longitude": "경도"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "각 행은 현재 필터 조건에 맞는 모든 기록 중에서 특정 속성을 가진 출현 기록의 개수를 집계한 것입니다. 막대는 해당 비율을 나타냅니다.",
