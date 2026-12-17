@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "Альтернативный глава делегации",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "Административный контакт главы делегации",
     "NODE_MANAGER": "Руководитель национального узла",
-    "NODE_STAFF": "Сотрудники узла"
+    "NODE_STAFF": "Сотрудники узла",
+    "GRSCICOLL_EDITOR": ""
   }
 }
