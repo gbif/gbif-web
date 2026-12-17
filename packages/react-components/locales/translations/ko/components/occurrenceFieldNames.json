@@ -73,6 +73,7 @@
   "reproductiveCondition": "생식조건",
   "behavior": "행동",
   "establishmentMeans": "서식 상태",
+  "datasetCategory": "데이터셋 카테고리",
   "occurrenceStatus": "출현 상태",
   "preparations": "준비",
   "disposition": "배치",
