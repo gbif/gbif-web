@@ -9,12 +9,12 @@ import EmptyTab from '@/components/EmptyTab';
 
 export const DatasetKeyPhylo = () => {
   const { showPhylogenyTab, phylogenyFiles, datasetKey } = useDatasetKeyContext();
-  // trees from the phylogeny API; for now only the first tree of the first file
+  // the trees of the files from the phylogeny API
   if (phylogenyFiles && phylogenyFiles.length > 0) {
     return (
       <ArticleContainer className="g-bg-slate-100 g-pt-4">
         <ArticleTextContainer className="g-max-w-screen-xl">
-          <DatasetPhylogenyTree datasetKey={datasetKey} file={phylogenyFiles[0]} />
+          <DatasetPhylogenyTree datasetKey={datasetKey} files={phylogenyFiles} />
         </ArticleTextContainer>
       </ArticleContainer>
     );

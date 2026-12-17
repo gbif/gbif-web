@@ -15,9 +15,30 @@ export type PhylogenyApiTree = {
 export type PhylogenyApiFile = {
   fileName: string;
   format: string;
+  size?: number;
   trees: PhylogenyApiTree[];
   isValid: boolean;
 };
+
+export type PhylogenyChoice = { file: PhylogenyApiFile; tree: PhylogenyApiTree; label: string };
+
+/** Every tree of every file as one flat list, labelled for a picker. */
+export function phylogenyChoices(files: PhylogenyApiFile[]): PhylogenyChoice[] {
+  return files.flatMap((file) =>
+    file.trees.map((tree) => ({
+      file,
+      tree,
+      label: [
+        file.fileName,
+        file.trees.length > 1 ? `#${tree.index}` : null,
+        tree.name && tree.name !== '* UNTITLED' ? tree.name : null,
+        `${tree.externalNodeCount.toLocaleString('en')} tips`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    }))
+  );
+}
 
 export function usePhylogenyApiBase(): string {
   const config = useConfig();

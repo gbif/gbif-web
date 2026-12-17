@@ -1,4 +1,4 @@
-import { PhylogenySkeleton } from '@/components/phylogeny/phylogenySkeleton';
+import { Spinner } from '@/components/ui/spinner';
 import { useLink } from '@/reactRouterPlugins/dynamicLink';
 import {
   parseNewick,
@@ -10,9 +10,15 @@ import {
 import { TreeView, type TreeNodeEvent } from '@canopy/react';
 import '@canopy/viewer/viewer.css';
 import '@canopy/viewer/gbif.css';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { phylogenyTreeUrl, usePhylogenyApiBase, type PhylogenyApiFile } from './phylogenyApi';
+import {
+  phylogenyChoices,
+  phylogenyTreeUrl,
+  usePhylogenyApiBase,
+  type PhylogenyApiFile,
+  type PhylogenyChoice,
+} from './phylogenyApi';
 
 type LoadedTree = { tree: TreeModel; binding: SidecarBinding };
 
@@ -22,11 +28,10 @@ async function fetchText(url: string, signal: AbortSignal): Promise<string> {
   return r.text();
 }
 
-/** Loads one tree of a file with the CSV that maps its nodes to the GBIF taxonomy. */
-function useLoadedTree(datasetKey: string, file: PhylogenyApiFile) {
+/** Loads the chosen tree of a file with the CSV that maps its nodes to the GBIF taxonomy. */
+function useLoadedTree(datasetKey: string, { file, tree: apiTree }: PhylogenyChoice) {
   const apiBase = usePhylogenyApiBase();
   const [state, setState] = useState<{ data?: LoadedTree; error?: Error }>({});
-  const apiTree = file.trees[0];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,15 +60,18 @@ function useLoadedTree(datasetKey: string, file: PhylogenyApiFile) {
 /** The label as the tree has it, readable: Newick writes a space as an underscore. */
 const original = (label: string): string => label.replace(/_/g, ' ');
 
-/** The first tree of a file of the dataset, with the names GBIF interpreted for it. */
+/** The trees of the dataset's files, one at a time (a picker when there are several), with the names GBIF interpreted for them. */
 export default function DatasetPhylogenyTree({
   datasetKey,
-  file,
+  files,
 }: {
   datasetKey: string;
-  file: PhylogenyApiFile;
+  files: PhylogenyApiFile[];
 }) {
-  const { data, error } = useLoadedTree(datasetKey, file);
+  const choices = useMemo(() => phylogenyChoices(files), [files]);
+  const [selected, setSelected] = useState(0);
+  const choice = choices[selected] ?? choices[0];
+  const { data, error } = useLoadedTree(datasetKey, choice);
   const navigate = useNavigate();
   const createLink = useLink();
 
@@ -94,24 +102,48 @@ export default function DatasetPhylogenyTree({
     navigate(to ?? `/species/${encodeURIComponent(String(key))}`);
   };
 
-  if (error)
-    return <div className="g-text-slate-600">Unable to load the tree: {error.message}</div>;
-  if (!data) return <PhylogenySkeleton />;
-
   return (
     <div>
-      <div className="g-mb-2 g-text-sm g-text-slate-600">
-        {file.fileName}
-        {data.tree.tipCount ? ` · ${data.tree.tipCount.toLocaleString()} tips` : ''}
-      </div>
-      <TreeView
-        tree={data.tree}
-        height={700}
-        className="g-bg-white g-rounded g-border g-border-slate-200"
-        options={{ formatLabel: original }}
-        tooltip={tooltip}
-        onTipClick={onTipClick}
-      />
+      {choices.length > 1 ? (
+        <select
+          aria-label="Tree"
+          className="g-mb-2 g-w-full g-max-w-full g-rounded g-border g-border-slate-300 g-bg-white g-px-3 g-py-2 g-text-sm"
+          value={selected}
+          onChange={(e) => setSelected(Number(e.target.value))}
+        >
+          {choices.map((c, i) => (
+            <option key={`${c.file.fileName}/${c.tree.index}`} value={i}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <div className="g-mb-2 g-text-sm g-text-slate-600">{choice.label}</div>
+      )}
+      {error ? (
+        <div className="g-text-slate-600">Unable to load the tree: {error.message}</div>
+      ) : !data ? (
+        <div
+          className="g-flex g-flex-col g-items-center g-justify-center g-gap-3 g-rounded g-border g-border-slate-200 g-bg-white g-text-sm g-text-slate-600"
+          style={{ height: 700 }}
+        >
+          <Spinner className="g-h-8 g-w-8" />
+          <div>
+            Loading {choice.file.fileName}
+            {choice.file.size ? ` (${(choice.file.size / 1e6).toFixed(1)} MB)` : ''}…
+          </div>
+        </div>
+      ) : (
+        <TreeView
+          key={`${choice.file.fileName}/${choice.tree.index}`}
+          tree={data.tree}
+          height={700}
+          className="g-bg-white g-rounded g-border g-border-slate-200"
+          options={{ formatLabel: original }}
+          tooltip={tooltip}
+          onTipClick={onTipClick}
+        />
+      )}
     </div>
   );
 }
