@@ -35,7 +35,7 @@
   "resourcesMetaData": "리소스 메타데이터",
   "checkListData": "체크리스트 데이터",
   "occurrenceOnlyData": "출현만 포함한 데이터",
-  "samplingEventData": "표본추출 이벤트 데이터",
+  "samplingEventData": "샘플링 이벤트 데이터",
   "expectedDataTitle": "데이터 설명",
   "expectedDataContent": "GBIF를 통해 공개할 계획인 관련 데이터 종류는 무엇인가요? 간략하게 설명해 주십시오.",
   "doYouHaveCapacity": "라이브 서버를 운영할 수 있는 역량이 있거나, 서버에 접근할 수 있는 권한이 있어 이를 통해 GBIF.org에 귀하의 원본 데이터셋를 제공할 수 있습니까?",
