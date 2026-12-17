@@ -119,78 +119,80 @@ export default function DatasetPhylogenyTree({
   const isRadial = layout === 'radial';
 
   return (
-    <div
-      className="g-overflow-hidden g-rounded-xl g-border g-border-slate-200 g-bg-white g-shadow-sm"
-      // the canvas takes the pane's grey as its background
-      style={{ '--phylo-background': '#f8fafc' } as React.CSSProperties}
-    >
-      <div className="g-flex g-items-center g-gap-2 g-border-b g-border-slate-200 g-bg-white g-px-3 g-py-2">
-        <div className="g-min-w-0 g-flex-1">
-          {choices.length > 1 ? (
-            <Select value={String(selected)} onValueChange={(v) => setSelected(Number(v))}>
-              <SelectTrigger aria-label="Tree" className="g-h-8 g-max-w-md g-bg-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {choices.map((c, i) => (
-                  <SelectItem key={`${c.file.fileName}/${c.tree.index}`} value={String(i)}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+    <div>
+      <div className="g-mb-2">
+        {choices.length > 1 ? (
+          <Select value={String(selected)} onValueChange={(v) => setSelected(Number(v))}>
+            <SelectTrigger aria-label="Tree" className="g-bg-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {choices.map((c, i) => (
+                <SelectItem key={`${c.file.fileName}/${c.tree.index}`} value={String(i)}>
+                  {c.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <div className="g-text-sm g-text-slate-600">{choice.label}</div>
+        )}
+      </div>
+      <div
+        className="g-overflow-hidden g-rounded-xl g-border g-border-slate-200 g-bg-white g-shadow-sm"
+        // the canvas takes the pane's grey as its background
+        style={{ '--phylo-background': '#f8fafc' } as React.CSSProperties}
+      >
+        <div className="g-flex g-items-center g-justify-end g-gap-2 g-border-b g-border-slate-200 g-bg-white g-px-3 g-py-2">
+          <div className="g-flex g-shrink-0 g-overflow-hidden g-rounded-lg g-border g-border-slate-200">
+            <HeaderButton
+              label="Rectangular"
+              active={!isRadial}
+              onClick={() => setLayout('rectangular')}
+              className="g-border-r g-border-slate-200"
+            >
+              <IconRect />
+            </HeaderButton>
+            <HeaderButton label="Circular" active={isRadial} onClick={() => setLayout('radial')}>
+              <IconCirc />
+            </HeaderButton>
+          </div>
+          <HeaderButton
+            label="Fit tree"
+            disabled={!data}
+            onClick={() => treeRef.current?.fit()}
+            className="g-shrink-0 g-rounded-lg g-border g-border-slate-200"
+          >
+            <FiMaximize />
+          </HeaderButton>
+        </div>
+        <div className="g-bg-slate-50" style={{ height: 700 }}>
+          {error ? (
+            <div className="g-p-4 g-text-sm g-text-slate-600">
+              Unable to load the tree: {error.message}
+            </div>
+          ) : !data ? (
+            <div className="g-flex g-h-full g-flex-col g-items-center g-justify-center g-gap-3 g-text-sm g-text-slate-600">
+              <Spinner className="g-h-8 g-w-8" />
+              <div>
+                Loading {choice.file.fileName}
+                {choice.file.size ? ` (${(choice.file.size / 1e6).toFixed(1)} MB)` : ''}…
+              </div>
+            </div>
           ) : (
-            <div className="g-truncate g-text-sm g-text-slate-600">{choice.label}</div>
+            <TreeView
+              key={`${choice.file.fileName}/${choice.tree.index}`}
+              ref={treeRef}
+              tree={data.tree}
+              layout={layout}
+              controls={controls}
+              height="100%"
+              options={{ formatLabel: original }}
+              tooltip={tooltip}
+              onTipClick={onTipClick}
+            />
           )}
         </div>
-        <div className="g-flex g-shrink-0 g-overflow-hidden g-rounded-lg g-border g-border-slate-200">
-          <HeaderButton
-            label="Rectangular"
-            active={!isRadial}
-            onClick={() => setLayout('rectangular')}
-            className="g-border-r g-border-slate-200"
-          >
-            <IconRect />
-          </HeaderButton>
-          <HeaderButton label="Circular" active={isRadial} onClick={() => setLayout('radial')}>
-            <IconCirc />
-          </HeaderButton>
-        </div>
-        <HeaderButton
-          label="Fit tree"
-          disabled={!data}
-          onClick={() => treeRef.current?.fit()}
-          className="g-shrink-0 g-rounded-lg g-border g-border-slate-200"
-        >
-          <FiMaximize />
-        </HeaderButton>
-      </div>
-      <div className="g-bg-slate-50" style={{ height: 700 }}>
-        {error ? (
-          <div className="g-p-4 g-text-sm g-text-slate-600">
-            Unable to load the tree: {error.message}
-          </div>
-        ) : !data ? (
-          <div className="g-flex g-h-full g-flex-col g-items-center g-justify-center g-gap-3 g-text-sm g-text-slate-600">
-            <Spinner className="g-h-8 g-w-8" />
-            <div>
-              Loading {choice.file.fileName}
-              {choice.file.size ? ` (${(choice.file.size / 1e6).toFixed(1)} MB)` : ''}…
-            </div>
-          </div>
-        ) : (
-          <TreeView
-            key={`${choice.file.fileName}/${choice.tree.index}`}
-            ref={treeRef}
-            tree={data.tree}
-            layout={layout}
-            controls={controls}
-            height="100%"
-            options={{ formatLabel: original }}
-            tooltip={tooltip}
-            onTipClick={onTipClick}
-          />
-        )}
       </div>
     </div>
   );
