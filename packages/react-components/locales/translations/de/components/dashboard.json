@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Anzahl der Vorkommen",
   "addNew": "Neu",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "Leere Gruppe entfernen",
   "newGroup": "Neue Gruppe hinzufügen",
   "invalidLayoutWarning": "Das Layout wurde für einen größeren Bildschirm entwickelt.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "Arten die nach der Roten Liste gefährdeter Arten der IUCN als potentiell gefährdet (NT) oder in eine noch höhere Gefährdungskategorie eingestuft wurden.",
   "metricsFromGbifData": "Diese Kennzahlen basieren auf Datensätzen, die über GBIF bereitgestellt wurden.",
   "notVocabularyWarning": "Co finanziert von",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Co finanziert von",
+  "taxonRankCounts": "",
   "showMoreInfo": "Weitere Informationen anzeigen",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "",
+    "noValue": "",
+    "total": "Gesamt",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "",
+      "longitude": ""
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "Jede Zeile zählt die Vorkommensnachweise mit einer bestimmten Eigenschaft aus allen Einträgen die dem aktuellen Filter entsprechen. Der Balken zeigt denselben Anteil an.",
