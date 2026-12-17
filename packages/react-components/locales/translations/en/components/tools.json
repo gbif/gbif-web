@@ -233,7 +233,7 @@
       "generatingReport": "The report is being generated",
       "generatingReportEmpty": "The full report is shown when the step {step} has finished.",
       "generatingReportPartial": "The results below are incomplete until the step {step} has finished.",
-      "generatingReportRevisit": "You can leave this page and come back later at the same address.",
+      "generatingReportRevisit": "You can leave this page and come back later using the same URL.",
       "indexeable": "The file can be indexed by GBIF",
       "interpretedCounts": {
         "indexed": "Number of records indexed"
