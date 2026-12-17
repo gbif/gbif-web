@@ -95,5 +95,7 @@
   "VERNACULAR_NAME_INVALID": "この名前の使用法に紐付けされているコモンネームまたは和名の拡張レコードのうち少なくとも１つは無効です。",
   "DESCRIPTION_INVALID": "この名前の使用法に紐付けされている説明拡張レコードのうち少なくとも１つは無効です。",
   "REFERENCES_URI_INVALID": "dc:referencesに無効なURLが入力されています。",
-  "UNHANDLED_ERROR": "未処理のエラーが発生しました"
+  "UNHANDLED_ERROR": "未処理のエラーが発生しました",
+  "LC_MONOMIAL": "小文字の単項式一致",
+  "REPL_ENCLOSING_QUOTE": "名前から引用符を削除"
 }
