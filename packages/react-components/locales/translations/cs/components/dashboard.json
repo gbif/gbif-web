@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Počet výskytů",
   "addNew": "Nový",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "Odebrat prázdnou skupinu",
   "newGroup": "Přidat novou skupinu",
   "invalidLayoutWarning": "Rozložení bylo vytvořeno pro větší obrazovku.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "Druhy, které jsou podle Červeného seznamu ohrožených druhů IUCN zařazeny do kategorie „téměř ohrožené“ (NT) nebo jsou vystaveny ještě většímu riziku.",
   "metricsFromGbifData": "Tyto metriky vycházejí ze záznamů sdílených prostřednictvím GBIF.",
   "notVocabularyWarning": "Spolufinancováno",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Spolufinancováno",
+  "taxonRankCounts": "",
   "showMoreInfo": "Zobrazit další informace",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "Počet",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "Jiné",
+    "noValue": "",
+    "total": "Celkem",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "Zeměpisná šířka",
+      "longitude": "Zeměpisná délka"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "",
