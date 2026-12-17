@@ -1,4 +1,8 @@
 import { DataHeader } from '@/components/dataHeader';
+import {
+  PhylogenyApiFile,
+  useDatasetPhylogenyFiles,
+} from '@/components/phylogenyTree/phylogenyApi';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PublisherLabel } from '@/components/filters/displayNames';
 import {
@@ -300,6 +304,7 @@ type IDatasetKeyContext = {
   dynamicProperties?: string;
   contentMetrics?: DatasetOccurrenceSearchQuery;
   showPhylogenyTab: boolean;
+  phylogenyFiles: PhylogenyApiFile[] | null;
   showSpeciesTab: boolean;
   showEventsTab: boolean;
 };
@@ -365,7 +370,11 @@ export function DatasetPage() {
   );
 
   // check for various tabs
+  const phylogenyFiles = useDatasetPhylogenyFiles(dataset.key);
   const showPhylogenyTab = useMemo(() => {
+    // trees published through the phylogeny API
+    if (phylogenyFiles && phylogenyFiles.length > 0) return true;
+
     if (occData?.occurrenceSearch?.documents?.results?.[0]?.dynamicProperties) {
       try {
         const parsedDynamicProperties = JSON.parse(
@@ -380,7 +389,7 @@ export function DatasetPage() {
     }
 
     return false;
-  }, [occData]);
+  }, [occData, phylogenyFiles]);
 
   const showSpeciesTab =
     dataset.type === DatasetType.Checklist && dataset.checklistBankDataset != null;
@@ -706,6 +715,7 @@ export function DatasetPage() {
               occData?.occurrenceSearch?.documents?.results?.[0]?.dynamicProperties || undefined,
             contentMetrics: occData,
             showPhylogenyTab,
+            phylogenyFiles,
             showSpeciesTab,
             showEventsTab,
           }}

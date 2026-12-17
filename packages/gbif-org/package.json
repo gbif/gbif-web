@@ -68,6 +68,7 @@
     "@turf/simplify": "^7.1.0",
     "@types/lodash": "^4.17.7",
     "@types/react-router-hash-link": "^2.4.9",
+    "canopy": "git+https://github.com/MortenHofft/canopy.git#a87f37c25205693da250b44ef86b482135e431ca",
     "change-case": "^5.4.4",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
@@ -173,7 +174,7 @@
     "postcss": "^8.4.31",
     "semver": "^7.7.2",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5.0.2",
+    "typescript": "~5.9.3",
     "vite-bundle-visualizer": "^0.11.0",
     "vite-plugin-node-polyfills": "^0.17.0",
     "vitest": "^1.4.0"

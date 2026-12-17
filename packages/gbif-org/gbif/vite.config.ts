@@ -13,6 +13,10 @@ import { BUILD_INFO_FILE, resolveCommit } from './config/buildInfo.mjs';
 // SSR cold start (~895 source files × banner injection).
 const eventsPolyfill = createRequire(import.meta.url).resolve('events/');
 
+// canopy (the phylogenetic tree viewer) is installed from GitHub as a single monorepo package, and its packages are not built:
+// they are TypeScript source, so we point the @canopy/* names at that source. Remove this when they are published to npm.
+const canopyPackages = fileURLToPath(new URL('../node_modules/canopy/packages', import.meta.url));
+
 // https://vitejs.dev/config/
 export default defineConfig(({ command, isSsrBuild }) => {
   // Rollup would otherwise put the whole eager graph in one `routes` chunk that every lazy chunk
@@ -105,6 +109,14 @@ export default defineConfig(({ command, isSsrBuild }) => {
       alias: [
         { find: '@', replacement: fileURLToPath(new URL('../src', import.meta.url)) },
         { find: /^events$/, replacement: eventsPolyfill },
+        {
+          find: /^@canopy\/(io|viewer|react)\/(.+\.css)$/,
+          replacement: `${canopyPackages}/$1/css/$2`,
+        },
+        {
+          find: /^@canopy\/(io|viewer|react|tree-ops)$/,
+          replacement: `${canopyPackages}/$1/src/index.ts`,
+        },
       ],
     },
   };
@@ -116,7 +128,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
     // https://vite-plugin-ssr.com/broken-npm-package#solution
     // https://github.com/gbif/gbif-web/issues/579
     config.ssr = {
-      noExternal: ['use-deep-compare-effect', 'isomorphic-dompurify'],
+      noExternal: ['use-deep-compare-effect', 'isomorphic-dompurify', /^@canopy\//],
     };
   }
 
