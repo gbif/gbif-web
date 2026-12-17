@@ -1,6 +1,8 @@
 {
   "numberOfOccurrences": "Nombre d'occurrences",
   "addNew": "Nouveau",
+  "searchForChart": "",
+  "noMatchingCharts": "",
   "removeEmptyGroup": "Supprimer le groupe vide",
   "newGroup": "Ajouter un nouveau groupe",
   "invalidLayoutWarning": "La mise en page a été créée pour un écran plus grand.",
@@ -32,8 +34,59 @@
   "iucnThreatStatusDescription": "Espèces classées comme quasi menacées (NT) ou à risque plus élevé selon la Liste rouge des espèces menacées de l'UICN.",
   "metricsFromGbifData": "Ces mesures sont basées sur les enregistrements partagés via GBIF",
   "notVocabularyWarning": "Co-financé par",
+  "multiValueNote": "",
+  "hierarchyNote": "",
   "taxonomicBreakdown": "Co-financé par",
+  "taxonRankCounts": "",
   "showMoreInfo": "Afficher plus d'informations",
+  "crosstab": {
+    "name": "",
+    "title": "",
+    "rows": "",
+    "columns": "",
+    "swap": "",
+    "searchDimension": "",
+    "noMatchingDimensions": "",
+    "bucketSizeFor": "",
+    "corner": "",
+    "range": "",
+    "cell": "",
+    "shade": "",
+    "shadeCount": "Compte",
+    "shadeRow": "",
+    "shadeColumn": "",
+    "other": "Autre",
+    "noValue": "",
+    "total": "Total",
+    "rowTotalHint": "",
+    "columnTotalHint": "",
+    "allHint": "",
+    "otherHint": "",
+    "noValueHint": "",
+    "rowsShown": "",
+    "shareOfRow": "",
+    "shareOfColumn": "",
+    "legend": {
+      "countLow": "",
+      "countHigh": "",
+      "shareLow": "",
+      "shareHigh": ""
+    },
+    "dimension": {
+      "latitude": "Latitude",
+      "longitude": "Longitude"
+    },
+    "notes": {
+      "rowsOther": "",
+      "rowsNotShown": "",
+      "noRowValue": "",
+      "tooManyColumns": "",
+      "multi": "",
+      "shadeColumn": "",
+      "shadeColumnShown": "",
+      "raised": ""
+    }
+  },
   "help": {
     "dataQuality": {
       "intro": "Chaque ligne comptabilise les enregistrements d’occurrences présentant une propriété donnée, parmi l’ensemble des enregistrements correspondant au filtre actuel. La barre illustre cette même proportion.",
