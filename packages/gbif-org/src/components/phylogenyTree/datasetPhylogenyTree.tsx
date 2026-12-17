@@ -1,3 +1,10 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useLink } from '@/reactRouterPlugins/dynamicLink';
 import {
@@ -105,18 +112,18 @@ export default function DatasetPhylogenyTree({
   return (
     <div>
       {choices.length > 1 ? (
-        <select
-          aria-label="Tree"
-          className="g-mb-2 g-w-full g-max-w-full g-rounded g-border g-border-slate-300 g-bg-white g-px-3 g-py-2 g-text-sm"
-          value={selected}
-          onChange={(e) => setSelected(Number(e.target.value))}
-        >
-          {choices.map((c, i) => (
-            <option key={`${c.file.fileName}/${c.tree.index}`} value={i}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+        <Select value={String(selected)} onValueChange={(v) => setSelected(Number(v))}>
+          <SelectTrigger aria-label="Tree" className="g-mb-2 g-bg-white">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {choices.map((c, i) => (
+              <SelectItem key={`${c.file.fileName}/${c.tree.index}`} value={String(i)}>
+                {c.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ) : (
         <div className="g-mb-2 g-text-sm g-text-slate-600">{choice.label}</div>
       )}
