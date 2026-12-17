@@ -62,6 +62,7 @@
     "ALTERNATE_HEAD_OF_DELEGATION": "",
     "HEAD_OF_DELEGATION_ADMINISTRATIVE_CONTACT": "",
     "NODE_MANAGER": "노드 관리자",
-    "NODE_STAFF": "노드 스태프"
+    "NODE_STAFF": "노드 스태프",
+    "GRSCICOLL_EDITOR": ""
   }
 }
