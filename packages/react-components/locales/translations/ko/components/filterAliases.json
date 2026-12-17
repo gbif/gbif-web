@@ -45,7 +45,7 @@
     "elevation": "고도, 높이, 해수면 위",
     "endDayOfYear": "좌표 정확도 유효하지 않음",
     "establishmentMeans": "자생, 도입, 침입, 외래",
-    "eventDate": "",
+    "eventDate": "연도, 날짜, 언제, 시간, 시간적, 요일, 월",
     "eventDurationUnit": "좌표 정확도 유효하지 않음",
     "eventDurationValue": "좌표 정확도 유효하지 않음",
     "eventID": "좌표 정확도 유효하지 않음",
