@@ -15,7 +15,7 @@
   "publisher": "게시자",
   "institution": "",
   "institutionGrSciColl": "GrSciColl 기관",
-  "collection": "",
+  "collection": "GRSciColl 컬렉션",
   "collectionGrSciColl": "GrSciColl 컬렉션",
   "recordedAndIdentifiedBy": "기록 및 동정:",
   "tryPublisherSiteForFailingMedia": "",
@@ -601,7 +601,7 @@
     "preservation": {
       "name": "",
       "properties": {
-        "preservationType": "",
+        "preservationType": "보존 유형",
         "preservationTemperature": "",
         "preservationDateBegin": "",
         "sequence": ""
