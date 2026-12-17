@@ -8,7 +8,7 @@
     "METADATA": "메타데이터 데이터셋"
   },
   "metricHighlights": {
-    "occurrences": "출현",
+    "occurrences": "출현값",
     "withTaxonMatch": "분류군 매치됨",
     "withCoordinates": "좌표가 있음",
     "withYear": "연도가 있음",
@@ -168,10 +168,10 @@
     "installationContacts": "설치 연락처",
     "installation": "설치",
     "dataLastChanged": "마지막으로 변경된 데이터",
-    "pubDate": "발간 날짜",
+    "pubDate": "게시일자",
     "hostedBy": "호스팅 담당자",
     "hostingStatus": "호스팅 상태",
-    "metdataLastModified": "마지막으로 변경된 메타데이터",
+    "metdataLastModified": "메타데이터 최종 수정일",
     "preferredIdentifier": "선호되는 식별자",
     "alternativeIdentifier": "대체 식별자",
     "ORPHANED": "유기된 데이터셋",
