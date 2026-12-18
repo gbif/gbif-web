@@ -21,7 +21,7 @@ const VALIDATION_REPORT_QUERY = /* GraphQL */ `
       metadata {
         started
         finished
-        valid
+        isValid
       }
       result {
         descriptorValidation {

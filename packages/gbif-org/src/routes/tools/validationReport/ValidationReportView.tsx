@@ -442,7 +442,7 @@ function SummaryDetail({
   const totalRows = resources.reduce((sum, r) => sum + (r.totalRows ?? 0), 0);
   const tablesWithIssues = resources.filter((r) => issueCount(r) > 0).length;
   const metadataIssueCount = descriptorIssues.length + emlIssues.length;
-  const invalid = report.metadata?.valid === false;
+  const invalid = report.metadata?.isValid === false;
   const noIssues = integrityIssueCount === 0 && metadataIssueCount === 0;
 
   return (

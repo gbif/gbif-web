@@ -180,7 +180,7 @@ export default function DwcDpReport({ validation }: ReportRendererProps) {
         </Card>
       )}
       {state.status === 'loaded' &&
-        state.report?.metadata?.valid === true &&
+        state.report?.metadata?.isValid === true &&
         status === 'FAILED' && <FailedAfterValidPackage validation={validation} />}
       {state.status === 'loaded' && state.report && (
         <ValidationReportView

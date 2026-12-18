@@ -30,7 +30,7 @@ const typeDef = gql`
     features: [DwdpValidationFeature!]
     started: String
     finished: String
-    valid: Boolean
+    isValid: Boolean
   }
 
   enum DwdpValidationFeature {
