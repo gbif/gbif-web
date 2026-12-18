@@ -25,6 +25,7 @@ import {
   getApiToken,
 } from './controllers.mjs';
 import { getChallenge, requireProofOfWork } from './pow.mjs';
+import { isProofOfWorkEnabled } from './proofOfWorkFlag.mjs';
 
 export function register(app) {
   registerLocal(app);
@@ -42,8 +43,12 @@ export function register(app) {
   app.post('/api/user/update-forgotten-password', updatePasswordFromChallengeCode);
   app.post('/api/user/update-known-password', updateKnownPassword);
   app.put('/api/user/update-profile', appendUser, updateProfile);
-  app.put('/api/user/challenge', getChallenge);
-  app.put('/api/user/create', requireProofOfWork, create);
+  if (isProofOfWorkEnabled()) {
+    app.put('/api/user/challenge', getChallenge);
+    app.put('/api/user/create', requireProofOfWork, create);
+  } else {
+    app.put('/api/user/create', create);
+  }
   app.put('/api/user/change-email', isAuthenticated, changeEmail);
   app.post('/api/user/token', isAuthenticated, getApiToken);
 

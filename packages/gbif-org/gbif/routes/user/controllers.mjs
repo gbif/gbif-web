@@ -155,13 +155,18 @@ export async function updateProfile(req, res) {
  */
 export function create(req, res) {
   setNoCache(res);
+  const body = req.body?.user;
+  if (!body || typeof body !== 'object' || !body.settings || typeof body.settings !== 'object') {
+    res.status(400);
+    return res.json({ error: 'username, email and password and country are required' });
+  }
   let user = {
-    userName: req.body.user.username,
-    email: req.body.user.email,
-    password: req.body.user.password,
+    userName: body.username,
+    email: body.email,
+    password: body.password,
     settings: {
-      country: req.body.user.settings.country,
-      locale: req.body.user.settings.locale ?? 'en',
+      country: body.settings.country,
+      locale: body.settings.locale ?? 'en',
     },
   };
   if (!user.userName || !user.email || !user.password || !user.settings.country) {

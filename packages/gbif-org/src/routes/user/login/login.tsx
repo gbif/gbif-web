@@ -4,6 +4,7 @@ import country from '@/enums/basic/country.json';
 import { useI18n } from '@/reactRouterPlugins';
 import { ArticleSkeleton } from '@/routes/resource/key/components/articleSkeleton';
 import { toSafeReturnPath } from '@/utils/localPath';
+import { isProofOfWorkEnabled } from '@/utils/proofOfWorkEnabled';
 import { cn } from '@/utils/shadcn';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -430,6 +431,9 @@ function RegisterForm() {
 
   // Start proof of work challenge when component mounts or when retrying
   useEffect(() => {
+    // Off unless the server says it requires proof of work (ENABLE_PROOF_OF_WORK=true).
+    if (!isProofOfWorkEnabled()) return;
+
     const cryptoSupport = checkBrowserCryptoSupport();
     if (!cryptoSupport.supported) {
       setError('CRYPTO_NOT_SUPPORTED');
@@ -492,19 +496,22 @@ function RegisterForm() {
     setError(undefined);
 
     const attemptRegistration = async (): Promise<void> => {
-      // Wait for proof of work to complete if it's still processing
-      const solution = powState.promise ? await powState.promise : undefined;
+      let solution: ProofOfWorkResult | undefined;
+      if (isProofOfWorkEnabled()) {
+        // Wait for proof of work to complete if it's still processing
+        solution = powState.promise ? await powState.promise : undefined;
 
-      // If crypto is not supported, there isn't much we can do other than tell the user to retry or contact helpdesk
-      if (error === 'CRYPTO_NOT_SUPPORTED') {
-        setIsLoading(false);
-        return;
-      }
+        // If crypto is not supported, there isn't much we can do other than tell the user to retry or contact helpdesk
+        if (error === 'CRYPTO_NOT_SUPPORTED') {
+          setIsLoading(false);
+          return;
+        }
 
-      if (!solution) {
-        setError('PROOF_OF_WORK_FAILED');
-        setIsLoading(false);
-        return;
+        if (!solution) {
+          setError('PROOF_OF_WORK_FAILED');
+          setIsLoading(false);
+          return;
+        }
       }
 
       try {
@@ -519,8 +526,8 @@ function RegisterForm() {
               country: values.country,
             },
           },
-          challengeId: solution.challengeId,
-          nonce: solution.nonce,
+          challengeId: solution?.challengeId,
+          nonce: solution?.nonce,
         };
 
         await register(registrationData);
@@ -535,12 +542,14 @@ function RegisterForm() {
           err instanceof UserError && err.type === 'INVALID_SOLUTION';
 
         // No matter why it failed, we will need a new proof-of-work challenge
-        setPowState((prev) => ({
-          ...prev,
-          status: 'idle',
-          result: undefined,
-          promise: undefined, // Clear the old promise
-        }));
+        if (isProofOfWorkEnabled()) {
+          setPowState((prev) => ({
+            ...prev,
+            status: 'idle',
+            result: undefined,
+            promise: undefined, // Clear the old promise
+          }));
+        }
 
         if (isServerValidationFailure) {
           setError('INVALID_SOLUTION');
