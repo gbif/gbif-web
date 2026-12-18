@@ -392,7 +392,9 @@
           "QUEUED": "Extraction queued"
         }
       },
-      "noDwcdpReport": "No data package report is available for this validation."
+      "noDwcdpReport": "No data package report is available for this validation.",
+      "dwcdpFailedAfterValid": "The data package is valid, but the validation failed afterwards, at the step {step}.",
+      "dwcdpFailedAfterValidNoStep": "The data package is valid, but the validation failed afterwards."
     },
     "validationReport": {
       "tab": {

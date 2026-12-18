@@ -216,8 +216,10 @@
     "advisoryNote": "Advisory only — these do not affect data usability, but are worth reviewing.",
     "allClearNote": "Keys, references, descriptor and EML metadata all check out.",
     "status": {
-      "valid": "No issues found"
+      "valid": "No issues found",
+      "invalid": "This data package is not valid"
     },
+    "invalidNoReason": "The report does not list the reason.",
     "processed": "Processed",
     "duration": "Duration",
     "tables": "Tables",

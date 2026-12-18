@@ -442,6 +442,8 @@ function SummaryDetail({
   const totalRows = resources.reduce((sum, r) => sum + (r.totalRows ?? 0), 0);
   const tablesWithIssues = resources.filter((r) => issueCount(r) > 0).length;
   const metadataIssueCount = descriptorIssues.length + emlIssues.length;
+  const invalid = report.metadata?.valid === false;
+  const noIssues = integrityIssueCount === 0 && metadataIssueCount === 0;
 
   return (
     <div>
@@ -455,6 +457,27 @@ function SummaryDetail({
         action={<DownloadReportButton download={download} />}
       />
       <div className="g-flex g-flex-col g-gap-4 g-mb-6">
+        {invalid && (
+          <StatusLine
+            icon={<MdError className="g-text-red-600" size={20} aria-hidden />}
+            title={
+              <span className="g-font-semibold">
+                <FormattedMessage
+                  id="dataset.validationReport.status.invalid"
+                  defaultMessage="This data package is not valid"
+                />
+              </span>
+            }
+            note={
+              noIssues && (
+                <FormattedMessage
+                  id="dataset.validationReport.invalidNoReason"
+                  defaultMessage="The report does not list the reason."
+                />
+              )
+            }
+          />
+        )}
         {integrityIssueCount > 0 && (
           <StatusLine
             icon={<MdError className="g-text-red-600" size={20} aria-hidden />}
@@ -495,7 +518,7 @@ function SummaryDetail({
             }
           />
         )}
-        {integrityIssueCount === 0 && metadataIssueCount === 0 && (
+        {!invalid && noIssues && (
           <StatusLine
             icon={<MdCheckCircle className="g-text-primary-500" size={20} aria-hidden />}
             title={
