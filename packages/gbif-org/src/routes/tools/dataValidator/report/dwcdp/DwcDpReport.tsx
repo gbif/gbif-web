@@ -17,7 +17,6 @@ import {
 import { ValidatorErrorMessage } from '../../validatorErrorMessage';
 import type { ReportRendererProps } from '../reportRenderers';
 import { ReportSkeleton } from '../ReportSkeleton';
-import { useLabels } from '../useLabels';
 
 // the validator stores the analysis just after it marks the job as ended
 const LATE_REPORT_RETRY_MS = 5000;
@@ -130,36 +129,6 @@ function RawReport({ validationKey }: { validationKey: string }) {
   return <RawReportJson raw={raw.value} loading={raw.loading} />;
 }
 
-// the report is stored when the package check ends, so a later step can still fail the job
-function FailedAfterValidPackage({ validation }: ReportRendererProps) {
-  const labels = useLabels();
-  const failedStep = validation.metrics?.stepTypes?.find((step) => step?.status === 'FAILED');
-  const step = failedStep?.stepType && (
-    <span className="g-font-medium g-text-slate-800">
-      {labels.step(failedStep.stepType, 'PENDING')}
-    </span>
-  );
-
-  return (
-    <Card className="g-p-6 g-mb-4">
-      <p className="g-text-slate-600">
-        {step ? (
-          <FormattedMessage
-            id="tools.dataValidator.dwcdpFailedAfterValid"
-            defaultMessage="The data package is valid, but the validation failed afterwards, at the step {step}."
-            values={{ step }}
-          />
-        ) : (
-          <FormattedMessage
-            id="tools.dataValidator.dwcdpFailedAfterValidNoStep"
-            defaultMessage="The data package is valid, but the validation failed afterwards."
-          />
-        )}
-      </p>
-    </Card>
-  );
-}
-
 export default function DwcDpReport({ validation }: ReportRendererProps) {
   const status = validation.status ?? '';
   const state = useDwcdpReport(validation.key, status, validation.modified);
@@ -179,9 +148,6 @@ export default function DwcDpReport({ validation }: ReportRendererProps) {
           </p>
         </Card>
       )}
-      {state.status === 'loaded' &&
-        state.report?.metadata?.isValid === true &&
-        status === 'FAILED' && <FailedAfterValidPackage validation={validation} />}
       {state.status === 'loaded' && state.report && (
         <ValidationReportView
           report={state.report}

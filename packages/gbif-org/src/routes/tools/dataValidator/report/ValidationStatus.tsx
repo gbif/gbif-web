@@ -107,6 +107,35 @@ export function ValidationFailure({ state }: { state: Extract<PollState, { phase
   );
 }
 
+const DWCDP_STEPS_AFTER_CHECK = new Set(['VALIDATOR_DWCDP_STAGE', 'VALIDATOR_DWCDP_TO_VERBATIM']);
+
+// the orchestrator fails VALIDATOR_VALIDATE_DWCDP exactly when the data package is not valid
+function FailureMessage({ validation }: { validation: Validation }) {
+  const labels = useLabels();
+  const failedStep = validation.metrics?.stepTypes?.find(
+    (step) => step?.status === 'FAILED'
+  )?.stepType;
+
+  if (failedStep === 'VALIDATOR_VALIDATE_DWCDP') {
+    return (
+      <FormattedMessage
+        id="tools.dataValidator.dwcdpInvalid"
+        defaultMessage="The data package is not valid. The report below gives the details."
+      />
+    );
+  }
+  if (failedStep && DWCDP_STEPS_AFTER_CHECK.has(failedStep)) {
+    return (
+      <FormattedMessage
+        id="tools.dataValidator.dwcdpFailedAfterValid"
+        defaultMessage="The data package is valid, but the validation failed afterwards, at the step {step}."
+        values={{ step: labels.step(failedStep, 'PENDING') }}
+      />
+    );
+  }
+  return <>{labels.status('FAILED')}</>;
+}
+
 // The steps sit above the cards. hasSummary=true when the report summary shows the failure reason
 // and the retention note.
 export function ValidationStatus({
@@ -116,7 +145,6 @@ export function ValidationStatus({
   validation: Validation;
   hasSummary: boolean;
 }) {
-  const labels = useLabels();
   const status = validation.status ?? '';
   const failed = status === 'FAILED';
 
@@ -129,7 +157,11 @@ export function ValidationStatus({
       />
       {!hasSummary && (failed || status === 'FINISHED') && (
         <StatusCard>
-          {failed && <p className="g-mb-3 g-font-medium g-text-red-700">{labels.status(status)}</p>}
+          {failed && (
+            <p className="g-mb-3 g-font-medium g-text-red-700">
+              <FailureMessage validation={validation} />
+            </p>
+          )}
           <RetentionNote />
         </StatusCard>
       )}

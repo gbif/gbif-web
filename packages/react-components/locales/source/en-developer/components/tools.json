@@ -393,8 +393,8 @@
         }
       },
       "noDwcdpReport": "No data package report is available for this validation.",
-      "dwcdpFailedAfterValid": "The data package is valid, but the validation failed afterwards, at the step {step}.",
-      "dwcdpFailedAfterValidNoStep": "The data package is valid, but the validation failed afterwards."
+      "dwcdpInvalid": "The data package is not valid. The report below gives the details.",
+      "dwcdpFailedAfterValid": "The data package is valid, but the validation failed afterwards, at the step {step}."
     },
     "validationReport": {
       "tab": {
