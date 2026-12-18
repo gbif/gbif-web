@@ -70,10 +70,8 @@ function isSupportedReportVersion(version?: string | null): boolean {
   return parseInt(version.split('.')[0], 10) === SUPPORTED_REPORT_MAJOR_VERSION;
 }
 
-// The graphql-api resolver normalises Jackson's array-form java.time.LocalDateTime into a
-// zone-less ISO-8601 string (e.g. "2026-08-31T11:59:47.890170096"). Parse it as UTC
-// explicitly here rather than relying on the native Date parser's "no offset -> local time"
-// behaviour, which would render a different instant on the server than in the browser.
+// Report dates carry an offset ("2026-11-05T14:04:28.645+00:00"). One without an offset is read
+// as UTC, not local time, so the server and the browser render the same instant.
 function parseZonelessDateTime(value?: string | null): Date | undefined {
   if (!value) return undefined;
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?$/.exec(value);
