@@ -1153,7 +1153,7 @@ function UnsupportedReportContent({
 
 type Props = {
   datasetKey: string;
-  // a report fetched elsewhere, e.g. by the data validator; skips the dataset lookups
+  // a report fetched elsewhere, e.g. by the data validator; skips the dataset lookups and the attempt picker
   report?: NonNullable<DatasetValidationReportQuery['dwdpValidationReport']>;
 };
 
@@ -1383,14 +1383,16 @@ export function DatasetValidationReport({ datasetKey, report: preloadedReport }:
                       defaultMessage="Package"
                     />
                   </span>
-                  <span className="g-ms-auto">
-                    <AttemptPicker
-                      latestAttempt={latestAttempt}
-                      attemptOptions={attemptOptions}
-                      selectedAttempt={selectedAttempt}
-                      onChange={handleAttemptChange}
-                    />
-                  </span>
+                  {!preloadedReport && (
+                    <span className="g-ms-auto">
+                      <AttemptPicker
+                        latestAttempt={latestAttempt}
+                        attemptOptions={attemptOptions}
+                        selectedAttempt={selectedAttempt}
+                        onChange={handleAttemptChange}
+                      />
+                    </span>
+                  )}
                 </div>
                 {isVersionSupported ? (
                   <>
