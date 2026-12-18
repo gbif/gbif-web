@@ -26,6 +26,8 @@ import { isInProgress } from './data/pollingMachine';
 import type { Validation } from './data/types';
 import { useDataValidatorCmsData } from './data/useDataValidatorCmsData';
 import { ValidationProvider, useValidation } from './data/validationContext';
+import { hasEmlContent } from './document/emlAdapter';
+import { mayHaveMetadata, useEml } from './document/useEml';
 import { ApiContent } from './help';
 import { useLabels } from './report/useLabels';
 
@@ -52,7 +54,7 @@ function DataValidatorKeyPage() {
   const { state, validation, loginRequired } = useValidation();
   const toolTitle = extractCmsResource(useDataValidatorCmsData())?.title ?? 'Data validator';
   const isDocument = pathname.endsWith('/document');
-  const hasMetadata = validation?.status === 'FINISHED' && validation?.fileFormat === 'DWCA';
+  const hasMetadata = useHasMetadata(validation);
   const isLoading = !validation && !loginRequired && state.phase !== 'error';
   const fallbackTitle = formatMessage({
     id: 'tools.dataValidator.validationReport',
@@ -156,6 +158,16 @@ function DataValidatorKeyPage() {
       </article>
     </>
   );
+}
+
+function useHasMetadata(validation?: Validation) {
+  const mayHave = mayHaveMetadata(validation);
+  const isDataPackage = validation?.fileFormat === 'DWCDP';
+  const eml = useEml(mayHave && isDataPackage ? validation?.key : undefined);
+  if (!mayHave) return false;
+  // a data package need not contain EML
+  if (isDataPackage) return eml.status === 'loaded' && hasEmlContent(eml.view);
+  return true;
 }
 
 function Features({ validation }: { validation: Validation }) {

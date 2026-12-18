@@ -6,8 +6,6 @@ import { ProtectedForm } from '@/components/protectedForm';
 import { SafeLink } from '@/components/safeLink';
 import { TableOfContents } from '@/components/tableOfContents';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/largeCard';
-import { useConfig } from '@/config/config';
-import { UserError, useUser } from '@/contexts/UserContext';
 import useBelow from '@/hooks/useBelow';
 import { BibliographicCitations } from '@/routes/dataset/key/about/BibliographicCitations';
 import { GeographicCoverages } from '@/routes/dataset/key/about/GeographicCoverages';
@@ -15,22 +13,16 @@ import { SamplingDescription } from '@/routes/dataset/key/about/SamplingDescript
 import { TaxonomicCoverages } from '@/routes/dataset/key/about/TaxonomicCoverages';
 import { TemporalCoverages } from '@/routes/dataset/key/about/TemporalCoverages';
 import { Aside, AsideSticky, SidebarLayout } from '@/routes/occurrence/key/pagelayouts';
-import { ComponentProps, ReactElement, ReactNode, useEffect, useMemo, useState } from 'react';
+import { ComponentProps, ReactElement, ReactNode, useMemo } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useValidation } from '../data/validationContext';
-import { ValidatorErrorKind, validatorErrorKind, ValidatorHttpError } from '../data/validatorApi';
-import { fetchEml } from '../data/validatorGraphql';
 import { ContactingServer, ValidationFailure } from '../report/ValidationStatus';
 import { ValidatorTabContainer } from '../tabLayout';
 import { ValidatorErrorMessage } from '../validatorErrorMessage';
-import { emlAdapter, EmlDataDescription, EmlView, hasEmlContent } from './emlAdapter';
+import { EmlDataDescription, EmlView, hasEmlContent } from './emlAdapter';
 import { emlTextToHtml } from './emlText';
 import { MetadataPageSkeleton, MetadataSkeleton } from './MetadataSkeleton';
-
-type EmlState =
-  | { status: 'loading' }
-  | { status: 'loaded'; view: EmlView }
-  | { status: 'error'; kind: ValidatorErrorKind };
+import { mayHaveMetadata, useEml } from './useEml';
 
 export default function MetadataPage() {
   return (
@@ -63,57 +55,17 @@ function MetadataBody() {
   if (state.phase === 'error' && !validation) return <ValidationFailure state={state} />;
   if (state.phase === 'contacting') return <ContactingServer />;
   if (!validation || state.phase === 'loading') return <MetadataSkeleton />;
-  if (validation.status !== 'FINISHED' || validation.fileFormat !== 'DWCA' || !validationKey) {
+  if (!mayHaveMetadata(validation) || !validationKey) {
     return (
       <Card className="g-p-6 g-text-slate-600">
         <FormattedMessage
           id="tools.dataValidator.metadataUnavailable"
-          defaultMessage="Metadata is shown for finished validations of Darwin Core Archives only."
+          defaultMessage="Metadata is shown for finished validations of Darwin Core Archives and data packages only."
         />
       </Card>
     );
   }
   return <EmlDocument validationKey={validationKey} />;
-}
-
-function useEml(validationKey: string): EmlState {
-  const { getGraphqlToken } = useUser();
-  const { graphqlEndpoint } = useConfig();
-  const [state, setState] = useState<EmlState>({ status: 'loading' });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setState({ status: 'loading' });
-    const load = async (forceRefresh: boolean): Promise<unknown> => {
-      const token = await getGraphqlToken({ forceRefresh });
-      return fetchEml({
-        graphqlEndpoint,
-        token,
-        key: validationKey,
-        signal: controller.signal,
-      });
-    };
-    load(false)
-      .catch((error) => {
-        const auth =
-          error instanceof ValidatorHttpError && (error.status === 401 || error.status === 403);
-        if (auth) return load(true);
-        throw error;
-      })
-      .then((eml) => setState({ status: 'loaded', view: emlAdapter(eml) }))
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        const kind =
-          error instanceof UserError && error.type === 'UNKNOWN_USER'
-            ? 'unauthorized'
-            : validatorErrorKind(error);
-        setState({ status: 'error', kind });
-      });
-    return () => controller.abort();
-    // getGraphqlToken changes identity with the user only
-  }, [validationKey, graphqlEndpoint, getGraphqlToken]);
-
-  return state;
 }
 
 function EmlDocument({ validationKey }: { validationKey: string }) {

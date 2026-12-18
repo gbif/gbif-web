@@ -251,7 +251,7 @@
       "loginToSeeReport": "Sign in to see this validation report",
       "loginToSeeReportMessage": "You need a GBIF account to see validation reports.",
       "loginToSeeValidations": "Sign in to see your validations",
-      "metadataUnavailable": "Metadata is shown for finished validations of Darwin Core Archives only.",
+      "metadataUnavailable": "Metadata is shown for finished validations of Darwin Core Archives and data packages only.",
       "noIssuesFound": "No issues found",
       "noMetadata": "No metadata was found in the archive.",
       "noResults": "The validator produced no results for this file.",
