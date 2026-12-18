@@ -230,7 +230,7 @@
     "eml": "EML metadata",
     "emlMeta": "{count, plural, =0 {Present · valid against the GBIF EML profile} one {Present · # issue against the GBIF EML profile} other {Present · # issues against the GBIF EML profile}}",
     "emlMetaNotPresent": "{count, plural, one {Not present · # issue} other {Not present · # issues}}",
-    "emlNotPresent": "No EML document was found for this dataset.",
+    "emlNotPresent": "No EML document was found in this data package.",
     "emlValid": "No issues found in the EML document.",
     "severityColumn": "Severity",
     "messageColumn": "Problem",

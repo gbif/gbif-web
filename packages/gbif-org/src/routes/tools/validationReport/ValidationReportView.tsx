@@ -1151,7 +1151,7 @@ export function ValidationReportView({ report, download, rawReport, attempts }: 
       <div className="g-min-h-[50vh]">
         <NoRecords
           messageId="dataset.validationReport.emlNotPresent"
-          defaultMessage="No EML document was found for this dataset."
+          defaultMessage="No EML document was found in this data package."
         />
       </div>
     );
