@@ -104,7 +104,6 @@ const DWCDP_REPORT_QUERY = /* GraphQL */ `
     validation(key: $key) {
       key
       dwcdpReport {
-        datasetKey
         attempt
         version
         metadata {

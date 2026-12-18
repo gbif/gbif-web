@@ -11,7 +11,10 @@ const typeDef = gql`
   }
 
   type DwdpValidationReport {
-    datasetKey: ID!
+    """
+    Null for a report from the data validator, which belongs to a validation, not a dataset.
+    """
+    datasetKey: ID
     attempt: String
     version: String
     """

@@ -52,8 +52,7 @@ export default {
         reportType: 'DWCDP_ANALYSIS',
       });
       if (!report) return null;
-      // DwdpValidationReport.datasetKey is non-null; a validation has no dataset, so it carries the validation key
-      return { ...report, datasetKey: key, attempt: '1', raw: report };
+      return { ...report, datasetKey: null, attempt: '1', raw: report };
     },
   },
   ValidationFile: {
