@@ -1,7 +1,11 @@
 import { useConfig } from '@/config/config';
 import { UserError, useUser } from '@/contexts/UserContext';
 import { Card } from '@/components/ui/largeCard';
-import { DatasetValidationReport } from '@/routes/tools/validationReport/ValidationReportView';
+import {
+  DatasetRawReport,
+  datasetValidationReportUrl,
+} from '@/routes/tools/validationReport/DatasetValidationReport';
+import { ValidationReportView } from '@/routes/tools/validationReport/ValidationReportView';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { isInProgress } from '../../data/pollingMachine';
@@ -88,7 +92,16 @@ export default function DwcDpReport({ validation }: ReportRendererProps) {
         </Card>
       )}
       {state.status === 'loaded' && state.report && (
-        <DatasetValidationReport datasetKey={validation.key} report={state.report} />
+        <ValidationReportView
+          report={state.report}
+          downloadUrl={datasetValidationReportUrl(validation.key, state.report.attempt)}
+          rawReport={
+            <DatasetRawReport
+              datasetKey={validation.key}
+              attempt={state.report.attempt ?? undefined}
+            />
+          }
+        />
       )}
       {state.status === 'loaded' && !state.report && !isInProgress(status) && (
         <Card className="g-p-6 g-text-slate-600">

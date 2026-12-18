@@ -26,12 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  DatasetCrawlAttemptQuery,
-  DatasetCrawlAttemptQueryVariables,
   DatasetValidationReportQuery,
-  DatasetValidationReportQueryVariables,
-  DatasetValidationReportRawQuery,
-  DatasetValidationReportRawQueryVariables,
   DwdpColumnAnalysis,
   DwdpDataTypeViolation,
   DwdpForeignKeyViolation,
@@ -41,11 +36,10 @@ import {
 } from '@/gql/graphql';
 import useAbove from '@/hooks/useAbove';
 import { useStringParam } from '@/hooks/useParam';
-import useQuery from '@/hooks/useQuery';
 import { DynamicLink } from '@/reactRouterPlugins';
 import { Aside, AsideSticky, SidebarLayout } from '@/routes/occurrence/key/pagelayouts';
 import { cn } from '@/utils/shadcn';
-import { useEffect, useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import {
   MdCheckCircle,
   MdDownload,
@@ -57,84 +51,14 @@ import {
 } from 'react-icons/md';
 import { FormattedDate, FormattedMessage, useIntl } from 'react-intl';
 
-const VALIDATION_REPORT_QUERY = /* GraphQL */ `
-  query DatasetValidationReport($datasetKey: ID!, $attempt: String) {
-    dwdpValidationReport(datasetKey: $datasetKey, attempt: $attempt) {
-      datasetKey
-      attempt
-      version
-      metadata {
-        started
-        finished
-        valid
-      }
-      result {
-        descriptorValidation {
-          isValid
-          hasDataAnalysis
-          issues {
-            severity
-            violationType
-            message
-            detail
-            location
-          }
-        }
-        emlValidation {
-          isValid
-          isPresent
-          issues {
-            severity
-            violationType
-            message
-            detail
-            location
-          }
-        }
-        resourceAnalysisResults {
-          name
-          totalRows
-          columnStatistics {
-            name
-            populatedValues
-            uniqueValues
-          }
-          dataTypeViolations {
-            resource
-            field
-            declaredType
-            violationCount
-            sampleValues
-          }
-          foreignKeyViolations {
-            resource
-            fields
-            referenceResource
-            referenceFields
-            violationCount
-            sampleRows
-          }
-          primaryKeyViolation {
-            resource
-            fields
-            violationCount
-            sampleRows
-          }
-        }
-      }
-    }
-  }
-`;
+export type ValidationReport = NonNullable<DatasetValidationReportQuery['dwdpValidationReport']>;
 
-// A second, lazy-loaded query for the raw, unshaped report — only fetched when the report's
-// version isn't one this schema/UI was built against, so the common case never pays for it.
-const VALIDATION_REPORT_RAW_QUERY = /* GraphQL */ `
-  query DatasetValidationReportRaw($datasetKey: ID!, $attempt: String) {
-    dwdpValidationReport(datasetKey: $datasetKey, attempt: $attempt) {
-      raw
-    }
-  }
-`;
+export type ReportAttempts = {
+  latestAttempt?: number;
+  attemptOptions: number[];
+  selectedAttempt?: number;
+  onChange: (attempt: number) => void;
+};
 
 // The only report shape this UI's rendering was built against and verified with. A missing
 // version (older reports predate the field) or a different major version means the report may
@@ -144,34 +68,6 @@ const SUPPORTED_REPORT_MAJOR_VERSION = 1;
 function isSupportedReportVersion(version?: string | null): boolean {
   if (!version) return false;
   return parseInt(version.split('.')[0], 10) === SUPPORTED_REPORT_MAJOR_VERSION;
-}
-
-// The crawler tags the dataset with its current crawl attempt number, which is also the
-// attempt number of the latest validation report. Attempts are a plain incrementing integer
-// starting at 1, so once we know the latest one we can list the (up to 10) preceding ones
-// without a dedicated "list attempts" endpoint.
-const CRAWL_ATTEMPT_QUERY = /* GraphQL */ `
-  query DatasetCrawlAttempt($datasetKey: ID!) {
-    dataset(key: $datasetKey) {
-      crawlAttempt: machineTags(namespace: "crawler.gbif.org", name: "crawl_attempt") {
-        value
-      }
-    }
-  }
-`;
-
-const MAX_ATTEMPT_OPTIONS = 10;
-
-// Nothing guarantees a dataset only ever carries a single crawl_attempt machine tag, so take
-// the highest value found rather than assuming array order or length.
-function parseLatestAttempt(
-  tags?: Array<{ value?: string | null } | null> | null
-): number | undefined {
-  const values = (tags ?? [])
-    .map((tag) => (tag?.value ? parseInt(tag.value, 10) : NaN))
-    .filter((n): n is number => Number.isFinite(n) && n > 0);
-  if (values.length === 0) return undefined;
-  return Math.max(...values);
 }
 
 // The graphql-api resolver normalises Jackson's array-form java.time.LocalDateTime into a
@@ -222,13 +118,7 @@ function AttemptPicker({
   selectedAttempt,
   onChange,
   className,
-}: {
-  latestAttempt?: number;
-  attemptOptions: number[];
-  selectedAttempt?: number;
-  onChange: (attempt: number) => void;
-  className?: string;
-}) {
+}: ReportAttempts & { className?: string }) {
   if (latestAttempt === undefined || selectedAttempt === undefined || attemptOptions.length <= 1) {
     return (
       <span className={cn('g-text-xs g-text-slate-500', className)}>
@@ -470,8 +360,10 @@ function SummaryDetail({
   descriptorIssues,
   emlIssues,
   integrityIssueCount,
+  downloadUrl,
 }: {
-  report: NonNullable<DatasetValidationReportQuery['dwdpValidationReport']>;
+  report: ValidationReport;
+  downloadUrl: string;
   resources: DwdpResourceAnalysisResult[];
   descriptorIssues: DwdpValidationIssue[];
   emlIssues: DwdpValidationIssue[];
@@ -484,9 +376,6 @@ function SummaryDetail({
   const totalRows = resources.reduce((sum, r) => sum + (r.totalRows ?? 0), 0);
   const tablesWithIssues = resources.filter((r) => issueCount(r) > 0).length;
   const metadataIssueCount = descriptorIssues.length + emlIssues.length;
-  const reportUrl = `${import.meta.env.PUBLIC_API_V1}/dataset/${encodeURIComponent(report.datasetKey)}/validationreport${
-    report.attempt ? `/${encodeURIComponent(report.attempt)}` : ''
-  }`;
 
   return (
     <div>
@@ -499,7 +388,7 @@ function SummaryDetail({
         }
         action={
           <Button asChild variant="outline" size="sm" className="g-hidden sm:g-inline-flex">
-            <DynamicLink to={reportUrl}>
+            <DynamicLink to={downloadUrl}>
               <MdDownload size={16} className="g-me-1.5" />
               <FormattedMessage
                 id="dataset.validationReport.downloadReport"
@@ -1084,26 +973,12 @@ function RailNote({ children }: { children: React.ReactNode }) {
 // shaped fields these components expect still mean the same thing, so fall back to the raw
 // report data.
 function UnsupportedReportContent({
-  datasetKey,
-  attempt,
+  downloadUrl,
+  children,
 }: {
-  datasetKey: string;
-  attempt?: string;
+  downloadUrl: string;
+  children: ReactNode;
 }) {
-  const { data, load, loading } = useQuery<
-    DatasetValidationReportRawQuery,
-    DatasetValidationReportRawQueryVariables
-  >(VALIDATION_REPORT_RAW_QUERY, { throwAllErrors: false, lazyLoad: true, notifyOnErrors: true });
-
-  useEffect(() => {
-    load({ variables: { datasetKey, attempt } });
-  }, [load, datasetKey, attempt]);
-
-  const raw = data?.dwdpValidationReport?.raw;
-  const reportUrl = `${import.meta.env.PUBLIC_API_V1}/dataset/${encodeURIComponent(datasetKey)}/validationreport${
-    attempt ? `/${encodeURIComponent(attempt)}` : ''
-  }`;
-
   return (
     <div>
       <Card className="g-mb-4">
@@ -1132,7 +1007,7 @@ function UnsupportedReportContent({
               size="sm"
               className="g-hidden sm:g-inline-flex g-shrink-0"
             >
-              <DynamicLink to={reportUrl}>
+              <DynamicLink to={downloadUrl}>
                 <MdDownload size={16} className="g-me-1.5" />
                 <FormattedMessage
                   id="dataset.validationReport.downloadReport"
@@ -1143,15 +1018,18 @@ function UnsupportedReportContent({
           </div>
         </CardContent>
       </Card>
-      {loading || !data ? (
-        <CardListSkeleton />
-      ) : (
-        <div className="g-border g-border-slate-200 g-rounded g-bg-white g-overflow-auto g-max-h-[70vh]">
-          <pre className="g-font-mono g-text-xs g-p-4 g-whitespace-pre-wrap g-break-words">
-            {JSON.stringify(raw, null, 2)}
-          </pre>
-        </div>
-      )}
+      {children}
+    </div>
+  );
+}
+
+export function RawReportJson({ raw, loading }: { raw: unknown; loading: boolean }) {
+  if (loading) return <CardListSkeleton />;
+  return (
+    <div className="g-border g-border-slate-200 g-rounded g-bg-white g-overflow-auto g-max-h-[70vh]">
+      <pre className="g-font-mono g-text-xs g-p-4 g-whitespace-pre-wrap g-break-words">
+        {JSON.stringify(raw, null, 2)}
+      </pre>
     </div>
   );
 }
@@ -1159,79 +1037,20 @@ function UnsupportedReportContent({
 /* ---------- page ---------- */
 
 type Props = {
-  datasetKey: string;
-  // a report fetched elsewhere, e.g. by the data validator; skips the dataset lookups and the attempt picker
-  report?: NonNullable<DatasetValidationReportQuery['dwdpValidationReport']>;
+  report?: ValidationReport | null;
+  downloadUrl: string;
+  // shown under the unsupported-version notice; mounted only for such a report
+  rawReport: ReactNode;
+  attempts?: ReportAttempts;
 };
 
-// Renders the full validation report — attempt picker, summary, per-section detail, the raw
-// JSON fallback for an unsupported report version — for a single dataset. Used by the
-// Validation report tool page (tools/validation-report/dataset/:key); the caller is
-// responsible for letting the user pick which dataset, this component just reports on it.
-export function DatasetValidationReport({ datasetKey, report: preloadedReport }: Props) {
+// Renders a validation report: the section rail, summary, per-section detail and the raw-data
+// fallback for an unsupported report version. It does no fetching; the caller supplies the
+// report and the actions around it.
+export function ValidationReportView({ report, downloadUrl, rawReport, attempts }: Props) {
   const { formatMessage } = useIntl();
   const showRail = useAbove(900);
 
-  const {
-    data: crawlData,
-    load: loadCrawlAttempt,
-    loading: crawlLoading,
-  } = useQuery<DatasetCrawlAttemptQuery, DatasetCrawlAttemptQueryVariables>(CRAWL_ATTEMPT_QUERY, {
-    throwAllErrors: false,
-    lazyLoad: true,
-    notifyOnErrors: false,
-  });
-  // Tracks whether the crawl-attempt lookup has actually been kicked off, so the report query
-  // below can tell "not started yet" apart from "finished, loading flipped back to false" on
-  // the very first render (both read as crawlLoading === false).
-  const [crawlAttemptRequested, setCrawlAttemptRequested] = useState(false);
-
-  useEffect(() => {
-    if (preloadedReport) return;
-    loadCrawlAttempt({ variables: { datasetKey } });
-    setCrawlAttemptRequested(true);
-  }, [loadCrawlAttempt, datasetKey, preloadedReport]);
-
-  const latestAttempt = useMemo(
-    () => parseLatestAttempt(crawlData?.dataset?.crawlAttempt),
-    [crawlData]
-  );
-  const attemptOptions = useMemo(() => {
-    if (latestAttempt === undefined) return [];
-    const count = Math.min(MAX_ATTEMPT_OPTIONS, latestAttempt);
-    return Array.from({ length: count }, (_, i) => latestAttempt - i);
-  }, [latestAttempt]);
-
-  const [attemptParam, setAttemptParam] = useStringParam({
-    key: 'attempt',
-    defaultValue: latestAttempt !== undefined ? String(latestAttempt) : undefined,
-    hideDefault: true,
-  });
-  const selectedAttempt = useMemo(() => {
-    if (latestAttempt === undefined) return undefined;
-    const parsed = attemptParam ? parseInt(attemptParam, 10) : NaN;
-    return attemptOptions.includes(parsed) ? parsed : latestAttempt;
-  }, [attemptParam, latestAttempt, attemptOptions]);
-
-  const { data, load, loading } = useQuery<
-    DatasetValidationReportQuery,
-    DatasetValidationReportQueryVariables
-  >(VALIDATION_REPORT_QUERY, { throwAllErrors: false, lazyLoad: true, notifyOnErrors: true });
-
-  useEffect(() => {
-    // Wait for the crawl-attempt lookup to finish so we know whether to ask for a specific
-    // attempt or (for datasets without a crawler-assigned attempt) fall back to leaving it out,
-    // which the REST endpoint already treats as "give me the latest".
-    if (preloadedReport || !crawlAttemptRequested || crawlLoading) return;
-    load({
-      variables: {
-        datasetKey,
-        attempt: selectedAttempt !== undefined ? String(selectedAttempt) : undefined,
-      },
-    });
-  }, [load, datasetKey, crawlAttemptRequested, crawlLoading, selectedAttempt, preloadedReport]);
-
-  const report = preloadedReport ?? data?.dwdpValidationReport;
   const result = report?.result;
   const resources = useMemo(() => result?.resourceAnalysisResults ?? [], [result]);
   const descriptorIssues = useMemo(() => result?.descriptorValidation?.issues ?? [], [result]);
@@ -1247,10 +1066,6 @@ export function DatasetValidationReport({ datasetKey, report: preloadedReport }:
     defaultValue: 'summary',
     hideDefault: true,
   });
-
-  if (!preloadedReport && (loading || !data)) {
-    return <CardListSkeleton />;
-  }
 
   // Neither a missing report (nothing found for the selected attempt) nor a missing/
   // unrecognised report version guarantee the normal rail sections and shaped fields below
@@ -1282,10 +1097,6 @@ export function DatasetValidationReport({ datasetKey, report: preloadedReport }:
     defaultMessage: 'EML metadata',
   });
 
-  const handleAttemptChange = (attempt: number) => {
-    setAttemptParam(attempt === latestAttempt ? undefined : String(attempt));
-  };
-
   const currentResource = section.startsWith('res:')
     ? resources.find((r) => `res:${r.name}` === section)
     : undefined;
@@ -1307,17 +1118,12 @@ export function DatasetValidationReport({ datasetKey, report: preloadedReport }:
     <>
       {!showRail && (
         <div className="g-mb-4">
-          {attemptOptions.length > 1 && (
+          {attempts && attempts.attemptOptions.length > 1 && (
             <div className="g-flex g-items-center g-justify-between g-mb-2">
               <span className="g-text-xs g-font-semibold g-uppercase g-tracking-wide g-text-slate-400">
                 <FormattedMessage id="dataset.validationReport.package" defaultMessage="Package" />
               </span>
-              <AttemptPicker
-                latestAttempt={latestAttempt}
-                attemptOptions={attemptOptions}
-                selectedAttempt={selectedAttempt}
-                onChange={handleAttemptChange}
-              />
+              <AttemptPicker {...attempts} />
             </div>
           )}
           {!report && (
@@ -1390,14 +1196,9 @@ export function DatasetValidationReport({ datasetKey, report: preloadedReport }:
                       defaultMessage="Package"
                     />
                   </span>
-                  {!preloadedReport && (
+                  {attempts && (
                     <span className="g-ms-auto">
-                      <AttemptPicker
-                        latestAttempt={latestAttempt}
-                        attemptOptions={attemptOptions}
-                        selectedAttempt={selectedAttempt}
-                        onChange={handleAttemptChange}
-                      />
+                      <AttemptPicker {...attempts} />
                     </span>
                   )}
                 </div>
@@ -1484,10 +1285,9 @@ export function DatasetValidationReport({ datasetKey, report: preloadedReport }:
             />
           )}
           {report && !isVersionSupported && (
-            <UnsupportedReportContent
-              datasetKey={datasetKey}
-              attempt={report.attempt ?? undefined}
-            />
+            <UnsupportedReportContent downloadUrl={downloadUrl}>
+              {rawReport}
+            </UnsupportedReportContent>
           )}
           {report && isVersionSupported && currentSection === 'summary' && (
             // Only the Summary view gets the white card surface, matching the design: the
@@ -1501,6 +1301,7 @@ export function DatasetValidationReport({ datasetKey, report: preloadedReport }:
                   descriptorIssues={descriptorIssues}
                   emlIssues={emlIssues}
                   integrityIssueCount={integrityIssueCount}
+                  downloadUrl={downloadUrl}
                 />
               </CardContent>
             </Card>
