@@ -25,10 +25,7 @@ import {
   getApiToken,
 } from './controllers.mjs';
 import { getChallenge, requireProofOfWork } from './pow.mjs';
-import { publicEnv } from '../../envConfig.mjs';
-
-// Proof of work on account creation is opt-in: set PUBLIC_ENABLE_PROOF_OF_WORK=true to enable it.
-const proofOfWorkEnabled = publicEnv.PUBLIC_ENABLE_PROOF_OF_WORK === 'true';
+import { isProofOfWorkEnabled } from './proofOfWorkFlag.mjs';
 
 export function register(app) {
   registerLocal(app);
@@ -46,7 +43,7 @@ export function register(app) {
   app.post('/api/user/update-forgotten-password', updatePasswordFromChallengeCode);
   app.post('/api/user/update-known-password', updateKnownPassword);
   app.put('/api/user/update-profile', appendUser, updateProfile);
-  if (proofOfWorkEnabled) {
+  if (isProofOfWorkEnabled()) {
     app.put('/api/user/challenge', getChallenge);
     app.put('/api/user/create', requireProofOfWork, create);
   } else {

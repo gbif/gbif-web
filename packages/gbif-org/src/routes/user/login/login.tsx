@@ -4,6 +4,7 @@ import country from '@/enums/basic/country.json';
 import { useI18n } from '@/reactRouterPlugins';
 import { ArticleSkeleton } from '@/routes/resource/key/components/articleSkeleton';
 import { toSafeReturnPath } from '@/utils/localPath';
+import { isProofOfWorkEnabled } from '@/utils/proofOfWorkEnabled';
 import { cn } from '@/utils/shadcn';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -32,10 +33,6 @@ import {
   solveProofOfWork,
   type ProofOfWorkResult,
 } from './proofOfWork';
-
-// Proof of work on account creation is opt-in: set PUBLIC_ENABLE_PROOF_OF_WORK=true to enable it.
-// Must match the server, which only requires a solution when the same flag is set.
-const proofOfWorkEnabled = import.meta.env.PUBLIC_ENABLE_PROOF_OF_WORK === 'true';
 import { commonClasses } from '../shared/utils';
 
 export const LoginSkeleton = ArticleSkeleton;
@@ -434,7 +431,8 @@ function RegisterForm() {
 
   // Start proof of work challenge when component mounts or when retrying
   useEffect(() => {
-    if (!proofOfWorkEnabled) return;
+    // Off unless the server says it requires proof of work (ENABLE_PROOF_OF_WORK=true).
+    if (!isProofOfWorkEnabled()) return;
 
     const cryptoSupport = checkBrowserCryptoSupport();
     if (!cryptoSupport.supported) {
@@ -499,7 +497,7 @@ function RegisterForm() {
 
     const attemptRegistration = async (): Promise<void> => {
       let solution: ProofOfWorkResult | undefined;
-      if (proofOfWorkEnabled) {
+      if (isProofOfWorkEnabled()) {
         // Wait for proof of work to complete if it's still processing
         solution = powState.promise ? await powState.promise : undefined;
 
@@ -544,7 +542,7 @@ function RegisterForm() {
           err instanceof UserError && err.type === 'INVALID_SOLUTION';
 
         // No matter why it failed, we will need a new proof-of-work challenge
-        if (proofOfWorkEnabled) {
+        if (isProofOfWorkEnabled()) {
           setPowState((prev) => ({
             ...prev,
             status: 'idle',

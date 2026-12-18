@@ -16,6 +16,7 @@ import { helmetConfig } from './helmetConfig.js';
 import { register as registerRobots } from './routes/robots/index.mjs';
 import { register as registerSitemaps } from './routes/sitemaps/endpoints.mjs';
 import { register as registerUser } from './routes/user/endpoints.mjs';
+import { isProofOfWorkEnabled, renderProofOfWorkScript } from './routes/user/proofOfWorkFlag.mjs';
 import { register as registerAdmin } from './routes/admin/endpoints.mjs';
 import { register as registerProxies } from './routes/proxy/proxy.mjs';
 import { register as registerResourceSearch } from './routes/resourceSearch/endpoints.mjs';
@@ -44,6 +45,10 @@ if (IS_PRODUCTION) process.setSourceMapsEnabled(true);
 // Read by the server render (graphQLService sends it to graphql-api) and inlined into each page
 // for the browser. See getBuildCommit.
 globalThis.__GBIF_COMMIT__ = commit;
+// Read at runtime, not baked into the bundle, so the sign-up form always matches the server.
+// Inlined into each page for the browser. See src/utils/proofOfWorkEnabled.ts.
+const proofOfWorkEnabled = isProofOfWorkEnabled();
+globalThis.__GBIF_PROOF_OF_WORK__ = proofOfWorkEnabled;
 const PORT = parseInt(env.PORT || 3000);
 
 // The early error script, which also switches on error reporting in the page (see
@@ -327,7 +332,9 @@ async function main() {
 
         // First in <head>: the commit, and catching errors from before the app starts.
         const commitScript =
-          renderCommitScript(commit, res.locals.cspNonce) + earlyErrorScript(res.locals.cspNonce);
+          renderCommitScript(commit, res.locals.cspNonce) +
+          renderProofOfWorkScript(proofOfWorkEnabled, res.locals.cspNonce) +
+          earlyErrorScript(res.locals.cspNonce);
 
         // Predicate posted to */download/request (see the referer-source middleware above),
         // inlined so the client can pick it up once on this response - see consumeInitialPredicate.
@@ -420,10 +427,13 @@ async function main() {
         if (!IS_PRODUCTION) {
           fallbackHtmlFile = await viteDevServer.transformIndexHtml(url, fallbackHtmlFile);
         }
-        // The fallback renders the whole app in the browser, so it needs the commit too.
+        // The fallback renders the whole app in the browser, so it needs the commit and the
+        // proof-of-work flag too.
         fallbackHtmlFile = fallbackHtmlFile.replace(
           '<!--head-html-->',
-          renderCommitScript(commit, res.locals.cspNonce) + earlyErrorScript(res.locals.cspNonce)
+          renderCommitScript(commit, res.locals.cspNonce) +
+            renderProofOfWorkScript(proofOfWorkEnabled, res.locals.cspNonce) +
+            earlyErrorScript(res.locals.cspNonce)
         );
 
         res
