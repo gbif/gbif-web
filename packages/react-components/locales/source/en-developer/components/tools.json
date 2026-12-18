@@ -209,7 +209,8 @@
         "TABULAR": "Tabular File (.csv, .tsv)",
         "SPREADSHEET": "Spreadsheet (.xlsx)",
         "COLDP": "Catalogue of Life Data Package (ColDP)",
-        "XML": "XML document"
+        "XML": "XML document",
+        "DWCDP": "Darwin Core Data Package (DwC-DP)"
       },
       "fileName": "File name",
       "fileHasIssues": "Some issues were detected by the validator:",
@@ -368,8 +369,42 @@
           "PENDING": "Generate summary",
           "FAILED": "Summary generation failed",
           "QUEUED": "Summary generation queued"
+        },
+        "VALIDATOR_VALIDATE_DWCDP": {
+          "RUNNING": "Validating data package",
+          "FINISHED": "Data package validated",
+          "PENDING": "Validate data package",
+          "FAILED": "Data package validation failed",
+          "QUEUED": "Data package validation queued"
+        },
+        "VALIDATOR_DWCDP_STAGE": {
+          "RUNNING": "Preparing data package",
+          "FINISHED": "Data package prepared",
+          "PENDING": "Prepare data package",
+          "FAILED": "Data package preparation failed",
+          "QUEUED": "Data package preparation queued"
+        },
+        "VALIDATOR_DWCDP_TO_VERBATIM": {
+          "RUNNING": "Extracting data",
+          "FINISHED": "Data extracted",
+          "PENDING": "Extract data",
+          "FAILED": "Extraction failed",
+          "QUEUED": "Extraction queued"
         }
-      }
+      },
+      "noDwcdpReport": "No data package report is available for this validation."
+    },
+    "validationReport": {
+      "tab": {
+        "dataset": "Dataset reports"
+      },
+      "dataset": "Dataset",
+      "clear": "Clear",
+      "selectDataset": "Select a dataset",
+      "selectDatasetDescription": "Look up a dataset already registered with GBIF to see its Darwin Core data package validation report.",
+      "selectDatasetPlaceholder": "Select a dataset",
+      "datasetNotFound": "This dataset could not be found.",
+      "apiComingSoon": "API access details will be added once this tool is available."
     }
   }
 }

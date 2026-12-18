@@ -637,6 +637,13 @@ function SummaryDetail({
 /* ---------- descriptor / EML section ---------- */
 
 function IssueGroups({ issues }: { issues: DwdpValidationIssue[] }) {
+  const intl = useIntl();
+  const violationTypeLabel = (type: string) => {
+    const id = `dataset.validationReport.violationType.${type}`;
+    return intl.messages[id] !== undefined
+      ? intl.formatMessage({ id })
+      : humanizeViolationType(type);
+  };
   const groups = useMemo(() => {
     const byType = new Map<string, DwdpValidationIssue[]>();
     issues.forEach((issue) => {
@@ -665,7 +672,7 @@ function IssueGroups({ issues }: { issues: DwdpValidationIssue[] }) {
                 <span className="g-flex g-items-center g-gap-2.5 g-flex-1 g-text-start">
                   <SeverityIcon severity={worst} />
                   <span className="g-font-semibold g-text-slate-900">
-                    {humanizeViolationType(type)}
+                    {violationTypeLabel(type)}
                   </span>
                   <span className="g-ms-auto g-text-sm g-text-slate-500">{list.length}</span>
                 </span>
