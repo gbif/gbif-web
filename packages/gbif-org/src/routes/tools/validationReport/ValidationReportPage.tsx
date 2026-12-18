@@ -18,7 +18,7 @@ import { useEffect } from 'react';
 import { MdClose } from 'react-icons/md';
 import { FormattedMessage } from 'react-intl';
 import { useNavigate, useParams } from 'react-router-dom';
-import { DatasetValidationReport } from './DatasetValidationReport';
+import { DatasetValidationReport } from './ValidationReportView';
 
 const DATASET_PICKER_QUERY = /* GraphQL */ `
   query ValidationReportDatasetPicker($key: ID!) {

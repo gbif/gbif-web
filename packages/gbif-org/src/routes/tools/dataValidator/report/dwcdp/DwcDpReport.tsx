@@ -1,7 +1,7 @@
 import { useConfig } from '@/config/config';
 import { UserError, useUser } from '@/contexts/UserContext';
 import { Card } from '@/components/ui/largeCard';
-import { DatasetValidationReport } from '@/routes/tools/validationReport/DatasetValidationReport';
+import { DatasetValidationReport } from '@/routes/tools/validationReport/ValidationReportView';
 import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { isInProgress } from '../../data/pollingMachine';
