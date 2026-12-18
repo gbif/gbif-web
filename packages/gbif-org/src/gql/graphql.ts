@@ -2630,6 +2630,7 @@ export enum DwdpValidationViolationType {
   FkUnknownReferenceResource = 'FK_UNKNOWN_REFERENCE_RESOURCE',
   ForeignKeyFieldNotDeclared = 'FOREIGN_KEY_FIELD_NOT_DECLARED',
   ForeignKeyMissing = 'FOREIGN_KEY_MISSING',
+  ForeignKeyNotInCanonicalSchema = 'FOREIGN_KEY_NOT_IN_CANONICAL_SCHEMA',
   ForeignKeyTargetFieldNotDeclared = 'FOREIGN_KEY_TARGET_FIELD_NOT_DECLARED',
   InvalidJson = 'INVALID_JSON',
   InvalidXml = 'INVALID_XML',
