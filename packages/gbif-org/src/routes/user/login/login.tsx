@@ -32,6 +32,10 @@ import {
   solveProofOfWork,
   type ProofOfWorkResult,
 } from './proofOfWork';
+
+// Proof of work on account creation is opt-in: set PUBLIC_ENABLE_PROOF_OF_WORK=true to enable it.
+// Must match the server, which only requires a solution when the same flag is set.
+const proofOfWorkEnabled = import.meta.env.PUBLIC_ENABLE_PROOF_OF_WORK === 'true';
 import { commonClasses } from '../shared/utils';
 
 export const LoginSkeleton = ArticleSkeleton;
@@ -430,6 +434,8 @@ function RegisterForm() {
 
   // Start proof of work challenge when component mounts or when retrying
   useEffect(() => {
+    if (!proofOfWorkEnabled) return;
+
     const cryptoSupport = checkBrowserCryptoSupport();
     if (!cryptoSupport.supported) {
       setError('CRYPTO_NOT_SUPPORTED');
@@ -492,19 +498,22 @@ function RegisterForm() {
     setError(undefined);
 
     const attemptRegistration = async (): Promise<void> => {
-      // Wait for proof of work to complete if it's still processing
-      const solution = powState.promise ? await powState.promise : undefined;
+      let solution: ProofOfWorkResult | undefined;
+      if (proofOfWorkEnabled) {
+        // Wait for proof of work to complete if it's still processing
+        solution = powState.promise ? await powState.promise : undefined;
 
-      // If crypto is not supported, there isn't much we can do other than tell the user to retry or contact helpdesk
-      if (error === 'CRYPTO_NOT_SUPPORTED') {
-        setIsLoading(false);
-        return;
-      }
+        // If crypto is not supported, there isn't much we can do other than tell the user to retry or contact helpdesk
+        if (error === 'CRYPTO_NOT_SUPPORTED') {
+          setIsLoading(false);
+          return;
+        }
 
-      if (!solution) {
-        setError('PROOF_OF_WORK_FAILED');
-        setIsLoading(false);
-        return;
+        if (!solution) {
+          setError('PROOF_OF_WORK_FAILED');
+          setIsLoading(false);
+          return;
+        }
       }
 
       try {
@@ -519,8 +528,8 @@ function RegisterForm() {
               country: values.country,
             },
           },
-          challengeId: solution.challengeId,
-          nonce: solution.nonce,
+          challengeId: solution?.challengeId,
+          nonce: solution?.nonce,
         };
 
         await register(registrationData);
@@ -535,12 +544,14 @@ function RegisterForm() {
           err instanceof UserError && err.type === 'INVALID_SOLUTION';
 
         // No matter why it failed, we will need a new proof-of-work challenge
-        setPowState((prev) => ({
-          ...prev,
-          status: 'idle',
-          result: undefined,
-          promise: undefined, // Clear the old promise
-        }));
+        if (proofOfWorkEnabled) {
+          setPowState((prev) => ({
+            ...prev,
+            status: 'idle',
+            result: undefined,
+            promise: undefined, // Clear the old promise
+          }));
+        }
 
         if (isServerValidationFailure) {
           setError('INVALID_SOLUTION');
