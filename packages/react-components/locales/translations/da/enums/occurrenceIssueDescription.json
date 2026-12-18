@@ -1,11 +1,11 @@
 {
   "occurrenceIssueDescription": {
-    "ZERO_COORDINATE": "",
-    "COORDINATE_OUT_OF_RANGE": "",
-    "COORDINATE_INVALID": "",
-    "COORDINATE_ROUNDED": "",
-    "GEODETIC_DATUM_INVALID": "",
-    "GEODETIC_DATUM_ASSUMED_WGS84": "",
+    "ZERO_COORDINATE": "Koordinaterne er præcis 0/0, hvilket ofte indikerer et faktisk nulkoordinat.",
+    "COORDINATE_OUT_OF_RANGE": "De angivne koordinater ligger uden for intervallet for decimale lat/lon-værdier (-90/90, -180/180).",
+    "COORDINATE_INVALID": "En koordinatværdi angives i en eller anden form, men GBIF er ikke i stand til at fortolke den. Mulige årsager inkluderer f.eks. koordinater, der falder uden for rækkevidde (større/lavere end 90/-90 eller 180/-180, afhængigt) eller tekstværdier, der ikke kan fortolkes.",
+    "COORDINATE_ROUNDED": "I datafortolkningen rundes de oprindelige koordinater af til 6 decimaler (~1m præcision).",
+    "GEODETIC_DATUM_INVALID": "Det geodætiske data kunne ikke fortolkes, fordi det angivne udtryk ikke kan matches med ordforrådet af kendte værdier.",
+    "GEODETIC_DATUM_ASSUMED_WGS84": "Hvis datumet er nul, antager datatolkningen, at postkoordinaterne er i WGS84.",
     "COORDINATE_REPROJECTED": "",
     "COORDINATE_REPROJECTION_FAILED": "",
     "COORDINATE_REPROJECTION_SUSPICIOUS": "",
