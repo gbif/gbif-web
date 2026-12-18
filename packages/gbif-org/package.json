@@ -68,7 +68,7 @@
     "@turf/simplify": "^7.1.0",
     "@types/lodash": "^4.17.7",
     "@types/react-router-hash-link": "^2.4.9",
-    "canopy": "git+https://github.com/MortenHofft/canopy.git#a87f37c25205693da250b44ef86b482135e431ca",
+    "canopy": "git+https://github.com/MortenHofft/canopy.git#3a520277e339765b60f941961db1548430f5a0c2",
     "change-case": "^5.4.4",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",

@@ -7,12 +7,9 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@canopy/*": [
-        "./node_modules/canopy/packages/*/src/index.ts"
-      ]
+      "@/*": ["./src/*"],
+      "@canopy/react/icons": ["./src/components/phylogenyTree/canopyIcons.d.ts"],
+      "@canopy/*": ["./node_modules/canopy/packages/*/src/index.ts"]
     },
     "types": ["vite/client"],
     "allowJs": true,
@@ -32,5 +29,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "e2e", "playwright.config.ts"],
+  "include": ["src", "e2e", "playwright.config.ts"]
 }

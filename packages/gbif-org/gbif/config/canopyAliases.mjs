@@ -7,5 +7,6 @@ const packages = fileURLToPath(new URL('../../node_modules/canopy/packages', imp
 
 export const canopyAliases = [
   { find: /^@canopy\/(io|viewer|react)\/(.+\.css)$/, replacement: `${packages}/$1/css/$2` },
+  { find: /^@canopy\/react\/icons$/, replacement: `${packages}/react/src/icons/index.ts` },
   { find: /^@canopy\/(io|viewer|react|tree-ops)$/, replacement: `${packages}/$1/src/index.ts` },
 ];

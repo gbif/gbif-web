@@ -18,31 +18,33 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/utils/shadcn';
 import React from 'react';
-import { BsFillSkipStartFill } from 'react-icons/bs';
 import {
-  FiArrowDownRight,
-  FiChevronDown,
-  FiChevronUp,
-  FiCornerUpLeft,
-  FiMaximize,
-  FiMinimize2,
-  FiMoreVertical,
-  FiMousePointer,
-  FiSearch,
-  FiX,
-} from 'react-icons/fi';
-import { IoMdColorFill } from 'react-icons/io';
+  IconClose,
+  IconCollapse,
+  IconColour,
+  IconDown,
+  IconInspect,
+  IconMore,
+  IconReroot,
+  IconSearch,
+  IconSubtree,
+  IconToStart,
+  IconUp,
+  IconUpLevel,
+  IconCirc,
+  IconRect,
+} from '@canopy/react/icons';
 
 // The controls of the tree card, after the explorer example of canopy. They only draw: what they do is the card's.
 
 export type ClickAction = 'inspect' | 'collapse' | 'subtree' | 'reroot' | 'colour';
 
 const CLICK_ACTIONS: { value: ClickAction; label: string; icon: React.ReactNode }[] = [
-  { value: 'inspect', label: 'Inspect', icon: <FiMousePointer /> },
-  { value: 'collapse', label: 'Collapse', icon: <FiMinimize2 /> },
-  { value: 'subtree', label: 'Subtree', icon: <FiArrowDownRight /> },
-  { value: 'reroot', label: 'Reroot', icon: <BsFillSkipStartFill /> },
-  { value: 'colour', label: 'Colour', icon: <IoMdColorFill /> },
+  { value: 'inspect', label: 'Inspect', icon: <IconInspect /> },
+  { value: 'collapse', label: 'Collapse', icon: <IconCollapse /> },
+  { value: 'subtree', label: 'Subtree', icon: <IconSubtree /> },
+  { value: 'reroot', label: 'Reroot', icon: <IconReroot /> },
+  { value: 'colour', label: 'Colour', icon: <IconColour /> },
 ];
 
 export function ToolButton({
@@ -154,17 +156,17 @@ export const NavigateButtons = ({
   canGoUp ? (
     <div className={cn('g-flex g-overflow-hidden', box)}>
       <ToolButton label="Back to root" onClick={onRoot} className="g-border-r g-border-slate-200">
-        <BsFillSkipStartFill />
+        <IconToStart />
       </ToolButton>
       <ToolButton label="Up one level" onClick={onUp}>
-        <FiCornerUpLeft />
+        <IconUpLevel />
       </ToolButton>
     </div>
   ) : null;
 
 export const SearchButton = (p: { active: boolean; onClick: () => void }) => (
   <BoxedButton label="Search tips and clades (Ctrl+F)" active={p.active} onClick={p.onClick}>
-    <FiSearch />
+    <IconSearch />
   </BoxedButton>
 );
 
@@ -192,7 +194,7 @@ export function MoreMenu({ phylogram, hasLengths, onPhylogram, toggles, actions 
             'g-flex g-h-8 g-w-9 g-items-center g-justify-center g-text-slate-600 hover:g-bg-primary-50 hover:g-text-primary-600 data-[state=open]:g-bg-primary-50'
           )}
         >
-          <FiMoreVertical />
+          <IconMore />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="g-w-72">
@@ -263,7 +265,9 @@ export function SearchBox({
 }) {
   return (
     <div className="g-absolute g-right-3 g-top-3 g-z-10 g-flex g-w-80 g-max-w-[calc(100%-1.5rem)] g-items-center g-gap-1 g-rounded-lg g-border g-border-slate-200 g-bg-white g-px-2 g-py-1 g-shadow-md">
-      <FiSearch className="g-shrink-0 g-text-slate-400" />
+      <span className="g-shrink-0 g-text-slate-400">
+        <IconSearch />
+      </span>
       <input
         autoFocus
         type="text"
@@ -293,43 +297,18 @@ export function SearchBox({
       {count > 1 && (
         <>
           <ToolButton label="Previous match" onClick={onPrevious} className="g-h-6 g-px-1.5">
-            <FiChevronUp />
+            <IconUp />
           </ToolButton>
           <ToolButton label="Next match" onClick={onNext} className="g-h-6 g-px-1.5">
-            <FiChevronDown />
+            <IconDown />
           </ToolButton>
         </>
       )}
       <ToolButton label="Close search" onClick={onClose} className="g-h-6 g-px-1.5">
-        <FiX />
+        <IconClose />
       </ToolButton>
     </div>
   );
 }
 
-export { FiMaximize as FitIcon };
-
-// The two layout icons are from canopy's explorer example (Apache-2.0).
-const IconRect = () => (
-  <svg width="15" height="13" viewBox="0 0 15 13" fill="none" aria-hidden="true">
-    <path
-      d="M1,2h1M2,2v5.5M2,4h4.3M2,7.5h8M4.8,7.9v3.3M4.8,11.3h4.4"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-const IconCirc = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-    <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.4" />
-    <path
-      d="M7 7l3.9-3.9M7 7l4.5 1.5M7 7l1.5 4.5M7 7l-4.5 1.5M7 7l-3.9-3.9"
-      stroke="currentColor"
-      strokeWidth="1.1"
-      strokeLinecap="round"
-    />
-    <circle cx="7" cy="7" r="1.2" fill="currentColor" />
-  </svg>
-);
+export { IconFit as FitIcon } from '@canopy/react/icons';
