@@ -74,7 +74,8 @@ class LocalContextAPI extends RESTDataSource {
 
   async getLocalContext(endpoint) {
     const url = getLocalContextAPIEndpoint(endpoint);
-    return this.get(getLocalContextAPIEndpoint(url)).catch((err) => {
+    // the API does not return useful cache headers, so force a 1 hour TTL
+    return this.get(url, undefined, { cacheOptions: { ttl: 3600 } }).catch((err) => {
       // silently ignore errors for individual tags
       if (this.config.debug) {
         console.error(
