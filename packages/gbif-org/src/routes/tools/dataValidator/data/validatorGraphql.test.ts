@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  fetchDwcdpRawReport,
   fetchEml,
   fetchValidation,
   fetchValidationUpdate,
@@ -149,5 +150,32 @@ describe('GraphQL calls', () => {
     await expect(fetchEml({ graphqlEndpoint, token: 't', key: KEY })).rejects.toMatchObject({
       status: 500,
     });
+  });
+
+  it('returns the raw DwC-DP report as the validator stored it', async () => {
+    const raw = { version: '1', result: { resourceAnalysisResults: [] } };
+    fetchMock.mockResolvedValue(json({ data: { validation: { key: KEY, dwcdpReport: { raw } } } }));
+    await expect(fetchDwcdpRawReport({ graphqlEndpoint, token: 't', key: KEY })).resolves.toEqual(
+      raw
+    );
+  });
+
+  it('throws the status of a failed raw report request', async () => {
+    fetchMock.mockResolvedValue(
+      json({
+        data: { validation: { key: KEY, dwcdpReport: null } },
+        errors: [{ message: '403', extensions: { response: { status: 403 } } }],
+      })
+    );
+    await expect(
+      fetchDwcdpRawReport({ graphqlEndpoint, token: 't', key: KEY })
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('throws not found when there is no raw report', async () => {
+    fetchMock.mockResolvedValue(json({ data: { validation: { key: KEY, dwcdpReport: null } } }));
+    await expect(
+      fetchDwcdpRawReport({ graphqlEndpoint, token: 't', key: KEY })
+    ).rejects.toMatchObject({ status: 404 });
   });
 });

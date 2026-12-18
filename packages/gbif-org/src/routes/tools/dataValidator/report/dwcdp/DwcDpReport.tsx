@@ -2,14 +2,13 @@ import { useConfig } from '@/config/config';
 import { UserError, useUser } from '@/contexts/UserContext';
 import { Card } from '@/components/ui/largeCard';
 import {
-  DatasetRawReport,
-  datasetValidationReportUrl,
-} from '@/routes/tools/validationReport/DatasetValidationReport';
-import { ValidationReportView } from '@/routes/tools/validationReport/ValidationReportView';
-import { useEffect, useState } from 'react';
+  RawReportJson,
+  ValidationReportView,
+} from '@/routes/tools/validationReport/ValidationReportView';
+import { useCallback, useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { isInProgress } from '../../data/pollingMachine';
-import { DwcdpReport, fetchDwcdpReport } from '../../data/validatorGraphql';
+import { DwcdpReport, fetchDwcdpRawReport, fetchDwcdpReport } from '../../data/validatorGraphql';
 import {
   ValidatorErrorKind,
   validatorErrorKind,
@@ -21,6 +20,10 @@ import { ReportSkeleton } from '../ReportSkeleton';
 
 // the validator stores the analysis just after it marks the job as ended
 const LATE_REPORT_RETRY_MS = 5000;
+
+function isAuthError(error: unknown) {
+  return error instanceof ValidatorHttpError && (error.status === 401 || error.status === 403);
+}
 
 type ReportState =
   | { status: 'loading' }
@@ -48,9 +51,7 @@ function useDwcdpReport(validationKey: string, jobStatus: string, modified?: str
     const run = (retryIfMissing: boolean) =>
       load(false)
         .catch((error) => {
-          const auth =
-            error instanceof ValidatorHttpError && (error.status === 401 || error.status === 403);
-          if (auth) return load(true);
+          if (isAuthError(error)) return load(true);
           throw error;
         })
         .then((report) => {
@@ -77,9 +78,65 @@ function useDwcdpReport(validationKey: string, jobStatus: string, modified?: str
   return state;
 }
 
+function useLoadRawReport(validationKey: string) {
+  const { getGraphqlToken } = useUser();
+  const { graphqlEndpoint } = useConfig();
+
+  return useCallback(
+    async (signal?: AbortSignal) => {
+      const load = async (forceRefresh: boolean) =>
+        fetchDwcdpRawReport({
+          graphqlEndpoint,
+          token: await getGraphqlToken({ forceRefresh }),
+          key: validationKey,
+          signal,
+        });
+      return load(false).catch((error) => {
+        if (isAuthError(error)) return load(true);
+        throw error;
+      });
+    },
+    [validationKey, graphqlEndpoint, getGraphqlToken]
+  );
+}
+
+function saveJson(value: unknown, fileName: string) {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // revoking in the same task can cancel the download in some browsers
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function RawReport({ validationKey }: { validationKey: string }) {
+  const loadRawReport = useLoadRawReport(validationKey);
+  const [raw, setRaw] = useState<{ loading: boolean; value?: unknown }>({ loading: true });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setRaw({ loading: true });
+    loadRawReport(controller.signal)
+      .then((value) => setRaw({ loading: false, value }))
+      .catch(() => {
+        if (!controller.signal.aborted) setRaw({ loading: false });
+      });
+    return () => controller.abort();
+  }, [loadRawReport]);
+
+  return <RawReportJson raw={raw.value} loading={raw.loading} />;
+}
+
 export default function DwcDpReport({ validation }: ReportRendererProps) {
   const status = validation.status ?? '';
   const state = useDwcdpReport(validation.key, status, validation.modified);
+  const loadRawReport = useLoadRawReport(validation.key);
+  const downloadReport = useCallback(
+    async () => saveJson(await loadRawReport(), `validation-report-${validation.key}.json`),
+    [loadRawReport, validation.key]
+  );
 
   return (
     <>
@@ -94,13 +151,8 @@ export default function DwcDpReport({ validation }: ReportRendererProps) {
       {state.status === 'loaded' && state.report && (
         <ValidationReportView
           report={state.report}
-          downloadUrl={datasetValidationReportUrl(validation.key, state.report.attempt)}
-          rawReport={
-            <DatasetRawReport
-              datasetKey={validation.key}
-              attempt={state.report.attempt ?? undefined}
-            />
-          }
+          download={{ onDownload: downloadReport }}
+          rawReport={<RawReport validationKey={validation.key} />}
         />
       )}
       {state.status === 'loaded' && !state.report && !isInProgress(status) && (

@@ -1,4 +1,6 @@
 import type {
+  DataValidatorDwcdpRawReportQuery,
+  DataValidatorDwcdpRawReportQueryVariables,
   DataValidatorDwcdpReportQuery,
   DataValidatorDwcdpReportQueryVariables,
   DataValidatorEmlQuery,
@@ -80,6 +82,18 @@ const EML_QUERY = /* GraphQL */ `
     validation(key: $key) {
       key
       eml
+    }
+  }
+`;
+
+// the report as the validator stored it, for the download and the unsupported-version fallback
+const DWCDP_RAW_REPORT_QUERY = /* GraphQL */ `
+  query DataValidatorDwcdpRawReport($key: ID!) {
+    validation(key: $key) {
+      key
+      dwcdpReport {
+        raw
+      }
     }
   }
 `;
@@ -265,4 +279,18 @@ export async function fetchDwcdpReport({
   if (validation.dwcdpReport) return validation.dwcdpReport;
   if (errors?.length) throw toError(errors, (errors[0] as { message?: string }).message);
   return null;
+}
+
+export async function fetchDwcdpRawReport({
+  key,
+  ...base
+}: QueryBase & { key: string }): Promise<unknown> {
+  if (!isValidationKey(key)) throw new ValidatorHttpError(404, 'Not a validation key');
+  const { validation, errors } = await queryValidation<
+    DataValidatorDwcdpRawReportQuery,
+    DataValidatorDwcdpRawReportQueryVariables
+  >(base, DWCDP_RAW_REPORT_QUERY, { key });
+  const raw = validation.dwcdpReport?.raw;
+  if (raw == null) throw toError(errors);
+  return raw;
 }

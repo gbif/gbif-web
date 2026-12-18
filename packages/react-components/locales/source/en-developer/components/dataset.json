@@ -208,6 +208,7 @@
     "attemptOption": "Attempt {attempt}",
     "selectSection": "Select report section",
     "downloadReport": "Download report",
+    "downloadFailed": "The report could not be downloaded.",
     "noReport": "No validation report is available.",
     "blockingSummary": "{count, plural, one {# integrity issue} other {# integrity issues}} found in {tables, plural, one {# table} other {# tables}}",
     "blockingNote": "See the affected tables below for details.",

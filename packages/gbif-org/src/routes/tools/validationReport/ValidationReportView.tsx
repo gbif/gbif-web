@@ -352,6 +352,72 @@ function Fact({
   );
 }
 
+/* ---------- download ---------- */
+
+// a link when the report has a public URL, otherwise an action that fetches and saves it
+export type ReportDownload = { href: string } | { onDownload: () => Promise<void> };
+
+function DownloadReportButton({
+  download,
+  className,
+}: {
+  download: ReportDownload;
+  className?: string;
+}) {
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const label = (
+    <>
+      <MdDownload size={16} className="g-me-1.5" />
+      <FormattedMessage
+        id="dataset.validationReport.downloadReport"
+        defaultMessage="Download report"
+      />
+    </>
+  );
+
+  if ('href' in download) {
+    return (
+      <Button
+        asChild
+        variant="outline"
+        size="sm"
+        className={cn('g-hidden sm:g-inline-flex', className)}
+      >
+        <DynamicLink to={download.href}>{label}</DynamicLink>
+      </Button>
+    );
+  }
+
+  const run = async () => {
+    setPending(true);
+    setFailed(false);
+    try {
+      await download.onDownload();
+    } catch {
+      setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <div className={cn('g-hidden sm:g-flex g-items-center g-gap-2', className)}>
+      {failed && (
+        <span role="alert" className="g-text-sm g-text-red-700">
+          <FormattedMessage
+            id="dataset.validationReport.downloadFailed"
+            defaultMessage="The report could not be downloaded."
+          />
+        </span>
+      )}
+      <Button variant="outline" size="sm" disabled={pending} onClick={run}>
+        {label}
+      </Button>
+    </div>
+  );
+}
+
 /* ---------- summary section ---------- */
 
 function SummaryDetail({
@@ -360,10 +426,10 @@ function SummaryDetail({
   descriptorIssues,
   emlIssues,
   integrityIssueCount,
-  downloadUrl,
+  download,
 }: {
   report: ValidationReport;
-  downloadUrl: string;
+  download: ReportDownload;
   resources: DwdpResourceAnalysisResult[];
   descriptorIssues: DwdpValidationIssue[];
   emlIssues: DwdpValidationIssue[];
@@ -386,17 +452,7 @@ function SummaryDetail({
             defaultMessage="Validation summary"
           />
         }
-        action={
-          <Button asChild variant="outline" size="sm" className="g-hidden sm:g-inline-flex">
-            <DynamicLink to={downloadUrl}>
-              <MdDownload size={16} className="g-me-1.5" />
-              <FormattedMessage
-                id="dataset.validationReport.downloadReport"
-                defaultMessage="Download report"
-              />
-            </DynamicLink>
-          </Button>
-        }
+        action={<DownloadReportButton download={download} />}
       />
       <div className="g-flex g-flex-col g-gap-4 g-mb-6">
         {integrityIssueCount > 0 && (
@@ -973,10 +1029,10 @@ function RailNote({ children }: { children: React.ReactNode }) {
 // shaped fields these components expect still mean the same thing, so fall back to the raw
 // report data.
 function UnsupportedReportContent({
-  downloadUrl,
+  download,
   children,
 }: {
-  downloadUrl: string;
+  download: ReportDownload;
   children: ReactNode;
 }) {
   return (
@@ -1001,20 +1057,7 @@ function UnsupportedReportContent({
                 />
               }
             />
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="g-hidden sm:g-inline-flex g-shrink-0"
-            >
-              <DynamicLink to={downloadUrl}>
-                <MdDownload size={16} className="g-me-1.5" />
-                <FormattedMessage
-                  id="dataset.validationReport.downloadReport"
-                  defaultMessage="Download report"
-                />
-              </DynamicLink>
-            </Button>
+            <DownloadReportButton download={download} className="g-shrink-0" />
           </div>
         </CardContent>
       </Card>
@@ -1038,7 +1081,7 @@ export function RawReportJson({ raw, loading }: { raw: unknown; loading: boolean
 
 type Props = {
   report?: ValidationReport | null;
-  downloadUrl: string;
+  download: ReportDownload;
   // shown under the unsupported-version notice; mounted only for such a report
   rawReport: ReactNode;
   attempts?: ReportAttempts;
@@ -1047,7 +1090,7 @@ type Props = {
 // Renders a validation report: the section rail, summary, per-section detail and the raw-data
 // fallback for an unsupported report version. It does no fetching; the caller supplies the
 // report and the actions around it.
-export function ValidationReportView({ report, downloadUrl, rawReport, attempts }: Props) {
+export function ValidationReportView({ report, download, rawReport, attempts }: Props) {
   const { formatMessage } = useIntl();
   const showRail = useAbove(900);
 
@@ -1285,9 +1328,7 @@ export function ValidationReportView({ report, downloadUrl, rawReport, attempts 
             />
           )}
           {report && !isVersionSupported && (
-            <UnsupportedReportContent downloadUrl={downloadUrl}>
-              {rawReport}
-            </UnsupportedReportContent>
+            <UnsupportedReportContent download={download}>{rawReport}</UnsupportedReportContent>
           )}
           {report && isVersionSupported && currentSection === 'summary' && (
             // Only the Summary view gets the white card surface, matching the design: the
@@ -1301,7 +1342,7 @@ export function ValidationReportView({ report, downloadUrl, rawReport, attempts 
                   descriptorIssues={descriptorIssues}
                   emlIssues={emlIssues}
                   integrityIssueCount={integrityIssueCount}
-                  downloadUrl={downloadUrl}
+                  download={download}
                 />
               </CardContent>
             </Card>

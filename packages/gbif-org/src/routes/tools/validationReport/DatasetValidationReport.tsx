@@ -219,7 +219,7 @@ export function DatasetValidationReport({ datasetKey }: { datasetKey: string }) 
   return (
     <ValidationReportView
       report={report}
-      downloadUrl={datasetValidationReportUrl(datasetKey, report?.attempt)}
+      download={{ href: datasetValidationReportUrl(datasetKey, report?.attempt) }}
       rawReport={
         <DatasetRawReport datasetKey={datasetKey} attempt={report?.attempt ?? undefined} />
       }
