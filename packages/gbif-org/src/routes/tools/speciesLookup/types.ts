@@ -69,6 +69,7 @@ export const RESULT_COLUMNS: { key: string; id: string; defaultMessage: string }
 export const CSV_EXPORT_FIELDS = [
   'occurrenceId',
   'verbatimScientificName',
+  'preferedKingdom',
   'scientificName',
   'key',
   'matchType',
