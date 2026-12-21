@@ -192,14 +192,14 @@
       "backToValidator": "Comenzar una nueva validación",
       "coreRowType": "Tipo de filas del núcleo",
       "description": "El validador de datos es un servicio que permite a cualquier persona, con un conjunto de datos relevante para GBIF, recibir un informe sobre la corrección sintáctica y la validez del contenido dentro del conjunto de datos.",
-      "dropHere": "",
+      "dropHere": "Suelte un archivo aquí",
       "errors": {
         "badRequest": "El archivo no se pudo procesar, o puede estar perdido si ingresó una dirección URL.",
-        "generic": "",
-        "notFound": "",
-        "tooLarge": "",
-        "tooManyRunning": "",
-        "unauthorized": "",
+        "generic": "Ha surgido un problema. Inténtelo de nuevo más tarde.",
+        "notFound": "No se ha encontrado la validación. Si cree que se trata de un error, notifíquelo por favor.",
+        "tooLarge": "El archivo es demasiado grande para que el validador de datos pueda procesarlo.",
+        "tooManyRunning": "Ya tiene el número máximo de validaciones en curso. Espere a que termine una de ellas y vuelva a intentarlo.",
+        "unauthorized": "No tiene acceso. Vuelva a iniciar sesión.",
         "unsupported": "Tipo no admitido de archivo. El archivo podría no ser procesado."
       },
       "fetchFileFromLocation": "Descargar archivo desde ubicación",
@@ -208,8 +208,8 @@
         "DWCA": "Archivo Darwin Core",
         "TABULAR": "Archivo de texto (.cvs, .tsv)",
         "SPREADSHEET": "Hoja de cálculo (.xlsx)",
-        "COLDP": "",
-        "XML": ""
+        "COLDP": "Paquete de datos del Catálogo de la Vida (ColDP)",
+        "XML": "Documento XML"
       },
       "fileName": "Nombre del archivo",
       "fileHasIssues": "Algunos problemas fueron detectados por el validador:",
@@ -230,55 +230,55 @@
         },
         "title": "Tipo de fila"
       },
-      "generatingReport": "",
-      "generatingReportEmpty": "",
-      "generatingReportPartial": "",
-      "generatingReportRevisit": "",
+      "generatingReport": "El reporte está siendo generado",
+      "generatingReportEmpty": "El informe completo se muestra una vez finalizado el paso {step}.",
+      "generatingReportPartial": "Los resultados que aparecen a continuación están incompletos hasta que haya finalizado el paso {step}.",
+      "generatingReportRevisit": "Puede salir de esta página y volver más tarde utilizando la misma URL.",
       "indexeable": "El archivo puede ser indexado por GBIF",
       "interpretedCounts": {
         "indexed": "Número de registros digitalizados"
       },
-      "invalidUrl": "",
+      "invalidUrl": "Por favor Introduzca una dirección web que comience por http:// o https://",
       "issueFacts": {
         "category": "Categoría",
         "issue": "Problema/tema",
-        "severity": ""
+        "severity": "Severidad"
       },
-      "issues": "",
-      "loginMessage": "",
-      "loginTitle": "",
-      "loginToSeeReport": "",
-      "loginToSeeReportMessage": "",
-      "loginToSeeValidations": "",
-      "metadataUnavailable": "",
+      "issues": "Problemas de validación",
+      "loginMessage": "Necesita una cuenta de GBIF para utilizar el validador de datos.",
+      "loginTitle": "Inicie sesión para validar sus datos",
+      "loginToSeeReport": "Inicie sesión para ver este informe de validación",
+      "loginToSeeReportMessage": "Necesita una cuenta de GBIF para consultar los informes de validación.",
+      "loginToSeeValidations": "Inicie sesión para ver sus validaciones",
+      "metadataUnavailable": "Solo se muestran los metadatos de las validaciones finalizadas de los archivos Darwin Core.",
       "noIssuesFound": "No se han encontrado problemas",
-      "noMetadata": "",
-      "noResults": "",
+      "noMetadata": "No se han encontrado metadatos en el archivo.",
+      "noResults": "El validador no ha arrojado ningún resultado para este archivo.",
       "notIndexeable": "El archivo no puede ser indexado por GBIF",
       "numberOfLines": "Número de líneas",
       "or": "o",
       "recordId": "",
-      "reportRetention": "",
+      "reportRetention": "El informe se eliminará al cabo de un mes. Hasta entonces, puede volver a consultarlo en esta dirección.",
       "selectFile": "Seleccionar archivo",
       "status": {
-        "CONTACTING_SERVER": "",
+        "CONTACTING_SERVER": "Contactando al servidor...",
         "title": "Estado",
         "SUBMITTED": "Enviando documento",
         "ACCEPTED": "La validación comezó",
         "RUNNING": "Validación en progreso",
         "FINISHED": "Validación completa",
         "FAILED": "La validación falló. Por favor, compruebe el tipo de archivo o si envió una dirección URL, por favor, compruebe que el archivo existe en esa ubicación.",
-        "QUEUED": "",
-        "WAITING_FOR_CHECKLISTBANK": "",
-        "DOWNLOADING": "",
-        "ABORTED": "",
-        "NOT_FOUND": ""
+        "QUEUED": "Esperando en cola",
+        "WAITING_FOR_CHECKLISTBANK": "Esperando a ChecklistBank",
+        "DOWNLOADING": "Descargando el archivo",
+        "ABORTED": "Validación interrumpida",
+        "NOT_FOUND": "Validación no encontrada"
       },
       "submit": "Enviar",
-      "summary": "",
+      "summary": "Resumen de la validación",
       "tabs": {
         "metadata": "Metadatos",
-        "myValidations": "",
+        "myValidations": "Mis validaciones",
         "newValidation": "Nueva validación",
         "report": "Informe"
       },
@@ -290,8 +290,8 @@
         "title": ""
       },
       "uploading": "",
-      "urlPlaceholder": "",
-      "validationFailed": "",
+      "urlPlaceholder": "https://ejemplo.com/dwca.zip",
+      "validationFailed": "Validación fallida",
       "validationReport": "Informe de validación",
       "category": {
         "RESOURCE_STRUCTURE": "Estructura del recurso",
@@ -339,7 +339,7 @@
           "PENDING": "Verificar el formato del archivo",
           "FAILED": "No se ha podido verificar el formato del archivo.",
           "QUEUED": "Verificación de archivo en cola",
-          "WAITING_FOR_CHECKLISTBANK": ""
+          "WAITING_FOR_CHECKLISTBANK": "Esperando a ChecklistBank"
         },
         "VALIDATOR_DWCA_TO_VERBATIM": {
           "RUNNING": "Extrayendo los datos",
@@ -349,11 +349,11 @@
           "QUEUED": "Extracción en cola"
         },
         "VALIDATOR_VERBATIM_TO_IDENTIFIER": {
-          "RUNNING": "",
-          "FINISHED": "",
-          "PENDING": "",
-          "FAILED": "",
-          "QUEUED": ""
+          "RUNNING": "Comprobando los identificadores",
+          "FINISHED": "Identificadores comprobados",
+          "PENDING": "Comprobar identificadores",
+          "FAILED": "Error en la comprobación del identificador",
+          "QUEUED": "Comprobación de identificador en cola"
         },
         "VALIDATOR_VERBATIM_TO_INTERPRETED": {
           "RUNNING": "Interpretando los datos",
@@ -364,7 +364,7 @@
         },
         "VALIDATOR_COLLECT_METRICS": {
           "RUNNING": "Generando resumen",
-          "FINISHED": "",
+          "FINISHED": "Resúmenes generados",
           "PENDING": "Generar resumen",
           "FAILED": "Generación de resumen fallida",
           "QUEUED": "Generación de resumen en cola"
