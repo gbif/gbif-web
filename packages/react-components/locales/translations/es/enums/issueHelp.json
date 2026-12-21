@@ -99,6 +99,16 @@
   "DESCRIPTION_INVALID": "Al menos un registro de la extensión de descripción adjunto al uso de este nombre no es válido.",
   "REFERENCES_URI_INVALID": "Un uri inválido es dado para dc:references.",
   "UNHANDLED_ERROR": "Se produjo un error no controlado",
+  "SELF_REFERENCED_RELATION": "Un taxón o una relación de nombres tiene un identificador idéntico al identificador relacionado y se refiere a sí mismo. Ignoramos estos registros autorreferenciales, pero los señalamos con este problema.",
+  "CONTAINS_REFERENCE": "El nombre contiene una referencia bibliográfica.",
+  "NULL_EPITHET": "Al menos un epíteto tiene el valor literal «nulo» o «ninguno».",
+  "BLACKLISTED_EPITHET": "El analizador de nombres ha incluido al menos un epíteto en la lista negra",
+  "SUBSPECIES_ASSIGNED": "El nombre fue declarado como especie, pero contiene un epíteto infraespecífico",
   "LC_MONOMIAL": "Coincidencia de monomios en minúsculas",
-  "REPL_ENCLOSING_QUOTE": "Se eliminaron las comillas que envolvían el nombre"
+  "INDETERMINED": "Nombre de especie indeterminado con un rango «inferior» al de los epítetos",
+  "HIGHER_RANK_BINOMIAL": "Agregado binomial con rango superior al de la especie",
+  "QUESTION_MARKS_REMOVED": "Se han eliminado los signos de interrogación del nombre",
+  "REPL_ENCLOSING_QUOTE": "Se eliminaron las comillas que envolvían el nombre",
+  "MISSING_GENUS": "Epíteto sin género",
+  "AUTHORSHIP_CONTAINS_NOMENCLATURAL_NOTE": "La autoría del nombre incluye notas sobre el estado nomenclatural que se transfieren al nombre"
 }
