@@ -4,6 +4,8 @@ A client-side tool that normalises species names from a CSV file against the [GB
 
 The input CSV must contain a `scientificName` column; `kingdom` and `id` columns are optional. Up to 6 000 rows are supported.
 
+The downloaded CSV includes both the kingdom hint used for matching (`preferedKingdom`, empty if none was supplied or selected) and the kingdom returned for the match (`kingdom`).
+
 ## Files
 
 | File | Purpose |
