@@ -27,5 +27,15 @@
   "applicationTypeDescription": "Hvad beskriver bedst den portal, du foreslår?",
   "applicationType.nationalPortal": "En national biodiversitetsportal.",
   "applicationType.otherType": "En anden type portal til præsentation af data, der er tilgængelige i GBIF",
-  "applicationType.participantCountry": "Deltagerland"
+  "applicationType.participantCountry": "Deltagerland",
+  "applicationType.participantCountryDescription": "Bemærk, at nationale portaler udelukkende tilbydes til lande, der deltager i GBIF. Vælg venligst det deltagerland, som denne ansøgning vedrører. Se venligst listen over deltagere for kontaktoplysninger.",
+  "applicationType.publisherDescriptionLabel": "Beskrivelse af udgiver",
+  "applicationType.publisherDescriptionDescription": "Beskriv venligst, hvilke dataudgivere og/eller GBIF-deltagere der vil være involveret",
+  "nodeContact.iAmNodeManager": "Jeg er node administrator",
+  "nodeContact.yesContacted": "Ja, jeg er i kontakt med en node administrator angående denne ansøgning",
+  "nodeContact.noContact": "Jeg har endnu ikke kontaktet en node administrator om denne ansøgning",
+  "nodeContact.nodeManagerDescription": "Angiv venligst node administrator.",
+  "dataScopeDescription": "Bemærk, at hostede portaler kun kan indeholde forekomstposter, der allerede er tilgængelige via GBIF og organiseret efter den standard GBIF-taksonomi. Beskriv kort omfanget af de forekomstdata, du ønsker at vise i en GBIF-hostet portal, herunder for eksempel det geografiske, taksonomiske og tidsmæssige omfang eller andre parametre. Hvor mange datasæt og poster er der cirka tilgængelige i GBIF i øjeblikket til at opfylde dette omfang? Inkludér venligst links til GBIF.org søgninger efter behov.",
+  "userGroupDescription": "Har du identificeret en gruppe brugere til portalen? Hvordan vil du beskrive deres behov? Forklar venligst også, hvordan du har identificeret brugergruppen og deres behov. Hvis portalen erstatter en eksisterende hjemmeside, så giv venligst et link, hvis det er tilgængeligt, og forklar, hvorfor du mener, at en hostet portal ville være en bedre løsning.",
+  "timelinesDescription": "Er der nogle tidsrammer, du skal holde dig til i forhold til implementering, promovering og løbende brug af portalen?"
 }
