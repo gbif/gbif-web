@@ -37,5 +37,14 @@
   "nodeContact.nodeManagerDescription": "Angiv venligst node administrator.",
   "dataScopeDescription": "Bemærk, at hostede portaler kun kan indeholde forekomstposter, der allerede er tilgængelige via GBIF og organiseret efter den standard GBIF-taksonomi. Beskriv kort omfanget af de forekomstdata, du ønsker at vise i en GBIF-hostet portal, herunder for eksempel det geografiske, taksonomiske og tidsmæssige omfang eller andre parametre. Hvor mange datasæt og poster er der cirka tilgængelige i GBIF i øjeblikket til at opfylde dette omfang? Inkludér venligst links til GBIF.org søgninger efter behov.",
   "userGroupDescription": "Har du identificeret en gruppe brugere til portalen? Hvordan vil du beskrive deres behov? Forklar venligst også, hvordan du har identificeret brugergruppen og deres behov. Hvis portalen erstatter en eksisterende hjemmeside, så giv venligst et link, hvis det er tilgængeligt, og forklar, hvorfor du mener, at en hostet portal ville være en bedre løsning.",
-  "timelinesDescription": "Er der nogle tidsrammer, du skal holde dig til i forhold til implementering, promovering og løbende brug af portalen?"
+  "timelinesDescription": "Er der nogle tidsrammer, du skal holde dig til i forhold til implementering, promovering og løbende brug af portalen?",
+  "languagesDescription": "Hvilke sprog ønsker du, at din hostede portal skal være tilgængelig på? Bemærk venligst, at du skal oversætte dit eget indhold og menu, og du kan have behov for at bidrage med oversættelser til almindelige elementer såsom datasøgekomponenter for andre sprog end engelsk, hvis de ikke allerede er tilgængelige.",
+  "experienceDescription": "Vi vil administrere de hostede portaler på GitHub. Du skal skrive indhold ved hjælp af Markdown og YAML. Det er ikke svært, og vi kan henvise dig til dokumentation og yde støtte til at komme i gang, hvis det er nødvendigt. Angiv venligst dit erfaringsniveau med disse:",
+  "experience.plenty": "Jeg er tryg ved at bruge GitHub, Markdown og YAML til at skrive webindhold",
+  "experience.limited": "Jeg har noget erfaring, men vil gerne have hjælp til at komme i gang",
+  "experience.none": "Jeg har aldrig brugt GitHub, Markdown eller YAML til at skrive webindhold",
+  "termsLabel": "Jeg har læst <service-agreement-link>Serviceaftale</service-agreement-link> og <data-processor-agreement-link>Databehandlingsaftale</data-processor-agreement-link> og jeg accepterer disse vilkår og betingelser for den hostede portal, jeg planlægger at lancere.",
+  "protectedFormTitle": "Du skal have en konto for at anmode om en hostet portal",
+  "protectedFormMessage": "Log ind eller opret en konto for fortsat at anmode om en hostet portal.",
+  "createNewApplication": "Opret en ny ansøgning?"
 }
