@@ -62,6 +62,7 @@ export function Dashboard() {
           'dataQuality',
           'synonyms',
           'taxa',
+          'taxonRankCounts',
           'crosstab',
           'sex',
           'occurrenceIssue',

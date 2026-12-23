@@ -83,7 +83,25 @@ export function applyClick(
   }
   if (predicates.length) {
     const existing = parse(next.predicate?.[0]);
-    const all = [...(existing ? [existing] : []), ...predicates];
+    // A predicate already in the filter (at the top level or directly under its `and`) is not
+    // added again: clicking the same bar twice must not stack identical predicates.
+    const present = (existing as { type?: string; predicates?: unknown[] } | undefined)?.type ===
+      'and'
+      ? (existing as { predicates: unknown[] }).predicates
+      : existing
+        ? [existing]
+        : [];
+    const fresh = predicates.filter((p, i) => {
+      const json = JSON.stringify(p);
+      return (
+        !present.some((e) => JSON.stringify(e) === json) &&
+        predicates.findIndex((q) => JSON.stringify(q) === json) === i
+      );
+    });
+    if (!fresh.length) return next;
+    // `present` is the existing predicate's own list when it is an `and`, so new ones join it
+    // instead of nesting an `and` inside an `and`.
+    const all = [...present, ...fresh];
     next.predicate = [JSON.stringify(all.length === 1 ? all[0] : { type: 'and', predicates: all })];
   }
   return next;

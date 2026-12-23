@@ -41,7 +41,12 @@ export interface MapPosition {
  * Provides methods to get and set map position with proper bounds checking
  */
 export function useMapPosition(
-  defaultMapSettings?: OccurrenceSearchMetadata['mapSettings']
+  defaultMapSettings?: OccurrenceSearchMetadata['mapSettings'],
+  /**
+   * Detaches the map from the position remembered across maps: it starts from the default
+   * settings and reports its position here instead of saving it to session storage.
+   */
+  onPositionChange?: (position: MapState) => void
 ): MapPosition {
   /**
    * Retrieves the stored map position from session storage
@@ -50,37 +55,36 @@ export function useMapPosition(
    */
   const getStoredPosition = useCallback(
     ({ maxLat = 90, minLat = -90 }: { maxLat?: number; minLat?: number } = {}): MapState => {
-      let zoom = Number(
-        sessionStorage.getItem(STORAGE_KEYS.MAP_ZOOM) || defaultMapSettings?.zoom || 0
-      );
+      const stored = (key: string) => (onPositionChange ? null : sessionStorage.getItem(key));
+      let zoom = Number(stored(STORAGE_KEYS.MAP_ZOOM) || defaultMapSettings?.zoom || 0);
       zoom = Math.min(Math.max(MAP_BOUNDS.MIN_ZOOM, zoom), MAP_BOUNDS.MAX_ZOOM);
 
-      let lng = Number(
-        sessionStorage.getItem(STORAGE_KEYS.MAP_LNG) || defaultMapSettings?.lng || 0
-      );
+      let lng = Number(stored(STORAGE_KEYS.MAP_LNG) || defaultMapSettings?.lng || 0);
       // Handle longitude wrapping for OpenLayers compatibility
       while (lng < -180) lng += 360;
       while (lng > 180) lng -= 360;
       lng = Math.min(Math.max(MAP_BOUNDS.MIN_LNG, lng), MAP_BOUNDS.MAX_LNG);
 
-      let lat = Number(
-        sessionStorage.getItem(STORAGE_KEYS.MAP_LAT) || defaultMapSettings?.lat || 0
-      );
+      let lat = Number(stored(STORAGE_KEYS.MAP_LAT) || defaultMapSettings?.lat || 0);
       lat = Math.min(Math.max(minLat, lat), maxLat);
 
       return { lat, lng, zoom };
     },
-    [defaultMapSettings]
+    [defaultMapSettings, onPositionChange]
   );
 
   /**
    * Saves the current map position to session storage
    */
-  const savePosition = useCallback((position: MapState) => {
-    sessionStorage.setItem(STORAGE_KEYS.MAP_ZOOM, position.zoom.toString());
-    sessionStorage.setItem(STORAGE_KEYS.MAP_LNG, position.lng.toString());
-    sessionStorage.setItem(STORAGE_KEYS.MAP_LAT, position.lat.toString());
-  }, []);
+  const savePosition = useCallback(
+    (position: MapState) => {
+      if (onPositionChange) return onPositionChange(position);
+      sessionStorage.setItem(STORAGE_KEYS.MAP_ZOOM, position.zoom.toString());
+      sessionStorage.setItem(STORAGE_KEYS.MAP_LNG, position.lng.toString());
+      sessionStorage.setItem(STORAGE_KEYS.MAP_LAT, position.lat.toString());
+    },
+    [onPositionChange]
+  );
 
   return {
     getStoredPosition,

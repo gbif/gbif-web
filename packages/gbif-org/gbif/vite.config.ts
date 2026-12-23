@@ -5,6 +5,7 @@ import { createRequire } from 'module';
 import { fileURLToPath, URL } from 'url';
 import { defineConfig, UserConfig } from 'vite';
 import { BUILD_INFO_FILE, resolveCommit } from './config/buildInfo.mjs';
+import { canopyAliases } from './config/canopyAliases.mjs';
 
 // `queue-promise` does `require('events')`, which the browser doesn't have. We resolve `events`
 // to the npm `events` polyfill (a transitive dep, API-compatible with Node's built-in) via a
@@ -105,6 +106,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
       alias: [
         { find: '@', replacement: fileURLToPath(new URL('../src', import.meta.url)) },
         { find: /^events$/, replacement: eventsPolyfill },
+        ...canopyAliases,
       ],
     },
   };
@@ -116,7 +118,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
     // https://vite-plugin-ssr.com/broken-npm-package#solution
     // https://github.com/gbif/gbif-web/issues/579
     config.ssr = {
-      noExternal: ['use-deep-compare-effect', 'isomorphic-dompurify'],
+      noExternal: ['use-deep-compare-effect', 'isomorphic-dompurify', /^@canopy\//],
     };
   }
 

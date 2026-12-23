@@ -121,6 +121,8 @@ export interface AdHocMapInternalProps
   containerHeight?: number;
   containerWidth?: number;
   defaultMapSettings?: MapSettings;
+  /** Detaches the map from the position shared across maps, see useMapPosition */
+  onPositionChange?: (position: { lat: number; lng: number; zoom: number }) => void;
   className?: string;
   mapPosition: MapPosition;
 }

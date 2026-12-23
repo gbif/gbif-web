@@ -235,6 +235,11 @@ export default {
         datasetKey,
       });
     },
+    mapCapabilities: ({ taxonID, datasetKey = DEFAULT_CHECKLIST_KEY }, args, { dataSources }) =>
+      dataSources.occurrenceAPI.getMapCapabilities({
+        taxonKey: taxonID,
+        checklistKey: datasetKey,
+      }),
   },
   TaxonFacetResult_taxonId: {
     taxon: ({ name: key, _datasetKey }, args, { dataSources }) =>

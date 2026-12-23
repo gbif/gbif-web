@@ -37,6 +37,7 @@
   "multiValueNote": "A record can have several values, so it can be counted more than once.",
   "hierarchyNote": "Values form a hierarchy: higher levels include the records of the levels below them.",
   "taxonomicBreakdown": "Taxonomic breakdown",
+  "taxonRankCounts": "Counts by rank",
   "showMoreInfo": "Show more information",
   "crosstab": {
     "name": "Two-dimensional heatmap",
