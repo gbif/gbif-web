@@ -139,5 +139,9 @@
   "MISSPELLING_CONSOLIDATION": "Consolidación de errores ortográficos",
   "BAD_BASIONYM_AUTHORSHIP": "Autoría del basónimo incorrecta",
   "DISTRIBUTION_GAZETTEER_CONFLICT": "Conflicto en el nomenclátor geográfico de distribución",
-  "MATCHING_AMBIGUOUS": "Coincidencia ambigua"
+  "MATCHING_AMBIGUOUS": "Coincidencia ambigua",
+  "DUPLICATE_DISTRIBUTIONS": "Distribuciones duplicadas",
+  "DUPLICATE_VERNACULAR_NAMES": "Nombres comunes duplicados",
+  "DUPLICATE_ESTIMATES": "Estimados duplicados",
+  "DUPLICATE_TAXON_PROPERTIES": "Propiedades del taxón duplicadas"
 }
