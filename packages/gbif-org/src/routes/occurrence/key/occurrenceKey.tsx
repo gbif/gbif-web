@@ -99,6 +99,7 @@ const OCCURRENCE_QUERY = /* GraphQL */ `
       publishingOrgKey
       publisherTitle
       dataset {
+        type
         citation {
           text
         }

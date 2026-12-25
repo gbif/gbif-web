@@ -1,5 +1,6 @@
 import { AutomaticPropertyValue, Term as T, Value as V } from '@/components/properties';
 import {
+  DatasetType,
   OccurrenceQuery,
   OccurrenceTermFragment,
   PersonKeyQuery,
@@ -314,6 +315,21 @@ export function AgentSummary({ agent }: { agent: { type: string; value: string }
   );
 }
 
+/**
+ * Renders the event ID as a link to the dataset event page for sampling event datasets.
+ * If the event does not exist, that is considered a data issue.
+ */
+function EventIdValue({ value, datasetKey }: { value: string; datasetKey: string }) {
+  return (
+    <DynamicLink
+      className="g-underline"
+      to={`/dataset/${encodeURIComponent(datasetKey)}/event/${encodeURIComponent(value).replace(/%3A/gi, ':')}`}
+    >
+      {value}
+    </DynamicLink>
+  );
+}
+
 export function OccurrenceSearchField(props: {
   term: OccurrenceTermFragment;
   showDetails?: boolean;
@@ -322,12 +338,24 @@ export function OccurrenceSearchField(props: {
   onlyShowVerbatim?: boolean;
   occurrence: OccurrenceQuery['occurrence'];
 }) {
+  const config = useConfig();
   if (!props.term) return null;
   const invalid = !props.filterKey || !props.filterValue || !props.occurrence?.datasetKey;
   const { value } = props.term;
+  // the dataset event pages are only available when the sampling event browser is enabled
+  const showEventLinks =
+    !!config.datasetKey?.showEvents &&
+    import.meta.env.PUBLIC_ENABLE_SAMPLING_EVENT_BROWSER === 'enabled';
   return (
     <Field {...props}>
-      <AutomaticPropertyValue value={value} />
+      {(props.filterKey === 'eventId' || props.filterKey === 'parentEventId') &&
+      !invalid &&
+      showEventLinks &&
+      props.occurrence?.dataset?.type === DatasetType.SamplingEvent ? (
+        <EventIdValue value={value} datasetKey={props.occurrence?.datasetKey ?? ''} />
+      ) : (
+        <AutomaticPropertyValue value={value} />
+      )}
       {!invalid && (
         <DynamicLink
           className="g-ms-2 g-text-sm g-bg-slate-200 g-rounded g-px-1 g-inline-flex g-items-center g-gap-1 hover:g-bg-primary-200"
