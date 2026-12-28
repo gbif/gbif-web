@@ -1,4 +1,20 @@
 {
+  "BASIS_OF_RECORD_INVALID": "Værdien af grundlagForOptegnelse mangler enten eller er ugyldig. Værdien skal matche Darwin Core Type Ordforråd.",
+  "COORDINATE_REPROJECTION_FAILED": "Den givne decimale breddegrad og længdegrad kunne ikke reprojiceres til WGS84 baseret på det angivne data.",
+  "NO_SPECIES": "Gruppen (som i øjeblikket kun testes af slægter) mangler nogen anerkendte arter. GBIF-spindelsspecifikt problem.",
+  "RECORDED_DATE_INVALID": "En (delvis) ugyldig dato angives, såsom en ikke-eksisterende dato, ugyldig nulmåned osv.",
+  "PRESUMED_NEGATED_LATITUDE": "Breddegraden synes at være negeret, f.eks. 32,3 i stedet for -32,3",
+  "SUSPECTED_SWAPPED_COORDINATE": "Breddegrad og længdegrad formodes at være byttet om.",
+  "SUSPECTED_NEGATED_LONGITUDE": "Længdegraden ser ud til at have det forkerte tegn (f.eks. 32,3, hvor -32,3 forventes, eller omvendt).",
+  "SUSPECTED_NEGATED_LATITUDE": "Breddegraden ser ud til at have det forkerte tegn (f.eks. 32,3, hvor -32,3 forventes, eller omvendt).",
+  "UNKNOWN_TERM": "Et udtryk, der bruges i kerne-/udvidelsesdefinitionen, er ukendt",
+  "DEPTH_MIN_MAX_SWAPPED": "Indstil hvis leveret min>max",
+  "ORIGINAL_NAME_DERIVED": "Optegnelsen har en oprindelig navne-(basionym)-relation, som stammer fra navn-autor-sammenligning, men som ikke eksplicit eksisterede i dataene. Dette bør kun markeres ved programmatisk genererede GBIF-rygrad-brug. GBIF-rygrad-specifikt problem.",
+  "ELEVATION_UNLIKELY": "Angiv hvis højden er over troposfæren (17 km) eller under 11 km (Marianergraven).",
+  "PARENT_NAME_NOT_UNIQUE": "Optegnelsen har et ordret modernavn, som ikke er unikt og henviser til flere optegnelser.",
+  "TAXONOMIC_STATUS_MISMATCH": "(beskrivelse mangler)",
+  "TITLE_MISSING_OR_TOO_SHORT": "Datasættets titel mangler eller er for kort",
+  "COUNTRY_COORDINATE_MISMATCH": "Geografiske koordinater ligger uden for det område, der er defineret af landets henviste grænse [1]",
   "LC_MONOMIAL": "Små bogstaver monomialmatch",
   "REPL_ENCLOSING_QUOTE": "Fjernede anførselstegn fra navnet"
 }
