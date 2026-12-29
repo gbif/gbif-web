@@ -1,4 +1,5 @@
 /* eslint-disable no-param-reassign */
+import { Kind } from 'graphql';
 import _ from 'lodash';
 import md5 from 'md5';
 import interpretationRemark from '@/helpers/enums/interpretationRemark';
@@ -247,9 +248,14 @@ const autoDateHistogramReducer = (dictionary, fieldName) => {
 };
 const OccurrenceAutoDateHistogram = dateHistogramFields.reduce(autoDateHistogramReducer, {});
 
-const searchOccurrences = (parent, query, { dataSources }) => {
+const searchOccurrences = (parent, query, { dataSources }, info) => {
+  // GraphQL can merge several documents selections. A fragment may also request results.
+  const totalOnly = info.fieldNodes.every(({ selectionSet }) =>
+    selectionSet.selections.every((field) => field.kind === Kind.FIELD && field.name.value === 'total'),
+  );
   return dataSources.occurrenceAPI.searchOccurrenceDocuments({
     query: { predicate: parent._predicate, q: parent._q, ...query },
+    totalOnly,
   });
 };
 
