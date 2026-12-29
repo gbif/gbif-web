@@ -29,12 +29,12 @@ class OccurrenceAPI extends QueuedRESTDataSource {
     request.agent = getOccurrenceAgent(this.baseURL, path);
   }
 
-  async searchOccurrenceDocuments({ query }) {
-    const response = await this.searchOccurrences({ query });
+  async searchOccurrenceDocuments(options) {
+    const response = await this.searchOccurrences(options);
     return response.documents;
   }
 
-  async searchOccurrences({ query }) {
+  async searchOccurrences({ query, totalOnly = false }) {
     const body = {
       ...query,
       includeMeta: true,
@@ -44,6 +44,10 @@ class OccurrenceAPI extends QueuedRESTDataSource {
       throw new Error(
         `Query exceeds maximum allowed size of ${MAX_RESULTS}. Please use our API https://techdocs.gbif.org/en/ or do a download.`,
       );
+    }
+    // Validate the original page first. With size zero es-api still tracks the exact total.
+    if (totalOnly && (query.size === undefined || query.size > 0)) {
+      body.size = 0;
     }
     let response;
     if (JSON.stringify(body).length < urlSizeLimit) {

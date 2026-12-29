@@ -81,7 +81,7 @@ export default {
     fromOccurrenceCount: (isoCode, _args, { dataSources }) =>
       dataSources.occurrenceAPI
         .searchOccurrences({
-          query: { publishingCountry: isoCode, limit: 0 },
+          query: { publishingCountry: isoCode, size: 0 },
         })
         .then((response) => response.documents.total),
 

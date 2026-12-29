@@ -15,7 +15,7 @@ export const getDatasetEvents = async (
         },
       ],
     },
-    size: 1,
+    size: 0,
     from: 0,
     metrics: {
       facet: {
@@ -86,7 +86,7 @@ export const getDatasetEventCount = async (parent, args, { dataSources }) => {
         },
       ],
     },
-    size: 1,
+    size: 0,
     from: 0,
     metrics: {
       eventCount: {

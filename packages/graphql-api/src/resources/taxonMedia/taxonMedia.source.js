@@ -35,7 +35,7 @@ export default class TaxonMediaAPI extends RESTDataSource {
     const inatOccurrence =
       await dataSources.occurrenceAPI.searchOccurrenceDocuments({
         query: {
-          limit: 1,
+          size: 1,
           predicate: {
             type: 'and',
             predicates: [
@@ -108,11 +108,12 @@ export default class TaxonMediaAPI extends RESTDataSource {
       return checklistResults.slice(0, size);
     }
 
-    // else return a random image from the occurrence search
+    // es-api ignored limit and returned a page of 20. Keep that page for large or negative slice bounds.
+    const fallbackSize = Number.isInteger(size) && size >= 0 && size < 20 ? size : undefined;
     const occurrenceMedia =
       await dataSources.occurrenceAPI.searchOccurrenceDocuments({
         query: {
-          limit: size,
+          size: fallbackSize,
           predicate: {
             type: 'and',
             predicates: [
