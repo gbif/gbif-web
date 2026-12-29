@@ -37,11 +37,11 @@ describe('download paths', () => {
     assert.deepStrictEqual(paths, [
       '/occurrence/download/0024818-261023074918325',
       '/occurrence/download/10.15468/dl.4fffwn',
-      '/experimental/event/download/0000001-261023074918325',
+      '/event/download/0000001-261023074918325',
       '/occurrence/download/0024818-261023074918325/datasets',
-      '/experimental/event/download/10.15468/dl.4fffwn/datasets',
+      '/event/download/10.15468/dl.4fffwn/datasets',
       '/occurrence/download/user/jane.doe',
-      '/experimental/event/download/user/jane.doe',
+      '/event/download/user/jane.doe',
       '/occurrence/download/dataset/50c9509d-22c7-4a22-a47d-8c48425ef4a7',
     ]);
   });

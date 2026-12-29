@@ -6,7 +6,7 @@ class EventAPI extends RESTDataSource {
   constructor(config) {
     super();
     this.config = config;
-    this.baseURL = `${config.apiv1}/experimental`;
+    this.baseURL = config.apiv1;
   }
 
   willSendRequest(path, request) {

@@ -53,10 +53,10 @@ const apiConfig = {
     url: apiV1 + '/occurrence/download/',
   },
   eventCancelDownload: {
-    url: apiV1 + '/experimental/event/download/request/',
+    url: apiV1 + '/event/download/request/',
   },
   eventDownload: {
-    url: apiV1 + '/experimental/event/download/',
+    url: apiV1 + '/event/download/',
   },
   derivedDataset: {
     url: apiV1 + '/derivedDataset',

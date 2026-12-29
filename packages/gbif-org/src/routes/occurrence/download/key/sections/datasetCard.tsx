@@ -18,7 +18,7 @@ export function DatasetCard({ download, datasetsByDownload, downloadType = 'occu
   const tsvExportUrl =
     downloadType === 'occurrence'
       ? `${import.meta.env.PUBLIC_API_V1}/occurrence/download/${download.key}/datasets/export?format=TSV`
-      : `${import.meta.env.PUBLIC_API_V1}/experimental/event/download/${download.key}/datasets/export?format=TSV`;
+      : `${import.meta.env.PUBLIC_API_V1}/event/download/${download.key}/datasets/export?format=TSV`;
 
   return (
     <Card className="g-mb-4">

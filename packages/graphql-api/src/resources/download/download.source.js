@@ -52,7 +52,7 @@ class DownloadAPI extends RESTDataSource {
   }
 
   async getUsersEventDownloads({ username, query }) {
-    return this.get(urlPath`/experimental/event/download/user/${username}`, query, {
+    return this.get(urlPath`/event/download/user/${username}`, query, {
       cacheOptions: { ttl: 0 },
     });
   }
@@ -72,7 +72,7 @@ class DownloadAPI extends RESTDataSource {
 
   async getEventDownloadByKey({ key }) {
     return this.get(
-      downloadPath('/experimental/event/download', key),
+      downloadPath('/event/download', key),
       {
         statistics: true,
         cacheBuste: this.context?.user?.userName,
@@ -92,7 +92,7 @@ class DownloadAPI extends RESTDataSource {
 
   async getContributingDatasetsByEventDownloadKey({ key, query }) {
     return this.get(
-      downloadPath('/experimental/event/download', key, '/datasets'),
+      downloadPath('/event/download', key, '/datasets'),
       query,
     );
   }
