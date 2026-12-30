@@ -188,7 +188,7 @@
       }
     },
     "dataValidator": {
-      "aboutRowType": "",
+      "aboutRowType": "Acerca de {rowType}",
       "backToValidator": "Comenzar una nueva validación",
       "coreRowType": "Tipo de filas del núcleo",
       "description": "El validador de datos es un servicio que permite a cualquier persona, con un conjunto de datos relevante para GBIF, recibir un informe sobre la corrección sintáctica y la validez del contenido dentro del conjunto de datos.",
@@ -287,9 +287,9 @@
         "interpreted": "Interpretado",
         "percentage": "Porcentaje",
         "term": "Término",
-        "title": ""
+        "title": "Frecuencia de los términos"
       },
-      "uploading": "",
+      "uploading": "Subiendo… {percent, number, ::percent}",
       "urlPlaceholder": "https://ejemplo.com/dwca.zip",
       "validationFailed": "Validación fallida",
       "validationReport": "Informe de validación",
@@ -322,10 +322,10 @@
         "RECORD_NOT_UNIQUELY_IDENTIFIED": "Registro no identificado de forma única",
         "UNREADABLE_SECTION_ERROR": "Error de sección ilegible",
         "UNHANDLED_ERROR": "Error no controlado",
-        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": ""
+        "OCCURRENCE_NOT_UNIQUELY_IDENTIFIED": "Registro no identificado de forma única"
       },
       "steps": {
-        "notRun": "",
+        "notRun": "Sin ejecutar",
         "VALIDATOR_UPLOAD_ARCHIVE": {
           "RUNNING": "Cargando archivo",
           "FINISHED": "Archivo cargado",
