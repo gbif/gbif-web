@@ -129,7 +129,7 @@
     "occurrenceId": "Exactitud de las coordenadas inválida",
     "occurrenceIssue": "Exactitud de las coordenadas inválida",
     "occurrenceStatus": "detectado, no detectado, presente, ausente, presencia, ausencia",
-    "occurrenceTaxonomicIssue": "",
+    "occurrenceTaxonomicIssue": "coincidencia de taxón, coincidencia de nombre, problema, bandera, advertencia, calidad, taxonomía",
     "openAccess": "gratis, público, al",
     "organismId": "Exactitud de las coordenadas inválida",
     "organismQuantity": "Exactitud de las coordenadas inválida",
