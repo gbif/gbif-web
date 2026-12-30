@@ -143,5 +143,6 @@
   "DUPLICATE_DISTRIBUTIONS": "Distribuciones duplicadas",
   "DUPLICATE_VERNACULAR_NAMES": "Nombres comunes duplicados",
   "DUPLICATE_ESTIMATES": "Estimados duplicados",
-  "DUPLICATE_TAXON_PROPERTIES": "Propiedades del taxón duplicadas"
+  "DUPLICATE_TAXON_PROPERTIES": "Propiedades del taxón duplicadas",
+  "DERIVED_NOMENCLATURAL_STATUS": "Estado nomenclatural derivado"
 }
