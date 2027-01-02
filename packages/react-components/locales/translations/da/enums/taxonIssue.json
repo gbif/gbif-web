@@ -138,5 +138,19 @@
   "MISSING_AUTHORSHIP": "Manglende forfatterskab",
   "MISSPELLING_CONSOLIDATION": "Stavefejlkonsolidering",
   "BAD_BASIONYM_AUTHORSHIP": "Dårlig basionymforfatterskab",
-  "DISTRIBUTION_GAZETTEER_CONFLICT": "Konflikt mellem distributionsregisteret"
+  "DISTRIBUTION_GAZETTEER_CONFLICT": "Konflikt mellem distributionsregisteret",
+  "MATCHING_AMBIGUOUS": "Tvetydig match",
+  "MATCHING_NONE": "Ingen match fundet",
+  "MATCHING_UNSUPPORTED": "Matchning understøttes ikke",
+  "MATCHING_HIGHERRANK": "Matchet til højere rang",
+  "DUPLICATE_DISTRIBUTIONS": "Dublerede distributioner",
+  "DUPLICATE_MEDIA": "Duplikeret medie",
+  "DUPLICATE_VERNACULAR_NAMES": "Dublerede folkelige navne",
+  "DUPLICATE_ESTIMATES": "Duplicerede estimater",
+  "DUPLICATE_TAXON_PROPERTIES": "Duplikerede taxon-egenskaber",
+  "AUTHORSHIP_UNCERTAIN": "Forfatterskab usikkert",
+  "SUPERFLUOUS_AUTHORSHIP": "Overflødig forfatterskab",
+  "RELATION_SYNONYM": "Relation til synonym",
+  "AUTHORSHIP_INDET_MARKER": "Forfatterskab er et tegn på ubestemthed",
+  "DERIVED_NOMENCLATURAL_STATUS": "Afledt nomenklatorisk status"
 }
